@@ -1,0 +1,89 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font: 1rem/1.6 var(--font-body);
+}
+.foundation-shell {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--space-6);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.foundation-header {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.foundation-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.brand-logo {
+  display: block;
+  width: 148px;
+  max-width: 100%;
+  height: auto;
+}
+.foundation-main {
+  display: grid;
+  align-items: center;
+  min-height: 65vh;
+  padding-block: var(--space-8);
+}
+.foundation-card {
+  max-width: 38rem;
+  width: 100%;
+  margin-inline: auto;
+  background: var(--color-surface);
+  padding: clamp(var(--space-6), 5vw, var(--space-12));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin: 0 0 var(--space-4);
+  text-wrap: balance;
+}
+p {
+  color: var(--color-muted-foreground);
+  margin: 0 0 var(--space-6);
+}
+.primary-link,
+.secondary-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary-link {
+  border: 1px solid transparent;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+.secondary-link {
+  color: var(--color-primary);
+}
+:focus-visible {
+  outline: 3px solid var(--color-control-outline);
+  outline-offset: 4px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
