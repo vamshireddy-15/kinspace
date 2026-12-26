@@ -102,6 +102,17 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-muted-foreground);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-topbar-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 .app-mobile-brand,
 .app-mobile-nav {

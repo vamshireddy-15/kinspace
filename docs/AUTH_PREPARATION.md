@@ -49,3 +49,11 @@ Development project: kinspace-dev. Approved Phase 2.1 on 26 December 2026 with h
 5. If Worker returns AUTH_UNAVAILABLE, verify local terminal network and actual Auth service response. A missing bearer returns 401. Do not relax token validation, use service keys or disable certificate checks. Access tokens can remain valid until expiry after logout; test session behavior rather than promising immediate revocation.
 
 See TASKS.md for current evidence and pending acceptance. No further migration, GitHub push or deployment in this phase without explicit approval.
+
+### Phase 2.2 live verification summary (26 December 2026)
+
+- Live `kinspace-dev` `/auth/v1/settings` confirmed Google-only enabled (`google=True`, `email=False`, `phone=False`, `anonymous=False`, `disable_signup=False`, `saml=False`, `passkeys=False`).
+- Live hosted anonymous REST `GET/POST/PATCH/DELETE /rest/v1/profiles` returned HTTP `401` (`42501` permission denied). Local Worker `GET /api/me` returned HTTP `401` (`no-store`, `no-referrer`, `nosniff`) for both missing and invalid synthetic Bearer tokens.
+- Owner completed and confirmed **all 9 manual Google OAuth checks passing** (cancelled flow recovery, Account A first login, automatic profile bootstrap, onboarding save, refresh persistence, logout redirects, returning login skipping onboarding with 1 profile row, Account B skip with 2 total rows, browser isolation, and `390px` mobile light/dark).
+- Authenticated cross-account read/update RLS isolation is verified in CI by the green `database` pgTAP job (`51966898617` / `160672641322`, 12 assertions in `supabase/tests/database/profiles.test.sql`). Direct live hosted HTTP cross-account JWT probes were not run by the agent because real user session tokens and UUIDs are never requested in chat.
+- Phase 2.2 is ready for owner acceptance gate review; no Phase 2.3 workspace code or production deployment authorized.

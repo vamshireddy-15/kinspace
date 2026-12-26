@@ -50,3 +50,34 @@ test('form validation and local preview are accessible', async ({ page }, testIn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('forms-dark.png'), fullPage: true });
 });
+
+test('AppShell top-right Sun/Moon theme selector defaults to light and persists', async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
+  await page.goto('/foundation/ui');
+  const topbar = page.locator('header.app-topbar');
+  const themeGroup = topbar.getByRole('group', { name: 'Color theme' });
+  await expect(themeGroup).toBeVisible();
+  await expect(themeGroup.getByRole('button', { name: 'System theme' })).toHaveCount(0);
+  await expect(themeGroup.getByRole('button', { name: 'Light theme' })).toBeVisible();
+  await expect(themeGroup.getByRole('button', { name: 'Dark theme' })).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  // Verify top-right placement within the header on both desktop and mobile.
+  const headerBox = await topbar.boundingBox();
+  const groupBox = await themeGroup.boundingBox();
+  expect(headerBox && groupBox).toBeTruthy();
+  expect(groupBox!.x + groupBox!.width / 2).toBeGreaterThan(headerBox!.x + headerBox!.width / 2);
+  await page.screenshot({ path: testInfo.outputPath('appshell-light.png') });
+  await themeGroup.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(themeGroup.getByRole('button', { name: 'Dark theme' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.screenshot({ path: testInfo.outputPath('appshell-dark.png') });
+  await themeGroup.getByRole('button', { name: 'Light theme' }).click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+});

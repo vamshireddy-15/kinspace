@@ -73,7 +73,9 @@ export function AppShell({
           <Brand />
         </div>
         <span className="app-topbar-context">{context}</span>
-        <ThemeControl id="app-theme-pill" />
+        <div className="app-topbar-actions">
+          <ThemeControl id="app-theme-pill" />
+        </div>
       </header>
       <main id="app-main" className="app-main" tabIndex={-1}>
         {children ?? <Outlet />}
