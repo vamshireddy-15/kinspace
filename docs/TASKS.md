@@ -157,5 +157,5 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 ## Phase 2.1 - hosted development decision (26 December 2026)
 
 - Foundation commit `457bae6` passed [Foundation CI](https://github.com/vamshireddy-15/kinspace/actions/runs/51921828326). This run checked the CLI version only for Supabase.
-- D14 moves the migration reset and 12 pgTAP assertions to an isolated GitHub Actions job. Its first result is pending. See `AUTH_PREPARATION.md` for hosted checks. No laptop Docker setup required.
+- D14 moves the migration reset and 12 pgTAP assertions to an isolated GitHub Actions job. On 26 December 2026 [run 51922392690](https://github.com/vamshireddy-15/kinspace/actions/runs/51922392690) for `10d6b74` passed both jobs. The runner applied the profile migration at startup and again after reset. pgTAP reported 12/12 passing despite transient registry pull limits. Vitest passed 7/7 and Playwright passed 16/16 in 11.0s. Formatting, lint, typecheck and build passed. See `AUTH_PREPARATION.md` for hosted checks. No laptop Docker setup required.
 - Hosted project, connectivity, migration application and Auth settings remain unverified. Google OAuth is deferred until approval.
