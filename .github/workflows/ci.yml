@@ -27,9 +27,12 @@ jobs:
       - name: Install locked dependencies without lifecycle scripts
         run: npm ci --ignore-scripts
       - name: Verify native tools
+        env:
+          SUPABASE_TELEMETRY_DISABLED: '1'
         run: |
           npx --no-install esbuild --version
           npx --no-install workerd --version
+          npx --no-install supabase --version
       - run: npm run format:check
       - run: npm run lint
       - run: npm run test

@@ -1,20 +1,34 @@
 :root {
   color-scheme: light;
-  --color-background: #f7f8f3;
-  --color-surface: #ffffff;
-  --color-primary: #18443a;
+  --ks-background: #f7f8f3;
+  --ks-surface: #ffffff;
+  --ks-primary: #18443a;
+  --color-background: var(--ks-background);
+  --color-surface: var(--ks-surface);
+  --color-primary: var(--ks-primary);
   --color-on-primary: #ffffff;
-  --color-foreground: #192923;
+  --ks-foreground: #192923;
+  --color-foreground: var(--ks-foreground);
   --color-muted-foreground: #52675c;
-  --color-accent: #d7ec96;
+  --ks-accent: #d7ec96;
+  --color-accent: var(--ks-accent);
+  --color-on-accent: #18443a;
+  --ks-muted: #e8f0de;
+  --color-muted: var(--ks-muted);
+  --color-forest: #18443a;
+  --color-cream: #e8f0de;
+  --color-sand: #f1dcc4;
+  --color-lavender: #e7dff5;
+  --color-travel-surface: #dce9f2;
   --color-border: #dce5d9;
-  --color-control-outline: #7b8c81;
+  --ks-control-outline: #7b8c81;
+  --color-control-outline: var(--ks-control-outline);
   --color-travel: #315e80;
   --color-success: #1c6743;
   --color-warning: #8b480d;
   --color-danger: #a92e39;
-  --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: Inter, system-ui, sans-serif;
+  --font-heading: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -28,20 +42,20 @@
   --radius-lg: 1.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-background: #111b17;
-    --color-surface: #1b2923;
-    --color-primary: #e8f0de;
-    --color-on-primary: #18443a;
-    --color-foreground: #e8f0de;
-    --color-muted-foreground: #b3c3b5;
-    --color-border: #42584a;
-    --color-control-outline: #71897b;
-    --color-travel: #bbd6f0;
-    --color-success: #9ee0ab;
-    --color-warning: #f3ce91;
-    --color-danger: #ffb4b5;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ks-background: #111b17;
+  --ks-surface: #1b2923;
+  --ks-primary: #e8f0de;
+  --color-on-primary: #18443a;
+  --ks-foreground: #e8f0de;
+  --color-muted-foreground: #b3c3b5;
+  --ks-muted: #26382f;
+  --color-travel-surface: #263e50;
+  --color-border: #42584a;
+  --ks-control-outline: #71897b;
+  --color-travel: #bbd6f0;
+  --color-success: #9ee0ab;
+  --color-warning: #f3ce91;
+  --color-danger: #ffb4b5;
 }

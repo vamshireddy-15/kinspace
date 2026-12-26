@@ -29,3 +29,19 @@ Motion: button 120–160ms, small 150–200, dialog 180–240, route 250–350, 
 Components: customize shadcn/Radix; semantic tokens (single source); buttons/input/select/textarea/dialog/bottom sheets, notifications/toasts, workspace cards/switcher, avatar stacks, split editor, balances, IOU detail/request/repayment, status labels with icons/text, grocery/chore lists, poll cards, itinerary timeline/map, chart/table, loading/empty/failure/offline/permission views. Use Lucide consistent icon style, accessible icon-only names.
 Landing: bold hero + images; living/travel features plus private IOU capability where relevant; interactive illustrative product preview, FAQ, sign-in. No fictitious credibility claims. Hub: covers and actionable reminders, no unrelated balances combined, private IOUs separate.
 Skill workflow: after installation use UI/UX Pro Max design-system query "collaborative lifestyle app expressive bento" and targeted UX/React/shadcn searches. Review results against approved tokens; persist master only after approval, no --force without explicit permission. Keep approved master under design-system/kinspace/MASTER.md with targeted page overrides; docs/DESIGN_SYSTEM.md records requirements and links master, avoid divergent duplicates. Implement CSS semantic tokens in src/styles, not ad hoc hex. Inspect every implemented screen at representative mobile/desktop size in both themes; use Playwright screenshots for review.
+
+### Phase 1.2 UI kit implementation map (draft for acceptance)
+
+- Source of truth: `src/styles/tokens.css` semantic values + `src/styles/tailwind.css` mapping, self-hosted Inter/Plus Jakarta Sans, original light/dark logo variants. Theme control uses `system`, `light`, `dark` and stores only UI preference.
+- Component references: `/foundation/ui` (palette, typography, buttons, modal/mobile sheet), `/foundation/ui/forms` (label/hint/error, native select, textarea, local validation), `/foundation/ui/states` (empty, loading, error, offline, permission, success, named statuses). Shared source in `src/components/ui` and `src/components/layout/AppShell.tsx`. Desktop sidebar and mobile bottom navigation are interactive development patterns, not real account workspaces. The Radix Dialog uses title, description, focus containment and close/escape; CSS adapts its presentation to mobile. Live product workflows will use real server state and permissions, not these example states.
+- No separate design master persisted before the user's visual acceptance; future workspace-specific components are developed in their own approved feature tasks.
+
+### Editorial refinement draft
+
+Use photo-led workspace covers and asymmetrical editorial sections on marketing pages; keep practical app screens task-first. Original generated illustrative covers are self-hosted as optimized WebP in `public/images` and are not testimonials or representations of actual users. WorkspaceCover, AvatarStack, ProgressMeter and Checklist are reusable local UI primitives; the component lab is synthetic and not persisted. Preserve forest, pear, cream, lavender and travel semantic tokens. No third-party image tracking or remote requests.
+
+Final review (26 December 2026): preserve existing editorial brand; simplify duplicate visual messaging and preview decoration; skip-link and mobile focus spacing corrected; native touch targets and labels retained; explicit image dimensions and illustrative/no-live-data labels. See TASKS.md for 16 E2E passes, 24-case responsive audit and limits. Awaiting user acceptance; master not persisted.
+
+## Accepted visual baseline — 26 December 2026
+
+The user explicitly accepted the implementation and final quality audit. See [approved master](../design-system/kinspace/MASTER.md). Existing semantic tokens, fonts, visual direction, imagery and themes are now the baseline. No design changes made during acceptance.

@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet } from 'react-router';
 import { healthSchema } from '../../shared/schemas/health';
+import { Brand } from '@/components/layout/Brand';
 
 export function FoundationLayout() {
   return (
     <div className="foundation-shell">
       <header className="foundation-header">
-        <Link to="/" aria-label="Kinspace home">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcSet="/kinspace-logo-dark.svg" />
-            <img className="brand-logo" src="/kinspace-logo.svg" alt="Kinspace" />
-          </picture>
-        </Link>
+        <Brand />
       </header>
       <main className="foundation-main">
         <Outlet />
@@ -30,6 +26,9 @@ export function FoundationHome() {
       </p>
       <Link className="primary-link" to="/foundation/status">
         Check API availability
+      </Link>
+      <Link className="secondary-link" to="/foundation/ui">
+        View UI kit
       </Link>
     </section>
   );
@@ -84,7 +83,7 @@ export function FoundationStatus() {
       >
         Check again
       </button>
-      <Link className="secondary-link" to="/">
+      <Link className="secondary-link" to="/foundation">
         Back to foundation
       </Link>
     </section>
@@ -95,7 +94,7 @@ export function NotFound() {
   return (
     <section className="foundation-card">
       <h1>Page not found</h1>
-      <Link className="secondary-link" to="/">
+      <Link className="secondary-link" to="/foundation">
         Back to foundation
       </Link>
     </section>

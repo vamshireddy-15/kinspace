@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-primary: var(--ks-primary);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-accent: var(--ks-accent);
+  --color-accent-foreground: var(--color-on-accent);
+  --color-background: var(--ks-background);
+  --color-foreground: var(--ks-foreground);
+  --color-surface: var(--ks-surface);
+  --color-muted: var(--ks-muted);
+  --color-control-outline: var(--ks-control-outline);
+}

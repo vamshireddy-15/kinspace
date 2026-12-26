@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('home and nested route work on refresh', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/foundation');
   await expect(page.getByRole('heading', { name: 'Engineering foundation' })).toBeVisible();
   await page.getByRole('link', { name: 'Check API availability' }).click();
   await expect(page.getByRole('heading', { name: 'API availability' })).toBeVisible();
@@ -27,7 +27,7 @@ test('API routes do not fall through to SPA HTML', async ({ request }) => {
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`foundation is usable by keyboard in ${colorScheme} theme`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/foundation');
     const logo = page.getByRole('link', { name: 'Kinspace home' });
     const statusLink = page.getByRole('link', { name: 'Check API availability' });
     await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);

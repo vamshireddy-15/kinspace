@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test';
+
+test('landing preview and FAQ are honest, interactive and responsive', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Life, better together.' })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  const heroPhoto = page.getByRole('img', {
+    name: 'Friends preparing a meal together in a sunlit apartment',
+  });
+  await expect(heroPhoto).toBeVisible();
+  await expect
+    .poll(() => heroPhoto.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  await expect(page.getByText('Illustrative preview')).toBeVisible();
+  const preview = page.getByRole('group', { name: 'Explore workspace types' });
+  await preview.getByRole('button', { name: 'Travel' }).click();
+  await expect(page.getByRole('heading', { name: 'The next getaway' })).toBeVisible();
+  await preview.getByRole('button', { name: 'Private IOUs' }).click();
+  await expect(page.getByRole('heading', { name: 'Between us' })).toBeVisible();
+  await page.getByText('Is Kinspace available to use yet?', { exact: true }).click();
+  await expect(
+    page.getByText(/account creation and live workspaces are not available yet/),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.screenshot({ path: testInfo.outputPath('landing-light.png'), fullPage: true });
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Google sign-in unavailable' })).toBeDisabled();
+});
+
+test('theme preference persists and can return to system', async ({ page }, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(page.getByRole('button', { name: 'Dark theme' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.screenshot({ path: testInfo.outputPath('landing-dark.png'), fullPage: true });
+  await page.getByRole('button', { name: 'System theme' }).click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+});

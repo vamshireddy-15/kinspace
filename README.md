@@ -1,5 +1,5 @@
 # Kinspace
-**Current status:** Phase 1.1 scaffold installs, builds and passes automated local checks; final acceptance review remains open. See `docs/TASKS.md`.
+**Current status:** Phase 1 foundation (1.1 and 1.2) accepted on 26 December 2026; Phase 2.1 local Supabase/auth preparation in progress. See `docs/TASKS.md`.
 
 Kinspace is Vamshi's full-stack portfolio project: a collaborative web/PWA for Shared Living, Group Travel and private peer-to-peer IOUs. The repository includes the initial React/Hono scaffold and approved planning documents. The scaffold runs locally; product features and deployment are not yet implemented.
 
@@ -34,7 +34,7 @@ $env:Path = "$runtime;$env:Path"
 node --version
 npm.cmd --version
 npm.cmd ping
-npm.cmd ci --prefer-offline --fetch-retries=5 --fetch-timeout=300000
+npm.cmd ci --ignore-scripts --prefer-offline --fetch-retries=5 --fetch-timeout=300000
 npm.cmd run format
 npm.cmd run format:check
 npm.cmd run typecheck
@@ -48,13 +48,13 @@ npm.cmd run test:e2e
 
 Stop on any failure and inspect the error before running the next command. The browser path setting keeps Chromium project-local and must also be set when running E2E in a new PowerShell session. Once dependency resolution is verified, keep `package-lock.json` in Git; subsequent reproducible installation is `npm ci`. Don't commit `node_modules`, local secrets, reports, or build artifacts. No cloud login is needed.
 
-Run `npm run dev` for the same-origin local frontend and Worker at `http://127.0.0.1:5173`; the health endpoint is `/api/health` and nested test page is `/foundation/status`. These local development routes are covered by passing E2E tests; production deployment has not occurred.
+Run `npm run dev` for the same-origin local frontend and Worker at `http://127.0.0.1:5173`. `/` is the public landing experience; `/foundation` and `/foundation/status` preserve engineering diagnostics; `/foundation/ui` provides the responsive component reference; `/api/health` is the Worker health endpoint. `/sign-in` is explicitly unavailable pending real authentication. Production deployment has not occurred.
 
-`APP_ENV` is a non-secret Worker binding defined in `wrangler.jsonc`. There are no external services/credentials in this phase. Supabase remains unconfigured. The UI uses the approved brand token colors and system font fallbacks until font assets are approved. Tailwind/shadcn and broader UI stack installation belong to the approved later foundation UI task.
+`APP_ENV` is a non-secret Worker binding defined in `wrangler.jsonc`. Supabase remains unconfigured. Phase 1.2 introduces Tailwind 4, a customized shadcn-style/Radix Slot button, Lucide, Motion and self-hosted approved variable fonts with licenses. Theme preference stores only light/dark UI preference locally, with system default. No account or workspace data is stored locally.
 
 ### Git remote
 
-The local repository is on `main`, with no commits. The developer configured the approved `origin` and the agent verified both fetch and push URLs. For reference, on a fresh local repository, configure the remote from ordinary PowerShell (no push or network access required):
+The initial foundation commit `e6458ba` is pushed to `origin/main`; the developer configured the approved `origin`. For reference, on a fresh local repository, configure the remote from ordinary PowerShell (no push or network access required):
 
 ```powershell
 git remote -v
@@ -63,3 +63,20 @@ git remote -v
 ```
 
 Run the add command only if `origin` does not already exist. The agent workspace grants read-only access to `.git`; no remote was written by the agent.
+
+### Reproducible Windows E2E (separate server terminal)
+
+If the Playwright-owned Vite/Worker process hangs during teardown on Windows, use two ordinary PowerShell terminals in this repository with the portable Node PATH above in **both**. Stop any previous dev server occupying port 5173 first (do not stop unrelated services).
+
+Terminal A: `npm.cmd run dev` (keep it running). Confirm `http://127.0.0.1:5173/api/health` returns Kinspace JSON.
+
+Terminal B:
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = '0'
+npm.cmd run test:e2e:local
+```
+
+This runs exactly the same 16 cases and two browser projects as `npm run test:e2e`, but uses the separately running real dev/Worker server and does not own its lifecycle. Stop Terminal A with Ctrl+C only after tests complete. CI retains the normal automatic server command on Linux. See `docs/TASKS.md` for actual evidence. No cloud service is needed for foundation tests.
+
+Approved visual baseline: `design-system/kinspace/MASTER.md`. Phase 2.1 setup and authentication design: `docs/AUTH_PREPARATION.md`.
