@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { health } from './routes/health';
+import { identity } from './routes/identity';
 import type { WorkerBindings } from './utils/env';
 
 const app = new Hono<{ Bindings: WorkerBindings }>();
@@ -8,8 +9,10 @@ app.use('*', async (c, next) => {
   await next();
   c.header('Cache-Control', 'no-store');
   c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'no-referrer');
 });
 app.route('/api/health', health);
+app.route('/api/me', identity);
 app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'API route not found.' } }, 404));
 app.onError((_error, c) =>
   c.json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred.' } }, 500),

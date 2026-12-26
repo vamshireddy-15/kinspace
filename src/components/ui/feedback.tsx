@@ -1,10 +1,11 @@
-import { CircleCheck, CircleAlert, Inbox, LoaderCircle, ShieldAlert, WifiOff } from 'lucide-react';
+import { CircleCheck, CircleAlert, Inbox, ShieldAlert, WifiOff } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { BrandLoader } from './brand-loader';
 
 export type FeedbackKind = 'empty' | 'loading' | 'error' | 'offline' | 'permission' | 'success';
 const kinds = {
   empty: { icon: Inbox, label: 'Empty' },
-  loading: { icon: LoaderCircle, label: 'Loading' },
+  loading: { icon: Inbox, label: 'Loading' },
   error: { icon: CircleAlert, label: 'Error' },
   offline: { icon: WifiOff, label: 'Offline' },
   permission: { icon: ShieldAlert, label: 'Restricted' },
@@ -24,15 +25,23 @@ export function Feedback({
 }) {
   const Icon = kinds[kind].icon;
   return (
-    <div className={`ui-feedback ui-feedback-${kind}`} aria-busy={kind === 'loading' || undefined}>
+    <div
+      className={`ui-feedback ui-feedback-${kind}`}
+      aria-busy={kind === 'loading' || undefined}
+      role={kind === 'error' ? 'alert' : kind === 'loading' ? 'status' : undefined}
+    >
       <span className="ui-feedback-icon">
-        <Icon size={24} strokeWidth={1.7} aria-hidden="true" />
+        {kind === 'loading' ? (
+          <BrandLoader variant="compact" />
+        ) : (
+          <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+        )}
       </span>
-      <div>
+      <div className="ui-feedback-body">
         <strong>{title}</strong>
         <p>{description}</p>
+        {action && <div className="ui-feedback-action">{action}</div>}
       </div>
-      {action}
     </div>
   );
 }
@@ -41,7 +50,11 @@ export function StatusLabel({ kind, children }: { kind: FeedbackKind; children?:
   const { icon: Icon, label } = kinds[kind];
   return (
     <span className={`ui-status ui-status-${kind}`}>
-      <Icon size={16} aria-hidden="true" />
+      {kind === 'loading' ? (
+        <BrandLoader variant="compact" />
+      ) : (
+        <Icon size={15} aria-hidden="true" />
+      )}
       {children ?? label}
     </span>
   );

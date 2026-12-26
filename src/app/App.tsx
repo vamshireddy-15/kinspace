@@ -1,16 +1,27 @@
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Layers3 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet } from 'react-router';
 import { healthSchema } from '../../shared/schemas/health';
 import { Brand } from '@/components/layout/Brand';
+import { ThemeControl } from '@/components/layout/ThemeControl';
+import { PageEnter } from '@/components/motion/primitives';
+import { BrandLoader } from '@/components/ui/brand-loader';
 
 export function FoundationLayout() {
   return (
     <div className="foundation-shell">
-      <header className="foundation-header">
-        <Brand />
+      <header className="site-header">
+        <div className="layout-container site-header-inner">
+          <Brand />
+          <div className="site-header-actions">
+            <ThemeControl id="foundation-theme-pill" />
+          </div>
+        </div>
       </header>
-      <main className="foundation-main">
-        <Outlet />
+      <main className="foundation-main layout-container">
+        <PageEnter>
+          <Outlet />
+        </PageEnter>
       </main>
     </div>
   );
@@ -18,18 +29,20 @@ export function FoundationLayout() {
 
 export function FoundationHome() {
   return (
-    <section className="foundation-card" aria-labelledby="foundation-heading">
-      <h1 id="foundation-heading">Engineering foundation</h1>
-      <p>
-        Kinspace is under development. Product features and external services have not been
-        configured.
+    <section className="foundation-panel" aria-labelledby="foundation-heading">
+      <p className="foundation-eyebrow">
+        <Layers3 size={14} aria-hidden="true" /> Developer diagnostics
       </p>
-      <Link className="primary-link" to="/foundation/status">
-        Check API availability
-      </Link>
-      <Link className="secondary-link" to="/foundation/ui">
-        View UI kit
-      </Link>
+      <h1 id="foundation-heading">Engineering foundation</h1>
+      <p>Kinspace is under development. Workspace features have not been configured.</p>
+      <div className="foundation-actions">
+        <Link className="primary-link" to="/foundation/status">
+          Check API availability <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+        <Link className="secondary-link" to="/foundation/ui">
+          View UI kit
+        </Link>
+      </div>
     </section>
   );
 }
@@ -62,41 +75,63 @@ export function FoundationStatus() {
   }, [attempt]);
 
   return (
-    <section className="foundation-card" aria-labelledby="status-heading">
+    <section className="foundation-panel" aria-labelledby="status-heading">
+      <p className="foundation-eyebrow">Worker health check</p>
       <h1 id="status-heading">API availability</h1>
-      <p role="status">
-        {state === 'checking'
-          ? 'Checking the Worker API…'
-          : state === 'available'
-            ? 'Worker API responded successfully.'
-            : 'The Worker API did not respond successfully.'}
-      </p>
-      <p>Database, Google sign-in and external services are not configured.</p>
-      <button
-        className="primary-link"
-        type="button"
-        disabled={state === 'checking'}
-        onClick={() => {
-          setState('checking');
-          setAttempt((value) => value + 1);
-        }}
-      >
-        Check again
-      </button>
-      <Link className="secondary-link" to="/foundation">
-        Back to foundation
-      </Link>
+      <div className={`foundation-status-card is-${state}`}>
+        <span className="foundation-status-icon" aria-hidden="true">
+          {state === 'checking' ? (
+            <BrandLoader variant="compact" />
+          ) : state === 'available' ? (
+            <CircleCheck size={22} />
+          ) : (
+            <CircleAlert size={22} />
+          )}
+        </span>
+        <p role="status">
+          {state === 'checking'
+            ? 'Checking the Worker API…'
+            : state === 'available'
+              ? 'Worker API responded successfully.'
+              : 'The Worker API did not respond successfully.'}
+        </p>
+      </div>
+      <p>This endpoint checks API availability only.</p>
+      <div className="foundation-actions">
+        <button
+          className="primary-link"
+          type="button"
+          disabled={state === 'checking'}
+          onClick={() => {
+            setState('checking');
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Check again
+        </button>
+        <Link className="secondary-link" to="/foundation">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to foundation
+        </Link>
+      </div>
     </section>
   );
 }
 
 export function NotFound() {
   return (
-    <section className="foundation-card">
+    <section className="foundation-panel">
+      <p className="foundation-eyebrow">404</p>
       <h1>Page not found</h1>
-      <Link className="secondary-link" to="/foundation">
-        Back to foundation
-      </Link>
+      <p>That link doesn’t lead anywhere in Kinspace yet. Let’s head back to solid ground.</p>
+      <div className="foundation-actions">
+        <Link className="primary-link" to="/">
+          Back to Kinspace
+        </Link>
+        <Link className="secondary-link" to="/foundation">
+          Back to foundation
+        </Link>
+      </div>
     </section>
   );
 }

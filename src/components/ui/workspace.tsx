@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { Check, House, MapPin } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { springSnappy } from '@/lib/motion';
 
 export function AvatarStack({ names }: { names: readonly string[] }) {
   return (
@@ -28,20 +30,28 @@ export function WorkspaceCover({
   type,
   title,
   members,
+  image,
   children,
 }: {
   type: 'living' | 'travel';
   title: string;
   members: readonly string[];
+  image?: string;
   children?: ReactNode;
 }) {
   const Icon = type === 'living' ? House : MapPin;
   return (
     <article className={`workspace-cover workspace-${type}`}>
       <div className="workspace-cover-photo">
-        <img src={`/images/${type}.webp`} alt="" loading="lazy" width={1440} height={960} />
+        <img
+          src={image ?? `/images/${type}.webp`}
+          alt=""
+          loading="lazy"
+          width={1440}
+          height={960}
+        />
         <span className="workspace-cover-type">
-          <Icon size={16} aria-hidden="true" />{' '}
+          <Icon size={15} aria-hidden="true" />{' '}
           {type === 'living' ? 'Shared living' : 'Group travel'}
         </span>
       </div>
@@ -49,7 +59,7 @@ export function WorkspaceCover({
         <h3>{title}</h3>
         <div className="workspace-cover-members">
           <AvatarStack names={members} />
-          <span>{members.length} members</span>
+          <span className="tabular-nums">{members.length} members</span>
         </div>
         {children}
       </div>
@@ -72,7 +82,7 @@ export function ProgressMeter({
     <div className="progress-meter">
       <div>
         <span>{label}</span>
-        <strong>
+        <strong className="tabular-nums">
           {safeValue}/{total}
         </strong>
       </div>
@@ -90,15 +100,21 @@ export function Checklist({
   items: readonly ChecklistItem[];
   onToggle: (id: string) => void;
 }) {
+  const reduced = useReducedMotion();
   return (
     <ul className="workspace-checklist">
       {items.map((item) => (
         <li key={item.id}>
-          <label>
+          <label className={item.checked ? 'is-checked' : undefined}>
             <input type="checkbox" checked={item.checked} onChange={() => onToggle(item.id)} />
-            <span className="checklist-mark" aria-hidden="true">
-              {item.checked && <Check size={15} strokeWidth={3} />}
-            </span>
+            <motion.span
+              className="checklist-mark"
+              aria-hidden="true"
+              animate={reduced ? { scale: 1 } : { scale: item.checked ? [1, 1.18, 1] : 1 }}
+              transition={reduced ? { duration: 0 } : springSnappy}
+            >
+              {item.checked && <Check size={14} strokeWidth={3} />}
+            </motion.span>
             <span className={item.checked ? 'is-complete' : undefined}>{item.label}</span>
           </label>
         </li>

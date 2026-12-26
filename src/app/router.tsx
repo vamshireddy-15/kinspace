@@ -1,12 +1,9 @@
 import { createBrowserRouter } from 'react-router';
+import { BrandLoader } from '@/components/ui/brand-loader';
 import { FoundationLayout, FoundationHome, FoundationStatus, NotFound } from './App';
 
 function MarketingLoading() {
-  return (
-    <main className="foundation-shell">
-      <p role="status">Loading Kinspace…</p>
-    </main>
-  );
+  return <BrandLoader variant="full" label="Loading Kinspace…" />;
 }
 
 export const router = createBrowserRouter([
@@ -21,9 +18,33 @@ export const router = createBrowserRouter([
     HydrateFallback: MarketingLoading,
   },
   {
-    path: '/sign-in',
-    lazy: async () => ({ Component: (await import('@/features/marketing/Landing')).SignInPreview }),
+    lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).AuthLayout }),
     HydrateFallback: MarketingLoading,
+    children: [
+      {
+        path: '/sign-in',
+        lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).SignIn }),
+      },
+      {
+        path: '/auth/callback',
+        lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).AuthCallback }),
+      },
+      {
+        lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Protected }),
+        children: [
+          {
+            path: '/onboarding',
+            lazy: async () => ({
+              Component: (await import('@/features/auth/AuthPages')).Onboarding,
+            }),
+          },
+          {
+            path: '/account',
+            lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Account }),
+          },
+        ],
+      },
+    ],
   },
   {
     path: '/foundation',
@@ -38,7 +59,9 @@ export const router = createBrowserRouter([
     path: '*',
     element: (
       <div className="foundation-shell">
-        <NotFound />
+        <main className="foundation-main layout-container">
+          <NotFound />
+        </main>
       </div>
     ),
   },

@@ -20,6 +20,7 @@ export function DialogContent({
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="ui-dialog-overlay" />
       <DialogPrimitive.Content className="ui-dialog-content">
+        <span className="ui-sheet-handle" aria-hidden="true" />
         <div className="ui-dialog-header">
           <div>
             <DialogPrimitive.Title className="ui-card-heading">{title}</DialogPrimitive.Title>

@@ -1,5 +1,8 @@
+import { motion, useReducedMotion } from 'motion/react';
 import type { ComponentType, ReactNode } from 'react';
-import { NavLink, Link, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
+import { springSnappy } from '@/lib/motion';
 import { Brand } from './Brand';
 import { ThemeControl } from './ThemeControl';
 
@@ -19,23 +22,38 @@ export function AppShell({
   items: readonly NavigationItem[];
   children?: ReactNode;
 }) {
-  function navigation(label: string) {
+  const { pathname } = useLocation();
+  const reduced = useReducedMotion();
+
+  function navigation(label: string, layoutPrefix: string) {
     return (
       <nav className="app-nav" aria-label={label}>
-        {items.map(({ to, label: itemLabel, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end ?? true}
-            className={({ isActive }) => (isActive ? 'app-nav-link is-active' : 'app-nav-link')}
-          >
-            <Icon size={21} aria-hidden={true} />
-            <span>{itemLabel}</span>
-          </NavLink>
-        ))}
+        {items.map(({ to, label: itemLabel, icon: Icon, end }) => {
+          const active = end === false ? pathname.startsWith(to) : pathname === to;
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              end={end ?? true}
+              className={active ? 'app-nav-link is-active' : 'app-nav-link'}
+            >
+              {active && (
+                <motion.span
+                  layoutId={`${layoutPrefix}-active`}
+                  className="app-nav-indicator"
+                  transition={reduced ? { duration: 0 } : springSnappy}
+                  aria-hidden="true"
+                />
+              )}
+              <Icon size={20} aria-hidden={true} />
+              <span>{itemLabel}</span>
+            </NavLink>
+          );
+        })}
       </nav>
     );
   }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#app-main">
@@ -44,8 +62,9 @@ export function AppShell({
       <aside className="app-sidebar">
         <Brand />
         <p className="app-context">{context}</p>
-        {navigation('Sidebar navigation')}
+        {navigation('Sidebar navigation', 'sidebar')}
         <Link className="app-return" to="/">
+          <ArrowLeft size={16} aria-hidden="true" />
           Back to Kinspace
         </Link>
       </aside>
@@ -54,12 +73,12 @@ export function AppShell({
           <Brand />
         </div>
         <span className="app-topbar-context">{context}</span>
-        <ThemeControl />
+        <ThemeControl id="app-theme-pill" />
       </header>
       <main id="app-main" className="app-main" tabIndex={-1}>
         {children ?? <Outlet />}
       </main>
-      <div className="app-mobile-nav">{navigation('Bottom navigation')}</div>
+      <div className="app-mobile-nav">{navigation('Bottom navigation', 'mobile')}</div>
     </div>
   );
 }

@@ -32,13 +32,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const statusLink = page.getByRole('link', { name: 'Check API availability' });
     await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
     await expect(logo.locator('img')).toBeVisible();
-    expect(
-      await logo.locator('img').evaluate((image: HTMLImageElement) => image.currentSrc),
-    ).toContain(colorScheme === 'dark' ? 'kinspace-logo-dark.svg' : 'kinspace-logo.svg');
+    await expect
+      .poll(() => logo.locator('img').evaluate((image: HTMLImageElement) => image.currentSrc))
+      .toContain(colorScheme === 'dark' ? 'kinspace-logo-dark.svg' : 'kinspace-logo.svg');
     await page.keyboard.press('Tab');
     await expect(logo).toBeFocused();
     await expect(logo).toHaveCSS('outline-style', 'solid');
     expect((await logo.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'System theme' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Light theme' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Dark theme' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(statusLink).toBeFocused();
     await expect(statusLink).toHaveCSS('outline-style', 'solid');

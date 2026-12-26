@@ -6,7 +6,7 @@ export type ResolvedTheme = Exclude<ThemePreference, 'system'>;
 export const themeContext = createContext<{
   preference: ThemePreference;
   resolved: ResolvedTheme;
-  setPreference: (preference: ThemePreference) => void;
+  setPreference: (preference: ThemePreference, origin?: { x: number; y: number }) => void;
 } | null>(null);
 
 export function useTheme() {

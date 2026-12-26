@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MotionConfig } from 'motion/react';
 import { RouterProvider } from 'react-router';
+import { ToastProvider } from './components/ui/toast';
 import { router } from './app/router';
 import { ThemeProvider } from './app/ThemeProvider';
 import '@fontsource-variable/inter';
@@ -16,8 +18,12 @@ if (!element) throw new Error('Application root not found.');
 
 createRoot(element).render(
   <StrictMode>
-    <ThemeProvider>
-      <RouterProvider router={router} />
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </ThemeProvider>
+    </MotionConfig>
   </StrictMode>,
 );

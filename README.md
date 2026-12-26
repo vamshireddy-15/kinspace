@@ -1,5 +1,5 @@
 # Kinspace
-**Current status:** Phase 1 foundation (1.1 and 1.2) accepted on 26 December 2026; Phase 2.1 uses hosted Supabase for development. No laptop Docker installation is required. Connection and authentication are pending. See `docs/TASKS.md`.
+**Current status:** Phase 1 foundation (1.1 and 1.2) accepted on 26 December 2026; Phase 2.1 accepted; Phase 2.2 Google OAuth implementation in progress. Hosted development Supabase is linked; Google setup and live sign-in verification are pending. No laptop Docker installation is required. See `docs/TASKS.md`.
 
 Kinspace is Vamshi's full-stack portfolio project: a collaborative web/PWA for Shared Living, Group Travel and private peer-to-peer IOUs. The repository includes the initial React/Hono scaffold and approved planning documents. The scaffold runs locally; product features and deployment are not yet implemented.
 
@@ -50,7 +50,7 @@ Stop on any failure and inspect the error before running the next command. The b
 
 Run `npm run dev` for the same-origin local frontend and Worker at `http://127.0.0.1:5173`. `/` is the public landing experience; `/foundation` and `/foundation/status` preserve engineering diagnostics; `/foundation/ui` provides the responsive component reference; `/api/health` is the Worker health endpoint. `/sign-in` is explicitly unavailable pending real authentication. Production deployment has not occurred.
 
-`APP_ENV` is a non-secret Worker binding defined in `wrangler.jsonc`. Supabase remains unconfigured. Phase 1.2 introduces Tailwind 4, a customized shadcn-style/Radix Slot button, Lucide, Motion and self-hosted approved variable fonts with licenses. Theme preference stores only light/dark UI preference locally, with system default. No account or workspace data is stored locally.
+`APP_ENV` is a non-secret Worker binding defined in `wrangler.jsonc`. Supabase development URL and publishable key are configured locally; Google provider setup and live verification are pending. Phase 1.2 introduces Tailwind 4, a customized shadcn-style/Radix Slot button, Lucide, Motion and self-hosted approved variable fonts with licenses. Theme preference stores only light/dark UI preference locally, with system default. No account or workspace data is stored locally.
 
 ### Git remote
 

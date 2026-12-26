@@ -23,32 +23,44 @@ test('landing preview and FAQ are honest, interactive and responsive', async ({
   await preview.getByRole('button', { name: 'Private IOUs' }).click();
   await expect(page.getByRole('heading', { name: 'Between us' })).toBeVisible();
   await page.getByText('Is Kinspace available to use yet?', { exact: true }).click();
-  await expect(
-    page.getByText(/account creation and live workspaces are not available yet/),
-  ).toBeVisible();
+  await expect(page.getByText(/live workspaces are not available yet/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   await page.screenshot({ path: testInfo.outputPath('landing-light.png'), fullPage: true });
+  const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await menuButton.isVisible()) await menuButton.click();
   await page.getByRole('link', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Google sign-in unavailable' })).toBeDisabled();
+  await expect(page.getByRole('heading', { name: /Make room for/ })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Continue with Google|Google sign-in unavailable/ }),
+  ).toBeVisible();
 });
 
 test('theme preference persists and can return to system', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Life, better together.' })).toBeVisible();
+  const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await menuButton.isVisible()) await menuButton.click();
   await page.getByRole('button', { name: 'Dark theme' }).click();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await page.reload();
+  await expect(page.getByRole('heading', { name: 'Life, better together.' })).toBeVisible();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  if (await menuButton.isVisible()) await menuButton.click();
   await expect(page.getByRole('button', { name: 'Dark theme' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+  if (await page.getByRole('button', { name: 'Close navigation menu' }).isVisible()) {
+    await page.getByRole('button', { name: 'Close navigation menu' }).click();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   await page.screenshot({ path: testInfo.outputPath('landing-dark.png'), fullPage: true });
+  if (await menuButton.isVisible()) await menuButton.click();
   await page.getByRole('button', { name: 'System theme' }).click();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
 });

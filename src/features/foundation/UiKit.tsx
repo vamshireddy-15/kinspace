@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { ArrowRight, Layers3, LayoutGrid, MessageCircle, Tag } from 'lucide-react';
+import { ArrowRight, Bell, Layers3, LayoutGrid, MessageCircle, Tag } from 'lucide-react';
 import { Navigate, useParams } from 'react-router';
 import { AppShell, type NavigationItem } from '@/components/layout/AppShell';
+import { PageEnter } from '@/components/motion/primitives';
+import { BrandLoader, Skeleton } from '@/components/ui/brand-loader';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeading } from '@/components/ui/card';
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { Feedback, StatusLabel } from '@/components/ui/feedback';
+import { useToast } from '@/components/ui/toast';
 import { Checklist, ProgressMeter, WorkspaceCover } from '@/components/ui/workspace';
 
 const sections: readonly NavigationItem[] = [
@@ -18,9 +21,9 @@ const sections: readonly NavigationItem[] = [
 const colors = [
   ['Primary', '--color-primary'],
   ['Pear', '--color-accent'],
-  ['Surface', '--color-surface'],
-  ['Background', '--color-background'],
+  ['Terracotta', '--color-terracotta'],
   ['Travel', '--color-travel'],
+  ['IOU', '--color-iou'],
   ['Success', '--color-success'],
   ['Warning', '--color-warning'],
   ['Danger', '--color-danger'],
@@ -28,13 +31,14 @@ const colors = [
 
 function Components() {
   const [count, setCount] = useState(0);
+  const { notify } = useToast();
   const [tasks, setTasks] = useState([
     { id: 'groceries', label: 'Get groceries', checked: true },
     { id: 'kitchen', label: 'Clean the kitchen', checked: false },
     { id: 'plants', label: 'Water the plants', checked: false },
   ]);
   return (
-    <>
+    <PageEnter>
       <div className="kit-intro">
         <div>
           <h1>Components</h1>
@@ -59,6 +63,7 @@ function Components() {
             <WorkspaceCover
               type="travel"
               title="Pondicherry weekend"
+              image="/images/cafe.webp"
               members={['Riya Sen', 'Aarav Rao', 'Nila Shah', 'Dev Shah']}
             >
               <StatusLabel kind="empty">Planning stage</StatusLabel>
@@ -103,7 +108,7 @@ function Components() {
           </div>
         </Card>
         <Card>
-          <CardHeading>Buttons</CardHeading>
+          <CardHeading>Buttons & states</CardHeading>
           <div className="kit-button-row">
             <Button onClick={() => setCount((value) => value + 1)}>Primary</Button>
             <Button variant="outline" onClick={() => setCount(0)}>
@@ -112,42 +117,60 @@ function Components() {
             <Button variant="accent" onClick={() => setCount((value) => value + 1)}>
               Accent
             </Button>
+            <Button variant="terracotta" onClick={() => setCount((value) => value + 1)}>
+              Warm
+            </Button>
+            <Button loading>Saving…</Button>
             <Button disabled>Disabled</Button>
           </div>
-          <p className="kit-caption" role="status">
+          <p className="kit-caption tabular-nums" role="status">
             Local action count: {count}
           </p>
         </Card>
         <Card className="kit-span">
-          <CardHeading>Dialog and bottom sheet</CardHeading>
+          <CardHeading>Dialog, bottom sheet & toast</CardHeading>
           <p>
-            A focus-managed overlay with a visible title, Escape dismissal and a mobile-friendly
-            bottom sheet layout.
+            A focus-managed overlay with a visible title, Escape dismissal and a mobile bottom sheet
+            layout, paired with live-region toast notifications.
           </p>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                Open dialog <ArrowRight size={18} aria-hidden="true" />
-              </Button>
-            </DialogTrigger>
-            <DialogContent
-              title="Dialog preview"
-              description="This only demonstrates the overlay. No workspace is created or saved."
+          <div className="kit-button-row">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline">
+                  Open dialog <ArrowRight size={18} aria-hidden="true" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                title="Dialog preview"
+                description="This only demonstrates the overlay. No workspace is created or saved."
+              >
+                <div className="kit-dialog-body">
+                  <Tag size={30} strokeWidth={1.6} aria-hidden="true" />
+                  <p>Use a dialog for focused decisions and short forms.</p>
+                </div>
+                <div className="kit-button-row">
+                  <DialogClose asChild>
+                    <Button>Close preview</Button>
+                  </DialogClose>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                notify({
+                  kind: 'success',
+                  title: 'Preview notification',
+                  description: 'No real data was modified.',
+                })
+              }
             >
-              <div className="kit-dialog-body">
-                <Tag size={32} strokeWidth={1.5} aria-hidden="true" />
-                <p>Use a dialog for focused decisions and short forms.</p>
-              </div>
-              <div className="kit-button-row">
-                <DialogClose asChild>
-                  <Button>Close preview</Button>
-                </DialogClose>
-              </div>
-            </DialogContent>
-          </Dialog>
+              <Bell size={16} aria-hidden="true" /> Show toast
+            </Button>
+          </div>
         </Card>
       </div>
-    </>
+    </PageEnter>
   );
 }
 
@@ -159,7 +182,7 @@ function Forms() {
   const [preview, setPreview] = useState<{ name: string; type: string; note: string } | null>(null);
   const error = submitted && name.trim().length < 3 ? 'Enter at least 3 characters.' : undefined;
   return (
-    <>
+    <PageEnter>
       <div className="kit-intro">
         <div>
           <h1>Forms</h1>
@@ -191,7 +214,7 @@ function Forms() {
                     setName(event.target.value);
                     setPreview(null);
                   }}
-                  placeholder="e.g. Weekend away"
+                  placeholder="e.g. Weekend away…"
                   maxLength={60}
                   required
                 />
@@ -221,7 +244,7 @@ function Forms() {
                     setNote(event.target.value);
                     setPreview(null);
                   }}
-                  placeholder="What is this space for?"
+                  placeholder="What is this space for?…"
                   maxLength={160}
                   rows={4}
                 />
@@ -249,23 +272,39 @@ function Forms() {
           )}
         </Card>
       </div>
-    </>
+    </PageEnter>
   );
 }
 
 function States() {
   return (
-    <>
+    <PageEnter>
       <div className="kit-intro">
         <div>
           <h1>Feedback</h1>
           <p>
-            Example states for future authenticated workflows, never a claim about the current
-            connection or records.
+            Signature loading motion, skeletons and example states for future authenticated
+            workflows — never a claim about the current connection or records.
           </p>
         </div>
       </div>
       <div className="kit-grid">
+        <Card>
+          <CardHeading>Signature K-mark loader</CardHeading>
+          <BrandLoader
+            variant="inline"
+            label="Finishing secure sign-in…"
+            detail="Derived directly from the original Kinspace K mark."
+          />
+        </Card>
+        <Card>
+          <CardHeading>Skeleton placeholders</CardHeading>
+          <div className="kit-skeleton-stack">
+            <Skeleton className="h-5 w-2/5" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        </Card>
         <Card>
           <CardHeading>Empty and loading</CardHeading>
           <Feedback
@@ -317,7 +356,7 @@ function States() {
           </div>
         </Card>
       </div>
-    </>
+    </PageEnter>
   );
 }
 
