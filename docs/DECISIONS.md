@@ -11,10 +11,11 @@
 | D06 | Shared expenses with multiple payers and equal, exact, percentage or share splits. External payments only, manually recorded; recipient confirms. No UPI deep link or gateway in V1. |
 | D07 | Personal travel expenses owner-only; excluded from shared ledger and shared activity. |
 | D08 | Onboarding short/skippable; deep-linked invite flow; adaptive mobile navigation, contextual add actions, lifecycle-aware trip overview. |
-| D09 | React + Vite SPA and Hono Worker in one Cloudflare deployment; Supabase PostgreSQL/Auth/Storage/Realtime; free tiers initially, local Supabase via Docker, candidate Geoapify + MapLibre behind provider adapter. |
+| D09 | React + Vite SPA and Hono Worker in one Cloudflare deployment; Supabase PostgreSQL/Auth/Storage/Realtime; free tiers initially, Supabase development environment per D14, candidate Geoapify + MapLibre behind provider adapter. |
 | D10 | Member departure allowed with restricted relevant financial access; no access to new group activity. Money-changing corrections require affected-member approvals; original record preserved. Disputes visible and included in balances pending resolution. Archive read-only after completing settlements. |
 | D11 | Gen Z expressive minimalism; original logo colours #18443A and #E8F0DE. Recommended pear accent #D7EC96, warm ivory, selective supporting hues, editorial landing and practical app; UI/UX Pro Max consulted during design. |
 | D12 | Planning and implementation in separate chats; Codex primary engineering, Antigravity UI/UX, Copilot targeted fixes/review; shared repo docs, one lead editor per task. |
+| D14 | Use hosted Supabase for development and reserve a separate future production project. Run migration and policy tests on disposable GitHub Actions runners. No Docker requirement on developer laptops. |
 | D13 | Add private 1-to-1 IOUs to V1 as a standalone personal module; only two participants can view/manage the record. Separate from any workspace and personal-trip totals. The user's request and move to Phase 0.7 are interpreted as acceptance of this direction; confirm detailed rules below. |
 
 ## Proposed defaults to confirm during implementation

@@ -40,3 +40,27 @@ jobs:
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Start disposable PostgreSQL
+        run: npx --no-install supabase db start > /dev/null
+      - name: Replay migrations on the runner
+        run: npx --no-install supabase db reset --no-seed
+      - name: Check profile RLS with pgTAP
+        run: npx --no-install supabase test db supabase/tests/database
+      - name: Discard runner database
+        if: always() && hashFiles('node_modules/.bin/supabase') != ''
+        run: npx --no-install supabase stop --no-backup

@@ -1,5 +1,5 @@
 # Kinspace
-**Current status:** Phase 1 foundation (1.1 and 1.2) accepted on 26 December 2026; Phase 2.1 local Supabase/auth preparation in progress. See `docs/TASKS.md`.
+**Current status:** Phase 1 foundation (1.1 and 1.2) accepted on 26 December 2026; Phase 2.1 uses hosted Supabase for development. No laptop Docker installation is required. Connection and authentication are pending. See `docs/TASKS.md`.
 
 Kinspace is Vamshi's full-stack portfolio project: a collaborative web/PWA for Shared Living, Group Travel and private peer-to-peer IOUs. The repository includes the initial React/Hono scaffold and approved planning documents. The scaffold runs locally; product features and deployment are not yet implemented.
 
