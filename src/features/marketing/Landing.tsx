@@ -91,6 +91,19 @@ export function Landing() {
         <main id="main" tabIndex={-1}>
           {/* ART-DIRECTED HERO */}
           <div className="hero-band">
+            <div className="hero-env-bg" aria-hidden="true">
+              <img
+                className="hero-env-photo"
+                src="/images/hero-flat.webp"
+                srcSet="/images/hero-flat-sm.webp 768w, /images/hero-flat.webp 1248w"
+                sizes="100vw"
+                alt=""
+                width={1248}
+                height={832}
+                fetchPriority="high"
+              />
+              <div className="hero-env-scrim" />
+            </div>
             <div className="hero-texture" aria-hidden="true" />
             <section className="hero layout-container" aria-labelledby="hero-title">
               <div className="hero-copy">
@@ -220,11 +233,12 @@ export function Landing() {
                 <ScrollReveal className="editorial-feature" delay={0.04}>
                   <ParallaxMedia className="editorial-media" offset={16}>
                     <img
-                      src="/images/cafe.webp"
-                      alt="Friends leaning over a map at a sunlit courtyard café table"
+                      src="/images/group-travel.webp"
+                      alt="Three college friends walking down a sunlit heritage street in White Town, Pondicherry"
                       width={1248}
                       height={832}
                       loading="lazy"
+                      style={{ objectPosition: 'center 42%' }}
                     />
                   </ParallaxMedia>
                   <div className="editorial-copy">
@@ -253,11 +267,12 @@ export function Landing() {
                 <ScrollReveal className="editorial-tile editorial-house" delay={0.1}>
                   <div className="editorial-tile-photo">
                     <img
-                      src="/images/travel.webp"
-                      alt="Four friends walking along a colorful heritage street near the sea"
-                      width={1440}
-                      height={960}
+                      src="/images/shared-living.webp"
+                      alt="Two roommates unpacking vegetables and groceries onto a kitchen counter"
+                      width={1248}
+                      height={832}
                       loading="lazy"
+                      style={{ objectPosition: 'center 20%' }}
                     />
                   </div>
                   <div className="editorial-tile-body">
@@ -273,14 +288,25 @@ export function Landing() {
                 </ScrollReveal>
 
                 <ScrollReveal className="editorial-tile editorial-iou" delay={0.16}>
-                  <div className="iou-art" aria-hidden="true">
-                    <span className="iou-lock-badge">
-                      <LockKeyhole size={28} strokeWidth={1.7} />
-                    </span>
-                    <div className="iou-art-pair">
-                      <span>You</span>
-                      <span className="iou-art-line" />
-                      <span>Friend</span>
+                  <div className="editorial-iou-media">
+                    <img
+                      src="/images/private-iou.webp"
+                      alt="Two friends casually reviewing a paper café bill together at a wooden table"
+                      width={1248}
+                      height={832}
+                      loading="lazy"
+                      style={{ objectPosition: 'center 24%' }}
+                    />
+                    <div className="iou-privacy-bar" aria-hidden="true">
+                      <span className="iou-lock-chip">
+                        <LockKeyhole size={15} strokeWidth={2.2} />
+                        Only 2 people
+                      </span>
+                      <div className="iou-art-pair">
+                        <span>You</span>
+                        <span className="iou-art-line" />
+                        <span>Friend</span>
+                      </div>
                     </div>
                   </div>
                   <div className="editorial-tile-body">

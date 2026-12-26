@@ -105,7 +105,7 @@ export function HeroCollage() {
         <figcaption className="collage-tape-label">Flat 4B · Sunday lunch</figcaption>
       </motion.figure>
 
-      {/* Element 3: Overlapping travel polaroid */}
+      {/* Element 3: Overlapping travel planning polaroid */}
       <motion.figure
         className="collage-polaroid"
         initial={reduced ? false : { opacity: 0, y: 30, rotate: 8, scale: 0.94 }}
@@ -119,9 +119,16 @@ export function HeroCollage() {
         {...(interactiveDepth ? { style: { x: polaroidX, y: polaroidY } } : {})}
       >
         <div className="collage-polaroid-img">
-          <img src="/images/travel.webp" alt="" width={1440} height={960} fetchPriority="high" />
+          <img
+            src="/images/cafe.webp"
+            alt=""
+            width={1248}
+            height={832}
+            fetchPriority="high"
+            style={{ objectPosition: 'center 25%' }}
+          />
         </div>
-        <figcaption>Pondicherry · weekend walk</figcaption>
+        <figcaption>Pondicherry · trip planning</figcaption>
       </motion.figure>
 
       {/* Element 4: Animated dashed travel route linking the flat to the trip */}

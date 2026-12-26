@@ -199,21 +199,62 @@
   position: relative;
   overflow: clip;
 }
+.hero-env-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-env-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 62% 58%;
+  opacity: 0.24;
+  filter: saturate(0.85);
+}
+:root[data-theme='dark'] .hero-env-photo {
+  opacity: 0.2;
+  filter: saturate(0.75) brightness(0.7);
+}
+.hero-env-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    98deg,
+    var(--color-background) 0%,
+    rgb(246 247 241 / 92%) 38%,
+    rgb(246 247 241 / 62%) 72%,
+    rgb(246 247 241 / 82%) 100%
+  );
+}
+:root[data-theme='dark'] .hero-env-scrim {
+  background: linear-gradient(
+    98deg,
+    var(--color-background) 0%,
+    rgb(13 21 18 / 92%) 40%,
+    rgb(13 21 18 / 68%) 74%,
+    rgb(13 21 18 / 86%) 100%
+  );
+}
 .hero-texture {
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   background-image: radial-gradient(rgb(24 68 58 / 11%) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse 78% 72% at 68% 46%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 78% 72% at 68% 46%, #000 35%, transparent 100%);
-  opacity: 0.65;
+  opacity: 0.55;
 }
 :root[data-theme='dark'] .hero-texture {
   background-image: radial-gradient(rgb(232 240 222 / 10%) 1px, transparent 1px);
 }
 .hero {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
   align-items: center;
@@ -690,46 +731,70 @@
   background: var(--color-iou-surface);
   color: var(--color-iou);
   border-color: transparent;
-  justify-content: space-between;
 }
 .editorial-iou p {
   color: var(--color-iou);
 }
-.iou-art {
-  padding: 2.25rem clamp(1.35rem, 2.5vw, 2rem) 0;
-  display: grid;
-  gap: 1.5rem;
+.editorial-iou-media {
+  position: relative;
+  aspect-ratio: 16 / 10.5;
+  overflow: hidden;
+  background: var(--color-surface-subtle);
 }
-.iou-lock-badge {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 1.25rem;
+.editorial-iou-media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-editorial);
+}
+.editorial-iou:hover .editorial-iou-media img {
+  transform: scale(1.03);
+}
+.iou-privacy-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 2.25rem 0.9rem 0.75rem;
+  background: linear-gradient(transparent, rgb(28 21 44 / 82%));
+}
+.iou-lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
   background: var(--color-forest);
   color: var(--color-accent);
-  box-shadow: var(--shadow-md);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .iou-art-pair {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 0.85rem;
+  gap: 0.45rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  flex: 1;
+  max-width: 11.5rem;
 }
 .iou-art-pair > span:not(.iou-art-line) {
-  padding: 0.35rem 0.85rem;
+  padding: 0.24rem 0.6rem;
   border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-foreground);
-  border: 1px solid var(--color-border);
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-forest);
 }
 .iou-art-line {
   flex: 1;
   height: 2px;
   border-radius: 99px;
-  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
-  opacity: 0.5;
+  background: repeating-linear-gradient(90deg, #ffffff 0 4px, transparent 4px 8px);
+  opacity: 0.85;
 }
 
 /* ---- Playable Product Showcase ---- */
