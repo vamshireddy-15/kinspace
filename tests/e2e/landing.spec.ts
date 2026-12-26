@@ -37,12 +37,22 @@ test('landing preview and FAQ are honest, interactive and responsive', async ({
   ).toBeVisible();
 });
 
-test('theme preference persists and can return to system', async ({ page }, testInfo) => {
-  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+test('theme defaults to light, persists dark, and migrates system', async ({ page }, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded-legacy-theme')) {
+      localStorage.setItem('kinspace.theme', 'system');
+      sessionStorage.setItem('seeded-legacy-theme', '1');
+    }
+  });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Life, better together.' })).toBeVisible();
+  // Legacy "system" preference migrates cleanly to light even under dark OS preference.
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  expect(await page.evaluate(() => localStorage.getItem('kinspace.theme'))).toBe('light');
   const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
   if (await menuButton.isVisible()) await menuButton.click();
+  await expect(page.getByRole('button', { name: 'System theme' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Dark theme' }).click();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await page.reload();
@@ -61,6 +71,6 @@ test('theme preference persists and can return to system', async ({ page }, test
   );
   await page.screenshot({ path: testInfo.outputPath('landing-dark.png'), fullPage: true });
   if (await menuButton.isVisible()) await menuButton.click();
-  await page.getByRole('button', { name: 'System theme' }).click();
+  await page.getByRole('button', { name: 'Light theme' }).click();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
 });

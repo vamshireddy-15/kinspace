@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { easeEditorial } from '@/lib/motion';
 
 /**
@@ -15,7 +15,7 @@ export function HeroUnderline() {
       aria-hidden="true"
       preserveAspectRatio="none"
     >
-      <motion.path
+      <m.path
         d="M4 13C56 4 152 3 254 11"
         stroke="currentColor"
         strokeWidth="4.2"
@@ -28,7 +28,7 @@ export function HeroUnderline() {
           ease: easeEditorial,
         }}
       />
-      <motion.path
+      <m.path
         d="M28 19C96 14 176 13 232 17"
         stroke="currentColor"
         strokeWidth="2"
@@ -52,7 +52,7 @@ export function HeroUnderline() {
 export function BrandSpark({ className }: { className?: string }) {
   const reduced = useReducedMotion();
   return (
-    <motion.svg
+    <m.svg
       className={className}
       width="24"
       height="24"
@@ -71,7 +71,7 @@ export function BrandSpark({ className }: { className?: string }) {
         strokeLinecap="round"
       />
       <circle cx="12" cy="12" r="2.2" fill="var(--color-accent)" />
-    </motion.svg>
+    </m.svg>
   );
 }
 
@@ -85,7 +85,7 @@ export function RouteBridge() {
       <svg viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <mask id="bridge-route-mask">
-            <motion.path
+            <m.path
               d="M10 12C88 64 252 6 350 56"
               stroke="#FFFFFF"
               strokeWidth="8"

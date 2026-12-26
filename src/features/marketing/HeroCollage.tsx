@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { Check, MapPin, ReceiptText } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { easeEditorial, springGentle } from '@/lib/motion';
@@ -51,7 +51,7 @@ export function HeroCollage() {
       onPointerLeave={handlePointerLeave}
     >
       {/* Element 1: Organic rounded-square shape derived from the Kinspace K mark */}
-      <motion.div
+      <m.div
         className="collage-backdrop"
         aria-hidden="true"
         initial={reduced ? false : { opacity: 0, scale: 0.9, rotate: -6 }}
@@ -78,10 +78,10 @@ export function HeroCollage() {
             strokeLinejoin="round"
           />
         </svg>
-      </motion.div>
+      </m.div>
 
       {/* Element 2: Primary tilted flatshare editorial photograph */}
-      <motion.figure
+      <m.figure
         className="collage-photo-primary"
         initial={reduced ? false : { opacity: 0, y: 24, rotate: -3.5 }}
         animate={{ opacity: 1, y: 0, rotate: -1.8 }}
@@ -103,10 +103,10 @@ export function HeroCollage() {
           />
         </div>
         <figcaption className="collage-tape-label">Flat 4B · Sunday lunch</figcaption>
-      </motion.figure>
+      </m.figure>
 
       {/* Element 3: Overlapping travel planning polaroid */}
-      <motion.figure
+      <m.figure
         className="collage-polaroid"
         initial={reduced ? false : { opacity: 0, y: 30, rotate: 8, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, rotate: 4.5, scale: 1 }}
@@ -129,10 +129,10 @@ export function HeroCollage() {
           />
         </div>
         <figcaption>Pondicherry · trip planning</figcaption>
-      </motion.figure>
+      </m.figure>
 
       {/* Element 4: Animated dashed travel route linking the flat to the trip */}
-      <motion.svg
+      <m.svg
         className="collage-route"
         viewBox="0 0 260 150"
         fill="none"
@@ -142,7 +142,7 @@ export function HeroCollage() {
       >
         <defs>
           <mask id="hero-route-mask">
-            <motion.path
+            <m.path
               d="M28 24C108 -6 176 40 228 122"
               stroke="#FFFFFF"
               strokeWidth="8"
@@ -165,7 +165,7 @@ export function HeroCollage() {
           strokeLinecap="round"
           mask="url(#hero-route-mask)"
         />
-        <motion.circle
+        <m.circle
           cx="28"
           cy="24"
           r="6.5"
@@ -176,7 +176,7 @@ export function HeroCollage() {
           animate={{ scale: 1 }}
           transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.42 }}
         />
-        <motion.circle
+        <m.circle
           cx="228"
           cy="122"
           r="6.5"
@@ -187,10 +187,10 @@ export function HeroCollage() {
           animate={{ scale: 1 }}
           transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 1.25 }}
         />
-      </motion.svg>
+      </m.svg>
 
       {/* Element 5: 3 miniature floating product previews */}
-      <motion.a
+      <m.a
         href="#preview"
         className="collage-chip chip-split"
         aria-label="Try the interactive expense split preview"
@@ -207,9 +207,9 @@ export function HeroCollage() {
           <strong className="tabular-nums">₹2,480 ÷ 4 = ₹620</strong>
           <small>Electricity split · example</small>
         </span>
-      </motion.a>
+      </m.a>
 
-      <motion.a
+      <m.a
         href="#preview"
         className="collage-chip chip-chore"
         aria-label="Explore shared living preview"
@@ -230,9 +230,9 @@ export function HeroCollage() {
           <strong>Groceries done</strong>
           <small>Wi-Fi bill · Fri</small>
         </span>
-      </motion.a>
+      </m.a>
 
-      <motion.a
+      <m.a
         href="#spaces"
         className="collage-chip chip-pin"
         aria-label="Explore group travel planning"
@@ -244,7 +244,7 @@ export function HeroCollage() {
       >
         <MapPin size={15} aria-hidden="true" />
         <span>Sunrise walk · 6:30 AM</span>
-      </motion.a>
+      </m.a>
     </div>
   );
 }

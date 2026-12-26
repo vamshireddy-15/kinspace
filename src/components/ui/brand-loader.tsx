@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 type LoaderProps = {
@@ -34,7 +34,7 @@ export function BrandMarkAnimated({
         className="ks-mark-svg"
       >
         <rect width="96" height="96" rx="23" className="ks-mark-bg" />
-        <motion.path
+        <m.path
           d="M28 27V69"
           fill="none"
           className="ks-mark-stem"
@@ -60,7 +60,7 @@ export function BrandMarkAnimated({
                 }
           }
         />
-        <motion.path
+        <m.path
           d="M68 27L45 48L68 69"
           fill="none"
           className="ks-mark-chevron"

@@ -1,10 +1,9 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { Moon, Sun } from 'lucide-react';
 import { useTheme, type ThemePreference } from '@/app/theme-context';
 import { springSnappy } from '@/lib/motion';
 
 const options = [
-  { value: 'system', label: 'System', icon: Monitor },
   { value: 'light', label: 'Light', icon: Sun },
   { value: 'dark', label: 'Dark', icon: Moon },
 ] as const;
@@ -31,7 +30,7 @@ export function ThemeControl({ id = 'theme-pill' }: { id?: string }) {
             }}
           >
             {active && (
-              <motion.span
+              <m.span
                 layoutId={id}
                 className="theme-control-pill"
                 transition={reduced ? { duration: 0 } : springSnappy}

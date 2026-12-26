@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import type { ComponentType, ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -38,7 +38,7 @@ export function AppShell({
               className={active ? 'app-nav-link is-active' : 'app-nav-link'}
             >
               {active && (
-                <motion.span
+                <m.span
                   layoutId={`${layoutPrefix}-active`}
                   className="app-nav-indicator"
                   transition={reduced ? { duration: 0 } : springSnappy}

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { springSnappy } from '@/lib/motion';
@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {items.map((item) => {
             const Icon = iconFor[item.kind];
             return (
-              <motion.div
+              <m.div
                 key={item.id}
                 layout
                 className={`ks-toast ks-toast-${item.kind}`}
@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 >
                   <X size={16} aria-hidden="true" />
                 </button>
-              </motion.div>
+              </m.div>
             );
           })}
         </AnimatePresence>

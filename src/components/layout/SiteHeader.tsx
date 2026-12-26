@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
+import { m, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -95,7 +95,7 @@ export function SiteHeader({
                 </DialogPrimitive.Description>
                 <nav className="drawer-nav" aria-label="Mobile navigation">
                   {links.map((item, idx) => (
-                    <motion.div
+                    <m.div
                       key={item.href}
                       initial={reduced ? false : { opacity: 0, x: 16 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -122,7 +122,7 @@ export function SiteHeader({
                           {item.label}
                         </Link>
                       )}
-                    </motion.div>
+                    </m.div>
                   ))}
                   <Link to="/foundation" className="drawer-link" onClick={() => setMenuOpen(false)}>
                     Engineering foundation
@@ -145,11 +145,7 @@ export function SiteHeader({
         </div>
       </div>
       {showProgress && !reduced && (
-        <motion.div
-          className="scroll-progress-bar"
-          style={{ scaleX: progress }}
-          aria-hidden="true"
-        />
+        <m.div className="scroll-progress-bar" style={{ scaleX: progress }} aria-hidden="true" />
       )}
     </header>
   );

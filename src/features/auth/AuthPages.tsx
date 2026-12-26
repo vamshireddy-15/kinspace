@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, LogOut, Sparkles } from 'lucide-react';
@@ -38,7 +38,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
       </header>
       <main id="auth-main" className="auth-layout layout-container" tabIndex={-1}>
         <PageEnter className="auth-content">{children}</PageEnter>
-        <motion.aside
+        <m.aside
           className="auth-editorial"
           aria-label="Shared living moments"
           initial={reduced ? false : { opacity: 0, scale: 0.98 }}
@@ -56,7 +56,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
             <span>Kinspace account</span>
             <p>Good company. Less chaos.</p>
           </div>
-        </motion.aside>
+        </m.aside>
       </main>
     </div>
   );

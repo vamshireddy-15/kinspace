@@ -26,10 +26,16 @@ test('API routes do not fall through to SPA HTML', async ({ request }) => {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`foundation is usable by keyboard in ${colorScheme} theme`, async ({ page }, testInfo) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.goto('/foundation');
     const logo = page.getByRole('link', { name: 'Kinspace home' });
     const statusLink = page.getByRole('link', { name: 'Check API availability' });
+    // First-time visitors always default to light mode regardless of OS color scheme.
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+    if (colorScheme === 'dark') {
+      await page.getByRole('button', { name: 'Dark theme' }).click();
+      await page.reload();
+    }
     await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
     await expect(logo.locator('img')).toBeVisible();
     await expect
@@ -39,8 +45,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(logo).toBeFocused();
     await expect(logo).toHaveCSS('outline-style', 'solid');
     expect((await logo.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'System theme' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Light theme' })).toBeFocused();
     await page.keyboard.press('Tab');

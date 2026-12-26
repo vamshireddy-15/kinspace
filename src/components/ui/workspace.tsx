@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { Check, House, MapPin } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { springSnappy } from '@/lib/motion';
@@ -107,14 +107,14 @@ export function Checklist({
         <li key={item.id}>
           <label className={item.checked ? 'is-checked' : undefined}>
             <input type="checkbox" checked={item.checked} onChange={() => onToggle(item.id)} />
-            <motion.span
+            <m.span
               className="checklist-mark"
               aria-hidden="true"
               animate={reduced ? { scale: 1 } : { scale: item.checked ? [1, 1.18, 1] : 1 }}
               transition={reduced ? { duration: 0 } : springSnappy}
             >
               {item.checked && <Check size={14} strokeWidth={3} />}
-            </motion.span>
+            </m.span>
             <span className={item.checked ? 'is-complete' : undefined}>{item.label}</span>
           </label>
         </li>

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import {
   CalendarDays,
   Check,
@@ -106,7 +106,7 @@ function LivingDemo() {
                   onClick={() => setMode(option)}
                 >
                   {mode === option && (
-                    <motion.span
+                    <m.span
                       layoutId="split-mode-pill"
                       className="mini-pill"
                       transition={reduced ? { duration: 0 } : springSnappy}
@@ -155,7 +155,7 @@ function LivingDemo() {
                     </small>
                   )}
                 </span>
-                <motion.strong
+                <m.strong
                   key={`${mode}-${totalPaise}-${person.name}`}
                   className="tabular-nums"
                   initial={reduced ? false : { opacity: 0.4, y: -4 }}
@@ -163,7 +163,7 @@ function LivingDemo() {
                   transition={{ duration: reduced ? 0 : 0.18 }}
                 >
                   {formatInr(shares[i] ?? 0)}
-                </motion.strong>
+                </m.strong>
               </div>
             ))}
           </div>
@@ -177,7 +177,7 @@ function LivingDemo() {
             </span>
           </div>
           <div className="demo-progress-track" aria-hidden="true">
-            <motion.div
+            <m.div
               className="demo-progress-fill"
               animate={{ width: `${(completedCount / chores.length) * 100}%` }}
               transition={reduced ? { duration: 0 } : springGentle}
@@ -198,14 +198,14 @@ function LivingDemo() {
                       )
                     }
                   />
-                  <motion.span
+                  <m.span
                     className="demo-check"
                     aria-hidden="true"
                     animate={reduced ? { scale: 1 } : { scale: chore.done ? [1, 1.2, 1] : 1 }}
                     transition={reduced ? { duration: 0 } : springSnappy}
                   >
                     {chore.done && <Check size={13} strokeWidth={3} />}
-                  </motion.span>
+                  </m.span>
                   <span>{chore.label}</span>
                 </label>
               </li>
@@ -281,7 +281,7 @@ function TravelDemo() {
           </div>
           <div className="vote-list">
             {ranked.map((place, index) => (
-              <motion.button
+              <m.button
                 layout={!reduced}
                 transition={springGentle}
                 key={place.id}
@@ -309,7 +309,7 @@ function TravelDemo() {
                   />
                   {place.count}
                 </span>
-              </motion.button>
+              </m.button>
             ))}
           </div>
         </div>
@@ -328,7 +328,7 @@ function TravelDemo() {
                   onClick={() => setDayKey(d.key)}
                 >
                   {dayKey === d.key && (
-                    <motion.span
+                    <m.span
                       layoutId="trip-day-pill"
                       className="mini-pill"
                       transition={reduced ? { duration: 0 } : springSnappy}
@@ -342,7 +342,7 @@ function TravelDemo() {
           </div>
 
           <AnimatePresence mode="wait">
-            <motion.ul
+            <m.ul
               key={day.key}
               className="itinerary-list"
               initial={reduced ? false : { opacity: 0, y: 8 }}
@@ -357,7 +357,7 @@ function TravelDemo() {
                   <span>{item.title}</span>
                 </li>
               ))}
-            </motion.ul>
+            </m.ul>
           </AnimatePresence>
           <p className="demo-footnote">Shared spots & private trip notes stay neatly separated.</p>
         </div>
@@ -406,7 +406,7 @@ function IouDemo() {
               onClick={() => setViewer(item.key)}
             >
               {viewer === item.key && (
-                <motion.span
+                <m.span
                   layoutId="iou-viewer-pill"
                   className="mini-pill"
                   transition={reduced ? { duration: 0 } : springSnappy}
@@ -421,7 +421,7 @@ function IouDemo() {
 
       <AnimatePresence mode="wait">
         {viewer === 'admin' ? (
-          <motion.div
+          <m.div
             key="denied"
             className="iou-denied"
             role="status"
@@ -440,9 +440,9 @@ function IouDemo() {
                 your private one-to-one IOUs.
               </p>
             </div>
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key={viewer}
             className="demo-panel iou-card"
             initial={reduced ? false : { opacity: 0, y: 8 }}
@@ -512,7 +512,7 @@ function IouDemo() {
               <Users size={13} aria-hidden="true" /> Only external payments are recorded — never
               processed inside Kinspace.
             </p>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -546,7 +546,7 @@ export function ProductShowcase() {
                 className={active ? 'preview-tab is-active' : 'preview-tab'}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="preview-active-tab"
                     className="preview-tab-indicator"
                     transition={reduced ? { duration: 0 } : springSnappy}
@@ -561,7 +561,7 @@ export function ProductShowcase() {
         </div>
 
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={selected}
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -575,7 +575,7 @@ export function ProductShowcase() {
             ) : (
               <IouDemo />
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </div>

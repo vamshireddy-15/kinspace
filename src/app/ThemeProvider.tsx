@@ -3,16 +3,16 @@ import { flushSync } from 'react-dom';
 import { themeContext, type ThemePreference } from './theme-context';
 
 const storageKey = 'kinspace.theme';
-const mediaQuery = '(prefers-color-scheme: dark)';
 
 function readPreference(): ThemePreference {
   try {
     const value = localStorage.getItem(storageKey);
-    if (value === 'light' || value === 'dark') return value;
+    if (value === 'dark') return 'dark';
+    if (value === 'system') localStorage.setItem(storageKey, 'light');
   } catch {
     /* Browser storage can be disabled. */
   }
-  return 'system';
+  return 'light';
 }
 
 type ViewTransitionDocument = Document & {
@@ -21,30 +21,19 @@ type ViewTransitionDocument = Document & {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(readPreference);
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia(mediaQuery).matches);
-  const resolved = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  const resolved = preference;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = resolved;
-    const metas = document.querySelectorAll('meta[name="theme-color"]');
-    metas.forEach((meta) => {
-      if (!meta.getAttribute('media')) {
-        meta.setAttribute('content', resolved === 'dark' ? '#0D1512' : '#F6F7F1');
-      }
-    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', resolved === 'dark' ? '#0D1512' : '#F6F7F1');
+    }
   }, [resolved]);
 
   useEffect(() => {
-    const media = window.matchMedia(mediaQuery);
-    const onChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
-
-  useEffect(() => {
     try {
-      if (preference === 'system') localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, preference);
+      localStorage.setItem(storageKey, preference);
     } catch {
       /* Preference remains usable for this session. */
     }

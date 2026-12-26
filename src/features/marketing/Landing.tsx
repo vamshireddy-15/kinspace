@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -107,7 +107,7 @@ export function Landing() {
             <div className="hero-texture" aria-hidden="true" />
             <section className="hero layout-container" aria-labelledby="hero-title">
               <div className="hero-copy">
-                <motion.p
+                <m.p
                   className="hero-eyebrow"
                   initial={reduced ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -115,10 +115,10 @@ export function Landing() {
                 >
                   <BrandSpark className="hero-spark" />
                   In development · Product preview
-                </motion.p>
+                </m.p>
 
                 <h1 id="hero-title" className="hero-display">
-                  <motion.span
+                  <m.span
                     className="hero-line"
                     initial={reduced ? false : { opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -129,8 +129,8 @@ export function Landing() {
                     }}
                   >
                     Life, better{' '}
-                  </motion.span>
-                  <motion.span
+                  </m.span>
+                  <m.span
                     className="hero-highlight-wrap"
                     initial={reduced ? false : { opacity: 0, y: 22 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -141,7 +141,7 @@ export function Landing() {
                     }}
                   >
                     <em>
-                      <motion.span
+                      <m.span
                         className="hero-marker"
                         aria-hidden="true"
                         initial={reduced ? { scaleX: 1 } : { scaleX: 0 }}
@@ -155,10 +155,10 @@ export function Landing() {
                       <span className="hero-em-text">together.</span>
                     </em>
                     <HeroUnderline />
-                  </motion.span>
+                  </m.span>
                 </h1>
 
-                <motion.p
+                <m.p
                   className="hero-description"
                   initial={reduced ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -170,9 +170,9 @@ export function Landing() {
                 >
                   Roommates, road trips, and the money in between. One warm, calm space to plan
                   together and keep every share fair.
-                </motion.p>
+                </m.p>
 
-                <motion.div
+                <m.div
                   className="hero-actions"
                   initial={reduced ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -197,7 +197,7 @@ export function Landing() {
                       Try the preview <ArrowDown size={17} aria-hidden="true" />
                     </a>
                   </Button>
-                </motion.div>
+                </m.div>
               </div>
 
               <HeroCollage />
@@ -390,18 +390,18 @@ export function Landing() {
                         onClick={() => setOpenFaq(isOpen ? null : question)}
                       >
                         <span>{question}</span>
-                        <motion.span
+                        <m.span
                           className="faq-chevron"
                           aria-hidden="true"
                           animate={{ rotate: isOpen ? 180 : 0 }}
                           transition={{ duration: reduced ? 0 : 0.22, ease: easeEditorial }}
                         >
                           <ChevronDown size={20} />
-                        </motion.span>
+                        </m.span>
                       </button>
                       <AnimatePresence initial={false}>
                         {isOpen && (
-                          <motion.div
+                          <m.div
                             key="content"
                             initial={reduced ? false : { height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
@@ -410,7 +410,7 @@ export function Landing() {
                             style={{ overflow: 'hidden' }}
                           >
                             <p className="faq-answer">{answer}</p>
-                          </motion.div>
+                          </m.div>
                         )}
                       </AnimatePresence>
                     </div>
