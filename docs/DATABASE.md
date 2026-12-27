@@ -30,3 +30,14 @@ Shared collaboration: messages, announcements, polls, poll_options, poll_votes, 
   - `public.workspace_invitations`: `token_hash` & `code_hash` (64-char SHA-256 hex digests, unique, excluded from column `SELECT` grants even for admins), `code_hint`, `label`, `max_uses`, `uses_count`, `expires_at`, `revoked_at`.
 - RLS enabled on all three tables, zero `anon` grants, direct DML revoked from `authenticated`. All mutations execute through 10 narrow `SECURITY DEFINER` RPCs (`search_path = ''`, explicit `auth.uid()`, role checks, `FOR UPDATE` row locking): `create_workspace`, `update_workspace`, `set_workspace_status`, `create_workspace_invitation`, `revoke_workspace_invitation`, `redeem_workspace_invitation`, `update_member_role`, `transfer_workspace_ownership`, `remove_workspace_member`, `leave_workspace`.
 - Database verification: `supabase/tests/database/workspaces.test.sql` (32 pgTAP assertions run in CI `database` job).
+
+## Implemented Phase 3 shared money & private IOU schema (`20261227000000_money_and_ious.sql`)
+- Composite unique `(workspace_id, id)` on `public.workspace_members` enforces same-workspace FK integrity across all financial tables.
+- **Shared workspace money** (exact `bigint` paise, NO mutable balance table):
+  - `public.expenses` (`idempotency_key` unique per workspace, `current_revision_id`), `public.expense_revisions` (immutable version rows), `public.expense_payers`, `public.expense_splits`, `public.expense_revision_approvals`, `public.settlements` (idempotent, recipient-only confirm/reject, sender-only cancel), `public.disputes`.
+  - Transactional RPCs: `create_expense`, `propose_expense_revision`, `respond_expense_revision`, `record_settlement`, `respond_settlement`, `open_expense_dispute`, `resolve_expense_dispute`.
+- **Standalone private 1-to-1 IOUs** (NO `workspace_id`, zero workspace-role overrides):
+  - `public.ious` (SHA-256 `invite_token_hash` excluded from column `SELECT`), `public.iou_repayments` (idempotent, lender-only confirm/reject, overpayment rejected), `public.iou_events` (immutable audit trail).
+  - RLS strictly `auth.uid() in (lender_id, borrower_id)`; no public user search or account enumeration.
+  - Transactional RPCs: `create_iou_request`, `claim_and_accept_iou`, `cancel_or_reject_iou`, `record_iou_repayment`, `respond_iou_repayment`.
+- Database verification: `supabase/tests/database/money_and_ious.test.sql` (24 pgTAP assertions run in CI `database` job).

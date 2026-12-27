@@ -213,3 +213,10 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 ## Phase 3 — Shared Money & Private 1-to-1 IOUs (27 December 2026)
 
 - **Scope (per documented roadmap):** Integer-paise math engine (`shared/financial/money.ts`), workspace expenses (multi-payer, equal/exact/percentage/shares splits), immutable revisions & affected-member approvals, disputes, derived balances & settlement suggestions, external-payment settlements (recipient-only confirmation), and standalone strictly private 1-to-1 IOUs (no `workspace_id`, zero workspace-admin access, private link pairing without user enumeration). Recurring bills/chores/groceries/maintenance remain scheduled for **Phase 4 (Shared Living)**.
+- **Implemented & locally verified:**
+  - Shared exact integer-paise math (`shared/financial/money.ts` + `tests/unit/money.test.ts`).
+  - Migration `20261227000000_money_and_ious.sql` + 24-assertion pgTAP suite `money_and_ious.test.sql`.
+  - Worker API routes `worker/routes/money.ts` & `worker/routes/ious.ts` + synthetic upstream integration tests (`money.test.ts`, `ious.test.ts`).
+  - Frontend UI: `Expenses` and `Balances` tabs in `WorkspaceView.tsx`, standalone `/ious` and `/ious/invite/:token` routes, `Private IOUs` navigation link in `AppShell`, and `tests/e2e/money-ious.spec.ts`.
+  - Local checks: `format:check` EXIT 0, `lint` EXIT 0, `typecheck` EXIT 0, Vitest **`43/43`** (9 files), production `build` EXIT 0 (`index-*.js` `497.85 kB`), Playwright `test:e2e:local` **`34/34`**.
+- **Pending gate checks:** Push & confirm GitHub Actions CI (`verify` + `database` 68 pgTAP assertions), apply `20261227000000_money_and_ious.sql` to `kinspace-dev` ONLY (never `kinspace-preview`), and complete manual multi-user testing for Phase 2.3 workspaces and Phase 3 money/IOUs.

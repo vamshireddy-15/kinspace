@@ -50,3 +50,19 @@ All endpoints share `requireGoogleUser` (`worker/middleware/auth.ts`), use reque
 - `POST /api/workspaces/:id/transfer-ownership`: owner atomically transfers ownership (former owner becomes `admin`).
 - `DELETE /api/workspaces/:id/members/:memberId`: owner removes admin/member; admin removes ordinary member only.
 - `POST /api/workspaces/:id/leave`: non-owner leaves (`owner` blocked with `409 OWNER_MUST_TRANSFER`).
+
+## Implemented Phase 3 money & private IOU APIs
+All endpoints require Google auth (`requireGoogleUser`), serialize integer paise as decimal strings, never use `service_role`, and return `no-store`, `no-referrer`, `nosniff`.
+- **Workspace money (`/api/workspaces/:id/...`):**
+  - `GET /expenses`, `POST /expenses` (exact server-side split calculation + idempotency key)
+  - `POST /expenses/:expenseId/revisions` (propose immutable correction), `POST /revisions/:revisionId/respond` (`approved` / `rejected`)
+  - `GET /balances` (strictly derived from effective revisions + `confirmed` settlements only, plus deterministic suggestions)
+  - `GET /settlements`, `POST /settlements`, `POST /settlements/:settlementId/respond` (`confirm` / `reject` recipient-only, `cancel` sender-only)
+  - `POST /expenses/:expenseId/disputes`, `POST /disputes/:disputeId/resolve`
+- **Standalone private 1-to-1 IOUs (`/api/ious`):**
+  - `GET /` (strictly caller's own IOUs + derived confirmed/remaining paise + history)
+  - `POST /` (create request with Web Crypto CSPRNG link token; stores SHA-256 hash only)
+  - `POST /claim` (authenticated counterparty claims & accepts; rejects self-IOU)
+  - `POST /:id/respond` (`cancel` creator / `reject` participant)
+  - `POST /:id/repayments` (borrower records external repayment; prevents silent overpayment)
+  - `POST /repayments/:repaymentId/respond` (`confirm` / `reject` lender-only; `cancel` borrower-only)
