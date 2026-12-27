@@ -240,13 +240,13 @@ begin
   set used_at = now(), claimed_by = v_uid
   where id = v_claim.id;
 
-  update public.guest_claim_invitations
+  update public.guest_claim_invitations gci
   set revoked_at = now()
-  where workspace_id = v_claim.workspace_id
-    and guest_member_id = v_guest.id
-    and id <> v_claim.id
-    and used_at is null
-    and revoked_at is null;
+  where gci.workspace_id = v_claim.workspace_id
+    and gci.guest_member_id = v_guest.id
+    and gci.id <> v_claim.id
+    and gci.used_at is null
+    and gci.revoked_at is null;
 
   return query select v_ws.id, v_ws.name, v_guest.id;
 end;
