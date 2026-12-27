@@ -472,10 +472,10 @@ begin
 
   -- Every affected member from either prior effective or proposed revision must approve.
   for v_affected in (
-    select distinct m_id from (
-      select member_id as m_id from public.expense_payers where revision_id in (v_exp.current_revision_id, v_rev_id)
+    select distinct affected.m_id from (
+      select ep.member_id as m_id from public.expense_payers ep where ep.revision_id in (v_exp.current_revision_id, v_rev_id)
       union
-      select member_id as m_id from public.expense_splits where revision_id in (v_exp.current_revision_id, v_rev_id)
+      select es.member_id as m_id from public.expense_splits es where es.revision_id in (v_exp.current_revision_id, v_rev_id)
     ) affected
   ) loop
     if v_affected = v_caller_member_id then
