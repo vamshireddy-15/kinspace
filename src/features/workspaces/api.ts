@@ -207,6 +207,42 @@ export async function leaveWorkspace(token: string, workspaceId: string): Promis
   });
 }
 
+export async function addGuest(
+  token: string,
+  workspaceId: string,
+  displayName: string,
+): Promise<void> {
+  await apiRequest(token, `/api/workspaces/${workspaceId}/guests`, {
+    method: 'POST',
+    body: JSON.stringify({ display_name: displayName }),
+  });
+}
+
+export async function renameGuest(
+  token: string,
+  workspaceId: string,
+  guestId: string,
+  displayName: string,
+): Promise<void> {
+  await apiRequest(token, `/api/workspaces/${workspaceId}/guests/${guestId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ display_name: displayName }),
+  });
+}
+
+export async function setGuestArchived(
+  token: string,
+  workspaceId: string,
+  guestId: string,
+  archived: boolean,
+): Promise<void> {
+  await apiRequest(
+    token,
+    `/api/workspaces/${workspaceId}/guests/${guestId}/${archived ? 'archive' : 'restore'}`,
+    { method: 'POST' },
+  );
+}
+
 /** Accept either a raw 8-char code or a full/relative /join/:token invite link. */
 export function parseJoinInput(raw: string): { token: string } | { code: string } {
   const trimmed = raw.trim();

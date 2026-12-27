@@ -42,13 +42,16 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { springSnappy } from '@/lib/motion';
 import {
   WorkspaceApiError,
+  addGuest,
   createInvitation,
   getWorkspaceDetail,
   leaveWorkspace,
   listInvitations,
   listWorkspaces,
   removeMember,
+  renameGuest,
   revokeInvitation,
+  setGuestArchived,
   setWorkspaceArchived,
   transferOwnership,
   updateMemberRole,
@@ -119,6 +122,11 @@ export function WorkspaceView() {
   const [confirmTransfer, setConfirmTransfer] = useState<WorkspaceMember | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const [guestDialogOpen, setGuestDialogOpen] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [guestError, setGuestError] = useState('');
+  const [renamingGuest, setRenamingGuest] = useState<WorkspaceMember | null>(null);
+  const [renameValue, setRenameValue] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
@@ -337,6 +345,68 @@ export function WorkspaceView() {
     }
   }
 
+  async function handleAddGuest(e: FormEvent) {
+    e.preventDefault();
+    if (!ws || actionBusy) return;
+    const clean = guestName.trim();
+    if (!clean) {
+      setGuestError('Enter a guest display name.');
+      return;
+    }
+    setActionBusy(true);
+    setGuestError('');
+    try {
+      await addGuest(token, ws.id, clean);
+      setGuestName('');
+      setGuestDialogOpen(false);
+      notify({ kind: 'success', title: `Added guest ${clean}` });
+      await loadWorkspace();
+    } catch (err) {
+      setGuestError(err instanceof WorkspaceApiError ? err.message : 'Could not add guest.');
+    } finally {
+      setActionBusy(false);
+    }
+  }
+
+  async function handleRenameGuest(e: FormEvent) {
+    e.preventDefault();
+    if (!ws || !renamingGuest || actionBusy) return;
+    const clean = renameValue.trim();
+    if (!clean) return;
+    setActionBusy(true);
+    try {
+      await renameGuest(token, ws.id, renamingGuest.id, clean);
+      setRenamingGuest(null);
+      notify({ kind: 'success', title: 'Guest renamed' });
+      await loadWorkspace();
+    } catch (err) {
+      notify({
+        kind: 'error',
+        title: err instanceof WorkspaceApiError ? err.message : 'Could not rename guest',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  }
+
+  async function handleToggleGuestArchive(guest: WorkspaceMember) {
+    if (!ws) return;
+    const nextArchived = guest.status !== 'archived';
+    try {
+      await setGuestArchived(token, ws.id, guest.id, nextArchived);
+      notify({
+        kind: 'success',
+        title: nextArchived ? 'Guest archived (history preserved)' : 'Guest restored',
+      });
+      await loadWorkspace();
+    } catch (err) {
+      notify({
+        kind: 'error',
+        title: err instanceof WorkspaceApiError ? err.message : 'Could not update guest',
+      });
+    }
+  }
+
   const sidebarExtra =
     allWorkspaces.length > 0 ? (
       <div className="ws-switcher" aria-label="Switch workspace">
@@ -538,6 +608,7 @@ export function WorkspaceView() {
               <BalancesPanel
                 token={token}
                 workspaceId={ws.id}
+                workspaceName={ws.name}
                 members={detail.members}
                 callerMemberId={detail.caller_member_id}
                 isArchived={isArchived}
@@ -547,20 +618,36 @@ export function WorkspaceView() {
             {tab === 'members' && (
               <Card>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <CardHeading>Members ({detail.members.length})</CardHeading>
-                  <Button
-                    variant="outline"
-                    disabled={isOwner}
-                    onClick={() => setConfirmLeave(true)}
-                  >
-                    <LogOut size={15} aria-hidden="true" />
-                    {isOwner ? 'Transfer ownership to leave' : 'Leave workspace'}
-                  </Button>
+                  <CardHeading>Members & guests ({detail.members.length})</CardHeading>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!isArchived && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setGuestName('');
+                          setGuestError('');
+                          setGuestDialogOpen(true);
+                        }}
+                      >
+                        <UserPlus size={15} aria-hidden="true" /> Add guest
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      disabled={isOwner}
+                      onClick={() => setConfirmLeave(true)}
+                    >
+                      <LogOut size={15} aria-hidden="true" />
+                      {isOwner ? 'Transfer ownership to leave' : 'Leave workspace'}
+                    </Button>
+                  </div>
                 </div>
                 <ul className="ws-member-list">
                   {detail.members.map((member) => {
                     const isSelf = member.id === detail.caller_member_id;
+                    const isGuest = member.participant_kind === 'guest';
                     const canRemove =
+                      !isGuest &&
                       !isSelf &&
                       member.role !== 'owner' &&
                       (isOwner || (role === 'admin' && member.role === 'member'));
@@ -572,18 +659,46 @@ export function WorkspaceView() {
                           </span>
                           <div>
                             <strong>
-                              {member.display_name_snapshot ?? 'Kinspace member'}
+                              {member.display_name_snapshot ?? (isGuest ? 'Guest' : 'Member')}
                               {isSelf && <span className="ws-role-pill">You</span>}
-                              <span className={`ws-role-pill ws-role-${member.role}`}>
-                                {labelForRole(member.role)}
+                              <span
+                                className={`ws-role-pill ${isGuest ? 'ws-status-archived' : `ws-role-${member.role}`}`}
+                              >
+                                {isGuest ? 'Guest' : labelForRole(member.role)}
                               </span>
+                              {member.status === 'archived' && (
+                                <span className="ws-role-pill ws-status-archived">Archived</span>
+                              )}
                             </strong>
-                            <small>Joined {formatDate(member.joined_at)}</small>
+                            <small>
+                              {isGuest
+                                ? 'No login required · Guest participant'
+                                : `Joined ${formatDate(member.joined_at)}`}
+                            </small>
                           </div>
                         </div>
 
                         <div className="ws-member-actions">
-                          {isOwner && !isSelf && member.role !== 'owner' && (
+                          {isGuest && isAdmin && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                onClick={() => {
+                                  setRenamingGuest(member);
+                                  setRenameValue(member.display_name_snapshot ?? '');
+                                }}
+                              >
+                                Rename
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() => void handleToggleGuestArchive(member)}
+                              >
+                                {member.status === 'archived' ? 'Restore' : 'Archive'}
+                              </Button>
+                            </>
+                          )}
+                          {!isGuest && isOwner && !isSelf && member.role !== 'owner' && (
                             <>
                               <Button
                                 variant="ghost"
@@ -853,7 +968,77 @@ export function WorkspaceView() {
           </>
         )}
 
-        {/* Confirmation Dialogs */}
+        {/* Confirmation & Guest Dialogs */}
+        <Dialog open={guestDialogOpen} onOpenChange={setGuestDialogOpen}>
+          <DialogContent
+            title="Add guest participant"
+            description="Include someone in shared expense splits without requiring an account, email, or invite. Guests cannot access workspace data."
+          >
+            <form className="ws-form" onSubmit={(e) => void handleAddGuest(e)}>
+              <Field label="Display name" error={guestError || undefined}>
+                {(attrs) => (
+                  <Input
+                    {...attrs}
+                    maxLength={60}
+                    value={guestName}
+                    onChange={(e) => {
+                      setGuestName(e.target.value);
+                      setGuestError('');
+                    }}
+                    placeholder="e.g., Rahul"
+                    disabled={actionBusy}
+                  />
+                )}
+              </Field>
+              <div className="ws-dialog-actions">
+                <Button
+                  variant="ghost"
+                  disabled={actionBusy}
+                  onClick={() => setGuestDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" loading={actionBusy}>
+                  Add guest
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={!!renamingGuest} onOpenChange={(o) => !o && setRenamingGuest(null)}>
+          <DialogContent
+            title="Rename guest"
+            description="Updating the display name preserves all historical expenses and repayments."
+          >
+            <form className="ws-form" onSubmit={(e) => void handleRenameGuest(e)}>
+              <Field label="Display name">
+                {(attrs) => (
+                  <Input
+                    {...attrs}
+                    maxLength={60}
+                    value={renameValue}
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    disabled={actionBusy}
+                  />
+                )}
+              </Field>
+              <div className="ws-dialog-actions">
+                <Button
+                  variant="ghost"
+                  disabled={actionBusy}
+                  onClick={() => setRenamingGuest(null)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" loading={actionBusy}>
+                  Save name
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
         <Dialog open={!!confirmRemove} onOpenChange={(o) => !o && setConfirmRemove(null)}>
           <DialogContent
             title="Remove member?"

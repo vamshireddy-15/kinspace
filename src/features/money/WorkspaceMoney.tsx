@@ -1,4 +1,15 @@
-import { AlertTriangle, Check, History, Plus, Scale, Send } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bell,
+  Check,
+  Copy,
+  History,
+  MessageCircle,
+  Plus,
+  Scale,
+  Send,
+  Share2,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   formatPaiseToInr,
@@ -8,6 +19,12 @@ import {
   splitEqual,
   splitShares,
 } from '../../../shared/financial/money';
+import {
+  buildReminderMessage,
+  buildWhatsAppShareUrl,
+  classifyDueStatus,
+  dueBucketLabel,
+} from '../../../shared/financial/reminders';
 import type {
   BalancesView,
   ExpenseView,
@@ -30,6 +47,7 @@ import {
   listSettlements,
   openDispute,
   proposeRevision,
+  recordGuestSettlement,
   recordSettlement,
   resolveDispute,
   respondRevision,
@@ -74,10 +92,12 @@ export function ExpensesPanel({
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<string>('General');
   const [occurredOn, setOccurredOn] = useState(todayIso());
+  const [dueOn, setDueOn] = useState('');
   const [note, setNote] = useState('');
   const [payerId, setPayerId] = useState(callerMemberId);
   const [splitMethod, setSplitMethod] = useState<SplitMethod>('equal');
-  const [selectedIds, setSelectedIds] = useState<string[]>(members.map((m) => m.id));
+  const activeParticipants = useMemo(() => members.filter((m) => m.status === 'active'), [members]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(activeParticipants.map((m) => m.id));
   const [splitValues, setSplitValues] = useState<Record<string, string>>({});
   const [idemKey, setIdemKey] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
@@ -108,10 +128,11 @@ export function ExpensesPanel({
     setAmount('');
     setCategory('General');
     setOccurredOn(todayIso());
+    setDueOn('');
     setNote('');
     setPayerId(callerMemberId);
     setSplitMethod('equal');
-    setSelectedIds(members.map((m) => m.id));
+    setSelectedIds(activeParticipants.map((m) => m.id));
     setSplitValues({});
     setIdemKey(crypto.randomUUID());
     setFormError('');
@@ -126,6 +147,7 @@ export function ExpensesPanel({
     setAmount(serializePaise(parsePaiseString(rev.total_minor) / 100n));
     setCategory(rev.category);
     setOccurredOn(rev.occurred_on);
+    setDueOn(rev.due_on ?? '');
     setNote('');
     setPayerId(rev.payers[0]?.member_id ?? callerMemberId);
     setSplitMethod('equal');
@@ -204,6 +226,7 @@ export function ExpensesPanel({
         category,
         total_minor: serializePaise(totalMinor),
         occurred_on: occurredOn,
+        due_on: dueOn || null,
         note: note.trim() ? note.trim() : null,
         split_method: splitMethod,
         payers: [{ member_id: payerId, paid_minor: serializePaise(totalMinor) }],
@@ -348,9 +371,10 @@ export function ExpensesPanel({
                           value={payerId}
                           onChange={(e) => setPayerId(e.target.value)}
                         >
-                          {members.map((m) => (
+                          {activeParticipants.map((m) => (
                             <option key={m.id} value={m.id}>
                               {m.display_name_snapshot ?? 'Member'}
+                              {m.participant_kind === 'guest' ? ' (Guest)' : ''}
                             </option>
                           ))}
                         </Select>
@@ -367,6 +391,16 @@ export function ExpensesPanel({
                       )}
                     </Field>
                   </div>
+                  <Field label="Repayment due date (optional)">
+                    {(attrs) => (
+                      <Input
+                        {...attrs}
+                        type="date"
+                        value={dueOn}
+                        onChange={(e) => setDueOn(e.target.value)}
+                      />
+                    )}
+                  </Field>
                   <Field label="Split method">
                     {(attrs) => (
                       <Select
@@ -382,7 +416,7 @@ export function ExpensesPanel({
                     )}
                   </Field>
                   <div className="money-split-list">
-                    {members.map((m) => {
+                    {activeParticipants.map((m) => {
                       const checked = selectedIds.includes(m.id);
                       return (
                         <div key={m.id} className="money-split-row">
@@ -398,7 +432,12 @@ export function ExpensesPanel({
                                 )
                               }
                             />
-                            {m.display_name_snapshot ?? 'Member'}
+                            <span>{m.display_name_snapshot ?? 'Member'}</span>
+                            <span
+                              className={`ws-role-pill ${m.participant_kind === 'guest' ? 'ws-status-archived' : ''}`}
+                            >
+                              {m.participant_kind === 'guest' ? 'Guest' : 'Member'}
+                            </span>
                           </label>
                           {checked && splitMethod !== 'equal' && (
                             <Input
@@ -500,6 +539,21 @@ export function ExpensesPanel({
                         <span className="ws-role-pill">{eff.category}</span>
                         <span>{eff.occurred_on}</span>
                         <span>· {eff.split_method}</span>
+                        {eff.due_on && (
+                          <span
+                            className={`ws-role-pill ${
+                              classifyDueStatus({
+                                dueOn: eff.due_on,
+                                outstandingMinor: parsePaiseString(eff.total_minor),
+                                todayIso: todayIso(),
+                              }) === 'overdue'
+                                ? 'ws-role-admin'
+                                : ''
+                            }`}
+                          >
+                            Due {eff.due_on}
+                          </span>
+                        )}
                         {openDisputes.length > 0 && (
                           <span className="money-dispute-badge">
                             <AlertTriangle size={13} aria-hidden="true" /> Disputed
@@ -657,12 +711,14 @@ export function ExpensesPanel({
 export function BalancesPanel({
   token,
   workspaceId,
+  workspaceName,
   members,
   callerMemberId,
   isArchived,
 }: {
   token: string;
   workspaceId: string;
+  workspaceName: string;
   members: readonly WorkspaceMember[];
   callerMemberId: string;
   isArchived: boolean;
@@ -670,9 +726,12 @@ export function BalancesPanel({
   const { notify } = useToast();
   const [balances, setBalances] = useState<BalancesView | null>(null);
   const [settlements, setSettlements] = useState<SettlementView[] | null>(null);
+  const [expenses, setExpenses] = useState<ExpenseView[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const [settleOpen, setSettleOpen] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
+  const [fromMemberId, setFromMemberId] = useState('');
   const [toMemberId, setToMemberId] = useState('');
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<SettlementMethod>('upi');
@@ -681,15 +740,27 @@ export function BalancesPanel({
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
 
+  // Reminder modal (user-initiated only)
+  const [remindTarget, setRemindTarget] = useState<{
+    member: WorkspaceMember;
+    amountMinor: bigint;
+    dueOn: string | null;
+    status: ReturnType<typeof classifyDueStatus>;
+  } | null>(null);
+
+  const guests = useMemo(() => members.filter((m) => m.participant_kind === 'guest'), [members]);
+
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [b, s] = await Promise.all([
+      const [b, s, ex] = await Promise.all([
         getBalances(token, workspaceId),
         listSettlements(token, workspaceId),
+        listExpenses(token, workspaceId).catch(() => []),
       ]);
       setBalances(b);
       setSettlements(s);
+      setExpenses(ex);
     } catch (err) {
       setError(err instanceof WorkspaceApiError ? err.message : 'Could not load balances.');
     }
@@ -699,9 +770,51 @@ export function BalancesPanel({
     void load();
   }, [load]);
 
-  function openSettle(targetId?: string, suggestedMinor?: string) {
-    const others = members.filter((m) => m.id !== callerMemberId);
-    setToMemberId(targetId ?? others[0]?.id ?? '');
+  const earliestDueByMember = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const exp of expenses) {
+      const eff = exp.revisions.find((r) => r.id === exp.current_revision_id);
+      if (!eff?.due_on) continue;
+      for (const s of eff.splits) {
+        const existing = map.get(s.member_id);
+        if (!existing || eff.due_on < existing) map.set(s.member_id, eff.due_on);
+      }
+    }
+    return map;
+  }, [expenses]);
+
+  const dueCounts = useMemo(() => {
+    const counts = { overdue: 0, due_today: 0, upcoming: 0, settled: 0 };
+    const today = todayIso();
+    for (const row of balances?.members ?? []) {
+      const net = parsePaiseString(row.net_minor);
+      const bucket = classifyDueStatus({
+        dueOn: earliestDueByMember.get(row.member_id) ?? null,
+        outstandingMinor: net < 0n ? -net : 0n,
+        todayIso: today,
+      });
+      if (bucket in counts) counts[bucket as keyof typeof counts] += 1;
+    }
+    return counts;
+  }, [balances, earliestDueByMember]);
+
+  function openSettle(
+    targetId?: string,
+    suggestedMinor?: string,
+    isGuestRepay = false,
+    fromId?: string,
+  ) {
+    setGuestMode(isGuestRepay);
+    const others = members.filter(
+      (m) => m.id !== callerMemberId && m.participant_kind === 'member',
+    );
+    if (isGuestRepay) {
+      setFromMemberId(fromId ?? guests[0]?.id ?? '');
+      setToMemberId(targetId ?? callerMemberId);
+    } else {
+      setFromMemberId(callerMemberId);
+      setToMemberId(targetId ?? others[0]?.id ?? '');
+    }
     if (suggestedMinor) {
       const p = parsePaiseString(suggestedMinor);
       const r = p / 100n;
@@ -730,15 +843,27 @@ export function BalancesPanel({
     setBusy(true);
     setFormError('');
     try {
-      await recordSettlement(token, workspaceId, {
-        to_member_id: toMemberId,
-        amount_minor: serializePaise(minor),
-        method,
-        note: note.trim() ? note.trim() : null,
-        idempotency_key: idemKey,
-      });
+      if (guestMode) {
+        await recordGuestSettlement(token, workspaceId, {
+          from_member_id: fromMemberId,
+          to_member_id: toMemberId,
+          amount_minor: serializePaise(minor),
+          method,
+          note: note.trim() ? note.trim() : null,
+          idempotency_key: idemKey,
+        });
+        notify({ kind: 'success', title: 'Guest repayment manually recorded' });
+      } else {
+        await recordSettlement(token, workspaceId, {
+          to_member_id: toMemberId,
+          amount_minor: serializePaise(minor),
+          method,
+          note: note.trim() ? note.trim() : null,
+          idempotency_key: idemKey,
+        });
+        notify({ kind: 'success', title: 'Settlement recorded — awaiting recipient confirmation' });
+      }
       setSettleOpen(false);
-      notify({ kind: 'success', title: 'Settlement recorded — awaiting recipient confirmation' });
       await load();
     } catch (err) {
       setFormError(err instanceof WorkspaceApiError ? err.message : 'Could not record payment.');
@@ -766,15 +891,32 @@ export function BalancesPanel({
         <div className="money-head-row">
           <CardHeading>Net balances</CardHeading>
           {!isArchived && members.length > 1 && (
-            <Button variant="outline" onClick={() => openSettle()}>
-              <Send size={16} aria-hidden="true" /> Record external payment
-            </Button>
+            <div className="money-actions">
+              {guests.length > 0 && (
+                <Button variant="outline" onClick={() => openSettle(undefined, undefined, true)}>
+                  Record guest repayment
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => openSettle()}>
+                <Send size={16} aria-hidden="true" /> Record external payment
+              </Button>
+            </div>
           )}
         </div>
         <p className="kit-caption">
-          Derived from effective revisions and <strong>confirmed</strong> settlements only. Pending
-          transfers do not change balances until the recipient confirms.
+          Derived from effective revisions, <strong>confirmed</strong> bilateral settlements, and{' '}
+          <strong>manually recorded</strong> guest repayments. Pending member transfers are excluded
+          until the recipient confirms.
         </p>
+
+        {balances && balances.members.length > 0 && (
+          <div className="money-chip-row tabular-nums" aria-label="Repayment status summary">
+            <span className="ws-role-pill ws-role-admin">Overdue: {dueCounts.overdue}</span>
+            <span className="ws-role-pill">Due today: {dueCounts.due_today}</span>
+            <span className="ws-role-pill">Upcoming: {dueCounts.upcoming}</span>
+            <span className="ws-role-pill ws-role-owner">Settled: {dueCounts.settled}</span>
+          </div>
+        )}
 
         {error && <Feedback kind="error" title="Balances unavailable" description={error} />}
         {!error && !balances && (
@@ -791,21 +933,53 @@ export function BalancesPanel({
           <ul className="money-list">
             {balances.members.map((row) => {
               const net = parsePaiseString(row.net_minor);
+              const memberObj = members.find((m) => m.id === row.member_id);
+              const isGuest = memberObj?.participant_kind === 'guest';
+              const dueOn = earliestDueByMember.get(row.member_id) ?? null;
+              const status = classifyDueStatus({
+                dueOn,
+                outstandingMinor: net < 0n ? -net : 0n,
+                todayIso: todayIso(),
+              });
               return (
                 <li key={row.member_id} className="money-row">
                   <div className="money-row-top">
-                    <span className="money-title">{memberLabel(members, row.member_id)}</span>
-                    <span
-                      className={`money-amount tabular-nums ${
-                        net > 0n ? 'money-positive' : net < 0n ? 'money-negative' : ''
-                      }`}
-                    >
-                      {net > 0n
-                        ? `+${formatPaiseToInr(net)}`
-                        : net < 0n
-                          ? formatPaiseToInr(net)
-                          : 'Settled'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="money-title">{memberLabel(members, row.member_id)}</span>
+                      <span className={`ws-role-pill ${isGuest ? 'ws-status-archived' : ''}`}>
+                        {isGuest ? 'Guest' : 'Member'}
+                      </span>
+                      {net < 0n && dueOn && (
+                        <span
+                          className={`ws-role-pill ${status === 'overdue' ? 'ws-role-admin' : ''}`}
+                        >
+                          {dueBucketLabel(status)} · {dueOn}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`money-amount tabular-nums ${
+                          net > 0n ? 'money-positive' : net < 0n ? 'money-negative' : ''
+                        }`}
+                      >
+                        {net > 0n
+                          ? `+${formatPaiseToInr(net)}`
+                          : net < 0n
+                            ? formatPaiseToInr(net)
+                            : 'Settled'}
+                      </span>
+                      {net < 0n && memberObj && row.member_id !== callerMemberId && (
+                        <Button
+                          variant="ghost"
+                          onClick={() =>
+                            setRemindTarget({ member: memberObj, amountMinor: -net, dueOn, status })
+                          }
+                        >
+                          <Bell size={15} aria-hidden="true" /> Remind
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </li>
               );
@@ -863,12 +1037,14 @@ export function BalancesPanel({
                         className={`ws-role-pill ${
                           s.status === 'confirmed'
                             ? 'ws-role-owner'
-                            : s.status === 'pending'
+                            : s.status === 'recorded_manual' || s.status === 'pending'
                               ? 'ws-role-admin'
                               : 'ws-status-archived'
                         }`}
                       >
-                        {s.status}
+                        {s.status === 'recorded_manual'
+                          ? 'Manually recorded · not recipient-confirmed'
+                          : s.status}
                       </span>
                     </div>
                   </div>
@@ -906,10 +1082,31 @@ export function BalancesPanel({
 
       <Dialog open={settleOpen} onOpenChange={setSettleOpen}>
         <DialogContent
-          title="Record external payment"
-          description="Only record a real UPI, bank, or cash transfer you already sent. Kinspace never moves money."
+          title={guestMode ? 'Record guest repayment' : 'Record external payment'}
+          description={
+            guestMode
+              ? 'Logged as manually recorded (not recipient-confirmed). Your account is permanently recorded as the author.'
+              : 'Only record a real UPI, bank, or cash transfer you already sent. Recipient confirmation is required.'
+          }
         >
           <form className="ws-form" onSubmit={(e) => void handleRecordSettlement(e)}>
+            {guestMode && (
+              <Field label="Paid by (Guest)">
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    value={fromMemberId}
+                    onChange={(e) => setFromMemberId(e.target.value)}
+                  >
+                    {guests.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.display_name_snapshot ?? 'Guest'} (Guest)
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            )}
             <Field label="Paid to">
               {(attrs) => (
                 <Select
@@ -917,13 +1114,17 @@ export function BalancesPanel({
                   value={toMemberId}
                   onChange={(e) => setToMemberId(e.target.value)}
                 >
-                  {members
-                    .filter((m) => m.id !== callerMemberId)
-                    .map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.display_name_snapshot ?? 'Member'}
-                      </option>
-                    ))}
+                  {(guestMode
+                    ? members.filter((m) => m.id !== fromMemberId)
+                    : members.filter(
+                        (m) => m.id !== callerMemberId && m.participant_kind === 'member',
+                      )
+                  ).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.display_name_snapshot ?? 'Member'}
+                      {m.participant_kind === 'guest' ? ' (Guest)' : ''}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Field>
@@ -978,6 +1179,61 @@ export function BalancesPanel({
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!remindTarget} onOpenChange={(o) => !o && setRemindTarget(null)}>
+        <DialogContent
+          title="Send payment reminder"
+          description="Always user-initiated — Kinspace never sends messages automatically."
+        >
+          {remindTarget &&
+            (() => {
+              const message = buildReminderMessage({
+                participantName: remindTarget.member.display_name_snapshot ?? 'friend',
+                workspaceName,
+                amountMinor: remindTarget.amountMinor,
+                dueOn: remindTarget.dueOn,
+                status: remindTarget.status,
+                isGuest: remindTarget.member.participant_kind === 'guest',
+              });
+              const canShare =
+                typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+              return (
+                <div className="ws-form">
+                  <div className="money-preview-box">{message}</div>
+                  <div className="money-actions">
+                    <Button
+                      onClick={() =>
+                        void navigator.clipboard.writeText(message).then(
+                          () => notify({ kind: 'success', title: 'Reminder message copied' }),
+                          () => notify({ kind: 'error', title: 'Copy failed — select manually' }),
+                        )
+                      }
+                    >
+                      <Copy size={15} aria-hidden="true" /> Copy message
+                    </Button>
+                    <Button asChild variant="outline">
+                      <a
+                        href={buildWhatsAppShareUrl(message)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                      </a>
+                    </Button>
+                    {canShare && (
+                      <Button
+                        variant="ghost"
+                        onClick={() => void navigator.share({ text: message }).catch(() => {})}
+                      >
+                        <Share2 size={15} aria-hidden="true" /> Share
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
         </DialogContent>
       </Dialog>
     </div>

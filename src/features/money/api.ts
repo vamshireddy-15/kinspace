@@ -59,6 +59,7 @@ export async function createExpense(
     category: string;
     total_minor: string;
     occurred_on?: string;
+    due_on?: string | null;
     note?: string | null;
     split_method: SplitMethod;
     payers: { member_id: string; paid_minor: string }[];
@@ -81,6 +82,7 @@ export async function proposeRevision(
     category: string;
     total_minor: string;
     occurred_on?: string;
+    due_on?: string | null;
     note?: string | null;
     split_method: SplitMethod;
     payers: { member_id: string; paid_minor: string }[];
@@ -126,6 +128,25 @@ export async function recordSettlement(
   },
 ): Promise<void> {
   await req(token, `/api/workspaces/${wsId}/settlements`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function recordGuestSettlement(
+  token: string,
+  wsId: string,
+  input: {
+    from_member_id: string;
+    to_member_id: string;
+    amount_minor: string;
+    method: SettlementMethod;
+    settled_on?: string;
+    note?: string | null;
+    idempotency_key: string;
+  },
+): Promise<void> {
+  await req(token, `/api/workspaces/${wsId}/settlements/guest`, {
     method: 'POST',
     body: JSON.stringify(input),
   });
