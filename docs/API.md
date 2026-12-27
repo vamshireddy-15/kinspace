@@ -66,3 +66,11 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
   - `POST /:id/respond` (`cancel` creator / `reject` participant)
   - `POST /:id/repayments` (borrower records external repayment; prevents silent overpayment)
   - `POST /repayments/:repaymentId/respond` (`confirm` / `reject` lender-only; `cancel` borrower-only)
+
+## Implemented Phase 3.5 guest participants, reminders & guest settlements
+- `POST /api/workspaces/:id/guests`: active member adds guest participant (`display_name`, no email/login/invite; duplicate case-insensitive active name → `409 DUPLICATE_GUEST_NAME`).
+- `PATCH /api/workspaces/:id/guests/:guestId`: creator/owner/admin renames guest without altering ID or financial history.
+- `POST /api/workspaces/:id/guests/:guestId/archive` & `/restore`: owner/admin archives or restores guest preserving all historical splits and settlements.
+- `POST /api/workspaces/:id/settlements/guest`: active member manually records full or partial repayment involving at least one guest (`status: 'recorded_manual'`, `entry_mode: 'guest_manual'`, immutable `created_by`). Refuses two registered members (`403 USE_BILATERAL_SETTLEMENT`).
+- `POST /api/workspaces/:id/expenses` & `/revisions`: accept optional `due_on` (`YYYY-MM-DD`).
+- Payment reminders are 100% client-side, user-initiated (`shared/financial/reminders.ts`): Copy, native `navigator.share`, and `https://wa.me/?text=...` click-to-chat (no phone numbers stored, no paid APIs, no auto-sending).

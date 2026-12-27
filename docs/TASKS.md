@@ -220,3 +220,14 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - Frontend UI: `Expenses` and `Balances` tabs in `WorkspaceView.tsx`, standalone `/ious` and `/ious/invite/:token` routes, `Private IOUs` navigation link in `AppShell`, and `tests/e2e/money-ious.spec.ts`.
   - Local checks: `format:check` EXIT 0, `lint` EXIT 0, `typecheck` EXIT 0, Vitest **`43/43`** (9 files), production `build` EXIT 0 (`index-*.js` `497.85 kB`), Playwright `test:e2e:local` **`34/34`**.
 - **Pending gate checks:** Push & confirm GitHub Actions CI (`verify` + `database` 68 pgTAP assertions), apply `20261227000000_money_and_ious.sql` to `kinspace-dev` ONLY (never `kinspace-preview`), and complete manual multi-user testing for Phase 2.3 workspaces and Phase 3 money/IOUs.
+
+## Phase 3.5 — Guest Participants, Guest Settlements & Payment Reminders (27 December 2026)
+
+- **Prior Phase 3 CI evidence:** Commit `fb454ae` passed GitHub Actions run **`52066765731`** (`verify` `160992069456`: Vitest `43/43`, Playwright `34/34`; `database` `160992069074`: 68 pgTAP assertions). `20261227000000_money_and_ious.sql` applied and verified on `kinspace-dev` (`kinspace-preview` untouched).
+- **Phase 3.5 scope & security:**
+  - **Guests:** Extended `public.workspace_members` (`participant_kind`, nullable `user_id`, `role='guest'`, `status='archived'`, case-insensitive unique active guest name index). Guests have zero login/RLS/API access; private 1-to-1 IOUs remain strictly authenticated two-account.
+  - **Reminders:** Optional `due_on` on `expense_revisions`; pure helper `shared/financial/reminders.ts` classifies `overdue` / `due_today` / `upcoming` / `settled`, builds personalized polite messages, and shares strictly via user-initiated Copy, native `navigator.share`, or `wa.me` click-to-chat (zero phone collection, zero paid APIs).
+  - **Guest settlements:** `record_guest_settlement` records `entry_mode='guest_manual'`, `status='recorded_manual'`, immutable `created_by`, idempotent key; rejects registered↔registered bypass (`42501 USE_BILATERAL_SETTLEMENT`).
+  - **Guest account claiming (Phase 3.6 follow-up):** Deliberately deferred rather than implemented with an unsafe `user_id` overwrite shortcut; full token/consent/ledger-merge design documented in `docs/DATABASE.md`.
+- **Database verification:** `supabase/tests/database/guests_and_reminders.test.sql` (16 pgTAP assertions; CI total rises to **84 pgTAP assertions**).
+- **Do not proceed to Phase 4 or redeploy `kinspace-preview` until accepted.**

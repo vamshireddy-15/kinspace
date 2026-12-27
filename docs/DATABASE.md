@@ -41,3 +41,16 @@ Shared collaboration: messages, announcements, polls, poll_options, poll_votes, 
   - RLS strictly `auth.uid() in (lender_id, borrower_id)`; no public user search or account enumeration.
   - Transactional RPCs: `create_iou_request`, `claim_and_accept_iou`, `cancel_or_reject_iou`, `record_iou_repayment`, `respond_iou_repayment`.
 - Database verification: `supabase/tests/database/money_and_ious.test.sql` (24 pgTAP assertions run in CI `database` job).
+
+## Implemented Phase 3.5 guest participants, due dates & reminders (`20261227010000_guests_and_reminders.sql`)
+- `public.workspace_members` extended with nullable `user_id`, `participant_kind ('member' | 'guest')`, `role = 'guest'`, `status = 'archived'`, `created_by`, strict consistency check constraint, and partial unique index `workspace_unique_active_guest_name_idx` (case-insensitive trimmed unique active guest name per workspace). Guests have zero login/RLS/API access.
+- `public.expense_revisions.due_on date` (optional repayment due date).
+- `public.settlements.entry_mode ('bilateral' | 'guest_manual')` and status `'recorded_manual'`. Registered↔registered settlements remain strictly bilateral (`pending` → recipient `confirm`/`reject`).
+- RPCs: `add_workspace_guest`, `rename_workspace_guest`, `archive_workspace_guest`, `record_guest_settlement` (rejects registered↔registered bypass with `42501 USE_BILATERAL_SETTLEMENT`), updated `create_expense` & `propose_expense_revision` (skips guest approval rows while keeping member approvals mandatory).
+- Database verification: `supabase/tests/database/guests_and_reminders.test.sql` (16 pgTAP assertions run in CI `database` job).
+
+## Planned Follow-Up: Phase 3.6 — Secure Guest Account Claiming
+Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites or balance duplication. Required design:
+1. Owner/admin generates a single-use, expiring, revocable **guest claim token** (SHA-256 hash stored, tied strictly to `(workspace_id, guest_member_id)`).
+2. Authenticated claimant reviews the exact guest historical balance/splits and explicitly consents.
+3. Transactional RPC rejects claiming if the user is already a member (or performs an explicit ledger merge across `expense_payers`, `expense_splits`, and `settlements` without double-counting), flips `participant_kind = 'member'`, records an immutable claim audit event, and revokes all remaining claim tokens.
