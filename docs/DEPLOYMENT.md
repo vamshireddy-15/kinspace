@@ -155,16 +155,21 @@ Run against `https://kinspace-preview.<your-subdomain>.workers.dev` (replace `<U
 ## 7. Live Early-Access Preview Record (27 December 2026)
 
 - **Public URL:** `https://kinspace-preview.vamshireddy1512.workers.dev`
-- **Cloudflare Worker:** `kinspace-preview` (Version ID: `54fedeec-0b3c-42f1-bc38-a08680a9a716`)
-- **Isolated Preview DB:** `kinspace-preview` (`uverrrpbkxytibhkyusl`, `eu-west-1`, Postgres 17.12, `20261226000000` applied, `20261226010000` unapplied, `0` rows). `kinspace-dev` (`shrmhiyvmlifzfldlbnv`) untouched.
-- **Worker Secrets (names only):** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (uploaded via UTF-8 no-BOM JSON `wrangler secret bulk` to avoid PowerShell CRLF issues).
-- **Verified checks:**
-  - `.env.preview.local` ignored by Git, points exclusively to `uverrrpbkxytibhkyusl` and `https://kinspace-preview.vamshireddy1512.workers.dev`, no secret/service-role keys.
-  - Built bundle isolation check: `has_preview_ref=True`, `has_dev_ref=False`, `has_preview_origin=True`.
-  - Anonymous REST `GET`/`POST`/`PATCH`/`DELETE /rest/v1/profiles`: all HTTP `401`.
-  - Live HTTPS routes: `/`, `/sign-in`, `/foundation/status` → `200` (`Content-Security-Policy` with `font-src 'self' data:` and `script-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy`); `/auth/callback` → `200` with `Cache-Control: no-store`.
-  - Live Worker API: `/api/health` → `200` JSON `{"status":"ok","service":"kinspace-api"}`; `/api/me` (missing token) → `401`; `/api/me` (invalid synthetic JWT) → `401` (`no-store`, `no-referrer`, `nosniff`); `/api/unknown` → `404` JSON.
-  - Live Playwright (`1440x900` desktop & `390x844` mobile, light & dark): `0` browser console errors, `Inter Variable` + `Plus Jakarta Sans Variable` loaded, zero hero image failures, zero horizontal overflow, dark-mode logo swap clean.
-- **Pending manual step before live Google sign-in enables:** Disable **Email** provider in `kinspace-preview` → Authentication → Providers (`google=True, email=True` detected in live `/auth/v1/settings`, so the app intentionally fails closed and shows `Google sign-in unavailable` until Google is the sole enabled provider), then complete the real Google login smoke check.
+- **Cloudflare Worker:** `kinspace-preview` (Version ID: **`ab12ea06-5694-43ef-9312-5948e0de68cd`**; deployed from verified commit `6b0ebc9`, CI run [`52096254585`](https://github.com/vamshireddy-15/kinspace/actions/runs/52096254585) — **158 pgTAP assertions**).
+- **Previous rollback version:** `54fedeec-0b3c-42f1-bc38-a08680a9a716` (`2026-12-26T18:35:17.760Z`).
+- **Isolated Preview DB:** `kinspace-preview` (`uverrrpbkxytibhkyusl`, `eu-west-1`, Postgres 17.12). All **9** migrations (`20261226000000` → `20261227060000`) applied cleanly in order. Existing `public.profiles` data preserved (`profiles_count = 1`).
+  - `total_tables = 34`, `rls_enabled = 34`, `anon_readable = 0`.
+  - `realtime.messages` policies installed: `ws_realtime_insert`, `ws_realtime_select`.
+  - Auth settings confirmed: `google=True, email=False, phone=False, anonymous=False, disable_signup=False`.
+- **Note on backup / rollback:** Supabase CLI `db dump` requires Docker (not installed on this workstation), and Supabase Free does not include automated PITR. All 8 migrations applied after `20261226000000` are strictly additive (`profiles_count = 1` preserved before and after). Worker code rolls back via `wrangler rollback --name kinspace-preview`; DB schema changes are not rolled back automatically.
+- **Note on Vite/Wrangler deploy gotcha:** Always unset `CLOUDFLARE_ENV` before running `wrangler deploy --config dist/kinspace/wrangler.json` because Vite already flattens `name: "kinspace-preview"` into `dist/kinspace/wrangler.json` (keeping `CLOUDFLARE_ENV=preview` caused a stray `kinspace-preview-preview` worker, which was deleted immediately).
+- **Verified live checks:**
+  - Worker secrets (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) confirmed intact on `kinspace-preview` (names only).
+  - Bundle isolation check: `has_preview_ref=True`, `has_dev_ref=False`, `has_preview_origin=True`.
+  - HTTPS page headers: `/`, `/sign-in`, `/foundation/status` → `200` (`nosniff`, `DENY`, `no-referrer`, CSP present); `/auth/callback` → `200` with `Cache-Control: no-store`.
+  - Live Worker API: `/api/health` → `200` JSON `no-store`; `/api/me` (missing & bad JWT), `/api/dashboard`, `/api/workspaces`, `/api/ious`, `/api/workspaces/:id/living`, `/api/workspaces/:id/travel`, `/api/workspaces/:id/chat` → all `401` JSON `no-store`; `/api/unknown` → `404` JSON `no-store`.
+  - Live anonymous REST `GET` on `profiles`, `workspaces`, `expenses`, `ious`, `bill_templates`, `personal_trip_expenses`, `guest_claim_invitations`, `workspace_messages` → all HTTP `401`.
+  - Live Playwright (`1440x900` desktop & `390x844` mobile): `overflowHome=false`, **`googleEnabled=true`**, `darkScheme=dark`, **`console_errors=0`**.
+- **Not yet marked production-ready:** Live authenticated multi-account smoke tests (Google OAuth login, workspace creation, financial operations, guest claiming, household/travel tools, private Realtime chat across two devices, and removal channel rotation) remain pending owner verification on the deployed preview URL.
 - **Harmless CSP note:** `zod` v4 runs a `try { new Function() } catch {}` feature-detection probe that emits a single `securitypolicyviolation` event (`script-src -> eval`) without throwing a console error or requiring `'unsafe-eval'`. Do **not** add `'unsafe-eval'`.
 
