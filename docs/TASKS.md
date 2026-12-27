@@ -200,9 +200,16 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - `JoinInvite.tsx` (`/join/:token`): privacy-safe confirmation card (hides workspace details until joined), preserves validated internal path in `sessionStorage` across Google OAuth login.
   - `WorkspaceView.tsx` (`/workspaces/:id`): `AppShell` with live workspace switcher sidebar slot, `Overview` (honest roadmap, zero fake stats), `Members` (roles, transfer, remove, leave), `Invitations` (one-time secret reveal + copy buttons, active/revoked/expired list, revoke), `Settings` (edit details, owner-only archive/restore).
   - `AuthPages.tsx`: routes signed-in users and onboarding completion to validated pending `/join/:token` or `/hub`; adds `Open my workspaces` primary CTA on `/account`.
-- **Local verification:**
+- **Automated & CI verification (PASSED):**
   - `npm.cmd run format:check` EXIT 0, `npm.cmd run lint` EXIT 0, `npm.cmd run typecheck` EXIT 0.
   - Vitest `31/31` passed (6 files: `env`, `auth-config`, `workspaces` unit, `health`, `identity`, `workspaces` integration).
   - Production build EXIT 0 (`index-*.js` `497.17 kB` / `156.62 kB` gzip; route-split `Hub` `8.91 kB`, `WorkspaceView` `18.40 kB`, `JoinInvite` `2.70 kB`; zero Vite warnings).
   - Playwright `test:e2e:local`: **`30/30` passed** in `41.9s`.
-- **Pending gate verification:** GitHub Actions CI (`verify` + `database` 32 pgTAP assertions), applying `20261226010000_workspaces.sql` to `kinspace-dev` (never `kinspace-preview`), and manual 2-account live workspace/invite testing on `http://127.0.0.1:5173`. Do not start Phase 3 or deploy Phase 2.3 without approval.
+  - Commit `fe93fc9` (`Button` `min-h-[45px]` fixing Linux sub-pixel `43.99997px` rounding) passed GitHub Actions run **`52061657398`**: `verify` (`160975864794`) `completed / success` (all 30 Playwright tests) and `database` (`160975864579`) `completed / success` (44 pgTAP assertions: 12 profile + 32 workspace).
+  - `20261226010000_workspaces.sql` applied and verified on `kinspace-dev` (`shrmhiyvmlifzfldlbnv`): RLS enabled on all 3 tables, zero `anon` grants, `token_hash`/`code_hash` excluded from column `SELECT`, direct DML denied, anon REST `401` across all 3 tables, local Worker `/api/workspaces` `401` for missing and invalid synthetic JWTs. `kinspace-preview` (`uverrrpbkxytibhkyusl`) kept untouched on `20261226000000` only.
+- **Manual verification status (NOT YET RUN — explicitly not marked passed):**
+  - Live 2-account browser workspace flow on `http://127.0.0.1:5173` (create Household/Trip, generate/copy invite link & short code, Account B join both modes, duplicate rejection, role promotion, ownership transfer, revoke, leave, archive/restore, and cross-account browser navigation) has **not** yet been reported by the owner and remains pending manual testing alongside Phase 3.
+
+## Phase 3 — Shared Money & Private 1-to-1 IOUs (27 December 2026)
+
+- **Scope (per documented roadmap):** Integer-paise math engine (`shared/financial/money.ts`), workspace expenses (multi-payer, equal/exact/percentage/shares splits), immutable revisions & affected-member approvals, disputes, derived balances & settlement suggestions, external-payment settlements (recipient-only confirmation), and standalone strictly private 1-to-1 IOUs (no `workspace_id`, zero workspace-admin access, private link pairing without user enumeration). Recurring bills/chores/groceries/maintenance remain scheduled for **Phase 4 (Shared Living)**.
