@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { authConfigSchema, googleOnly, developmentCallback } from '../../shared/schemas/identity';
+import {
+  authConfigSchema,
+  googleOnly,
+  developmentCallback,
+  resolveAuthCallback,
+} from '../../shared/schemas/identity';
 
 describe('Auth configuration', () => {
   it('accepts only HTTPS Supabase URL and publishable key', () => {
@@ -30,7 +35,18 @@ describe('Auth configuration', () => {
     expect(googleOnly({ ...settings, disable_signup: true })).toBe(false);
     expect(googleOnly({})).toBe(false);
   });
-  it('uses the explicit development callback', () => {
+  it('resolves strict development and HTTPS preview callbacks', () => {
     expect(developmentCallback).toBe('http://127.0.0.1:5173/auth/callback');
+    expect(resolveAuthCallback()).toBe('http://127.0.0.1:5173/auth/callback');
+    expect(resolveAuthCallback('http://127.0.0.1:5173')).toBe(
+      'http://127.0.0.1:5173/auth/callback',
+    );
+    expect(resolveAuthCallback('https://kinspace-preview.example.workers.dev')).toBe(
+      'https://kinspace-preview.example.workers.dev/auth/callback',
+    );
+    expect(resolveAuthCallback('http://kinspace-preview.example.workers.dev')).toBeNull();
+    expect(resolveAuthCallback('https://kinspace-preview.example.workers.dev/extra')).toBeNull();
+    expect(resolveAuthCallback('https://kinspace-preview.example.workers.dev/')).toBeNull();
+    expect(resolveAuthCallback('https://*.workers.dev')).toBeNull();
   });
 });

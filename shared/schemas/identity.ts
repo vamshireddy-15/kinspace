@@ -24,7 +24,29 @@ export const displayNameSchema = z
 
 export type Profile = z.infer<typeof profileSchema>;
 
-export const developmentCallback = 'http://127.0.0.1:5173/auth/callback';
+export const developmentOrigin = 'http://127.0.0.1:5173';
+export const developmentCallback = developmentOrigin + '/auth/callback';
+
+const previewOriginSchema = z
+  .string()
+  .regex(
+    /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i,
+  );
+
+export function resolveAuthCallback(configuredOrigin?: string): string | null {
+  const raw = configuredOrigin?.trim();
+  if (!raw) return developmentCallback;
+  if (raw === developmentOrigin) return developmentCallback;
+  const parsed = previewOriginSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  try {
+    const url = new URL(parsed.data);
+    if (url.origin !== parsed.data) return null;
+    return url.origin + '/auth/callback';
+  } catch {
+    return null;
+  }
+}
 
 export function googleOnly(settings: unknown): boolean {
   const parsed = z

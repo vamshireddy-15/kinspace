@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import {
   authConfigSchema,
-  developmentCallback,
   googleOnly,
   profileResponseSchema,
+  resolveAuthCallback,
 } from '../../../shared/schemas/identity';
 
 const parsed = authConfigSchema.safeParse({
@@ -11,6 +11,9 @@ const parsed = authConfigSchema.safeParse({
   key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 });
 export const authConfig = parsed.success ? parsed.data : null;
+export const authCallbackUrl = resolveAuthCallback(
+  typeof import.meta.env.VITE_APP_ORIGIN === 'string' ? import.meta.env.VITE_APP_ORIGIN : undefined,
+);
 
 // Supabase owns the PKCE verifier, access and refresh tokens. Strip Google provider tokens
 // from persisted session data; Kinspace never calls Google APIs.
@@ -48,7 +51,8 @@ export const supabase = authConfig
   : null;
 
 export async function googleAvailable(signal: AbortSignal) {
-  if (!authConfig || location.origin !== new URL(developmentCallback).origin) return false;
+  if (!authConfig || !authCallbackUrl || location.origin !== new URL(authCallbackUrl).origin)
+    return false;
   const r = await fetch(authConfig.url + '/auth/v1/settings', {
     headers: { apikey: authConfig.key },
     signal,

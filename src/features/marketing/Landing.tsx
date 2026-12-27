@@ -41,7 +41,7 @@ const ribbonItems = [
 const faq = [
   [
     'Is Kinspace available to use yet?',
-    'Kinspace is currently in development. This website demonstrates its design and planned functionality; Google sign-in may be available in development; live workspaces are not available yet.',
+    'Kinspace is in early access. Google sign-in, your protected account, optional display-name onboarding, and light/dark themes work when configured for this preview. Shared living, group travel, and private IOU flows shown here are illustrative demonstrations — live workspaces are not available yet.',
   ],
   [
     'Can I pay someone through Kinspace?',
@@ -114,7 +114,7 @@ export function Landing() {
                   transition={{ duration: reduced ? 0 : 0.4, ease: easeEditorial }}
                 >
                   <BrandSpark className="hero-spark" />
-                  In development · Product preview
+                  Early-access preview · Illustrative walkthroughs
                 </m.p>
 
                 <h1 id="hero-title" className="hero-display">
@@ -424,8 +424,9 @@ export function Landing() {
               <div>
                 <h2>Ready to see the account flow?</h2>
                 <p>
-                  Google sign-in runs against our linked development environment when enabled. Live
-                  shared workspaces arrive next.
+                  Early-access preview: Google sign-in and your protected account run against an
+                  isolated preview database when configured. Shared workspaces, expenses, and
+                  private IOUs are illustrative previews and arrive next.
                 </p>
               </div>
               <div className="closing-cta-actions">

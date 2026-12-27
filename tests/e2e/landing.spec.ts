@@ -16,7 +16,7 @@ test('landing preview and FAQ are honest, interactive and responsive', async ({
   await expect
     .poll(() => heroPhoto.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
     .toBe(true);
-  await expect(page.getByText('Illustrative preview')).toBeVisible();
+  await expect(page.getByText('Illustrative preview · no live data')).toBeVisible();
   const preview = page.getByRole('group', { name: 'Explore workspace types' });
   await preview.getByRole('button', { name: 'Travel' }).click();
   await expect(page.getByRole('heading', { name: 'The next getaway' })).toBeVisible();
