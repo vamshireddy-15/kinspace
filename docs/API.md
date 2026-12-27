@@ -81,3 +81,11 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 - `POST /api/workspaces/:id/chores` & `/chores/occurrences/:occId/complete`: rotating chore templates and completion advancing turn atomically.
 - `POST /api/workspaces/:id/groceries`, `PATCH /groceries/:itemId`, `POST /groceries/convert`: shared grocery items and single-use batch conversion to expense with chosen payer, participants, and split method.
 - `POST /api/workspaces/:id/maintenance`, `PATCH /maintenance/:reqId`, `POST /maintenance/:reqId/convert`: repair issues and single-use cost conversion to expense with chosen payer, participants, and split method.
+
+## Implemented Phase 5 Group Travel API (Trip workspaces only)
+- `GET /api/workspaces/:id/travel`: parallel snapshot of details, places + vote counts, itinerary days/items, scoped checklists, caller's own personal expenses, and derived `summary` (`shared_actual_minor` sums effective shared expenses only, excluding settlements and personal expenses).
+- `PUT /api/workspaces/:id/travel/details`: owner/admin sets origin, destinations, dates, lifecycle, and INR total/category budgets.
+- `POST /api/workspaces/:id/travel/places`, `POST /places/:placeId/vote`, `PATCH /places/:placeId/status`: suggestions (`http(s)` links only), atomic toggle voting, organizer-only final decision status (no automatic winner).
+- `POST /api/workspaces/:id/travel/itinerary/days`, `POST /itinerary/items`, `PATCH /itinerary/items/:itemId`, `POST /itinerary/items/:itemId/reorder`: day-by-day schedule and atomic up/down ordering.
+- `POST /api/workspaces/:id/travel/checklists`, `PATCH /checklists/:itemId`: group shared vs owner-only personal packing checklists.
+- `POST /api/workspaces/:id/travel/personal-expenses`, `DELETE /personal-expenses/:expenseId`: strictly owner-only personal travel expenses (never visible to trip owners/admins).

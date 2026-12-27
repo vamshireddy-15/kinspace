@@ -60,11 +60,19 @@ import {
 } from './api';
 import { LivingPanel } from '@/features/living/LivingPanel';
 import { BalancesPanel, ExpensesPanel } from '@/features/money/WorkspaceMoney';
+import { TravelPanel } from '@/features/travel/TravelPanel';
 import { hubNavItems } from './Hub';
 import './workspaces.css';
 
 type TabKey =
-  'overview' | 'living' | 'expenses' | 'balances' | 'members' | 'invitations' | 'settings';
+  | 'overview'
+  | 'living'
+  | 'travel'
+  | 'expenses'
+  | 'balances'
+  | 'members'
+  | 'invitations'
+  | 'settings';
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(iso));
@@ -432,6 +440,7 @@ export function WorkspaceView() {
   const availableTabs: { key: TabKey; label: string; icon: typeof Users }[] = [
     { key: 'overview', label: 'Overview', icon: ws?.type === 'trip' ? MapPin : House },
     ...(ws?.type === 'household' ? [{ key: 'living' as const, label: 'Living', icon: House }] : []),
+    ...(ws?.type === 'trip' ? [{ key: 'travel' as const, label: 'Travel', icon: MapPin }] : []),
     { key: 'expenses', label: 'Expenses', icon: ReceiptText },
     { key: 'balances', label: 'Balances', icon: Scale },
     { key: 'members', label: 'Members', icon: Users },
@@ -570,26 +579,22 @@ export function WorkspaceView() {
                 </Card>
 
                 <Card>
-                  <CardHeading>Arriving in next phases</CardHeading>
+                  <CardHeading>What is live in this space</CardHeading>
                   <p className="kit-caption">
-                    Workspaces, invitations, shared expenses, balances, settlements, and private
-                    1-to-1 IOUs are live. Modules below arrive next:
+                    Shared expenses, balances, settlements, guest participants, and{' '}
+                    {ws.type === 'household'
+                      ? 'recurring bills, chores, groceries & maintenance'
+                      : 'trip planning, voting, itineraries, checklists & private personal expenses'}{' '}
+                    are live.
                   </p>
                   <ul className="ws-roadmap-list">
-                    {ws.type === 'household' ? (
-                      <li>
-                        <Clock size={16} aria-hidden="true" /> Recurring bills, chore rotations &
-                        grocery lists (Phase 4)
-                      </li>
-                    ) : (
-                      <li>
-                        <Clock size={16} aria-hidden="true" /> Places, votes, itineraries &
-                        checklists (Phase 5)
-                      </li>
-                    )}
+                    <li>
+                      <Clock size={16} aria-hidden="true" /> Chat, announcements, notifications &
+                      private realtime sync arrive in Phase 6.
+                    </li>
                     <li>
                       <ShieldCheck size={16} aria-hidden="true" /> Standalone private 1-to-1 IOUs
-                      live in Private IOUs and never touch workspace totals.
+                      and personal travel expenses stay strictly isolated from group balances.
                     </li>
                   </ul>
                 </Card>
@@ -606,10 +611,22 @@ export function WorkspaceView() {
               />
             )}
 
+            {tab === 'travel' && ws.type === 'trip' && (
+              <TravelPanel
+                token={token}
+                workspaceId={ws.id}
+                isAdmin={isAdmin}
+                isArchived={isArchived}
+                onOpenExpenses={() => setTab('expenses')}
+                onOpenBalances={() => setTab('balances')}
+              />
+            )}
+
             {tab === 'expenses' && (
               <ExpensesPanel
                 token={token}
                 workspaceId={ws.id}
+                workspaceType={ws.type}
                 members={detail.members}
                 callerMemberId={detail.caller_member_id}
                 isAdmin={isAdmin}

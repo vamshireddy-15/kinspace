@@ -61,3 +61,9 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 - RLS enabled on all 6 tables, zero `anon` grants, direct DML revoked; 10 transactional `SECURITY DEFINER` RPCs.
 - Database verification: `supabase/tests/database/shared_living.test.sql` (20 pgTAP assertions; CI total rises to **104 pgTAP assertions**).
 - Custom split forward migration (`20261227030000_living_custom_splits.sql`): extends `record_bill_payment`, `convert_groceries_to_expense`, and `convert_maintenance_to_expense` with `p_split_method text default 'equal'` (`equal`, `exact`, `percentage`, `shares`) without altering tables or historical records.
+
+## Implemented Phase 5 Group Travel schema (`20261227040000_group_travel.sql`)
+- Trip-only (`workspaces.type = 'trip'` enforced by `private.require_active_trip(uuid)`). Zero paid maps/travel APIs.
+- Tables: `public.trip_details`, `public.trip_places` (`http://`/`https://` URL check), `public.trip_place_votes` (unique `(place_id, user_id)`), `public.trip_itinerary_days`, `public.trip_itinerary_items` (composite FKs + atomic `FOR UPDATE` reorder RPC), `public.trip_checklist_items` (`group` shared vs `personal` owner-only), `public.personal_trip_expenses` (**strictly `owner_user_id = (select auth.uid())` — zero workspace owner/admin overrides**).
+- RLS enabled on all 7 tables, zero `anon` grants, direct DML revoked; 12 transactional `SECURITY DEFINER` RPCs.
+- Database verification: `supabase/tests/database/group_travel.test.sql` (24 pgTAP assertions; CI total rises to **128 pgTAP assertions**).

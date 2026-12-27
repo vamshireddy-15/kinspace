@@ -12,6 +12,13 @@ test('signed-out workspace routes redirect to sign-in and API denies access', as
   expect(response.status()).toBe(401);
   expect(response.headers()['cache-control']).toBe('no-store');
   expect(response.headers()['content-type']).toContain('application/json');
+
+  const travelRes = await page.request.get(
+    '/api/workspaces/20000000-0000-4000-8000-000000000010/travel',
+  );
+  expect(travelRes.status()).toBe(401);
+  expect(travelRes.headers()['cache-control']).toBe('no-store');
+  expect(travelRes.headers()['content-type']).toContain('application/json');
 });
 
 test('join invite route hides workspace details, handles invalid links, and preserves pending path', async ({

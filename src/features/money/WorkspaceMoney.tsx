@@ -58,7 +58,22 @@ import {
 } from './ExpenseSplitFields';
 import './money.css';
 
-const categories = ['General', 'Food', 'Groceries', 'Rent', 'Utilities', 'Travel'] as const;
+const householdCategories = [
+  'General',
+  'Food',
+  'Groceries',
+  'Rent',
+  'Utilities',
+  'Travel',
+] as const;
+const travelExpenseCategories = [
+  'Transport',
+  'Accommodation',
+  'Food',
+  'Activities',
+  'Shopping',
+  'Misc',
+] as const;
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -71,6 +86,7 @@ function memberLabel(members: readonly WorkspaceMember[], id: string): string {
 export function ExpensesPanel({
   token,
   workspaceId,
+  workspaceType = 'household',
   members,
   callerMemberId,
   isAdmin,
@@ -78,11 +94,14 @@ export function ExpensesPanel({
 }: {
   token: string;
   workspaceId: string;
+  workspaceType?: 'household' | 'trip';
   members: readonly WorkspaceMember[];
   callerMemberId: string;
   isAdmin: boolean;
   isArchived: boolean;
 }) {
+  const categories = workspaceType === 'trip' ? travelExpenseCategories : householdCategories;
+  const defaultCategory = workspaceType === 'trip' ? 'Misc' : 'General';
   const { notify } = useToast();
   const [expenses, setExpenses] = useState<ExpenseView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +112,7 @@ export function ExpensesPanel({
   const [revisingExpId, setRevisingExpId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<string>('General');
+  const [category, setCategory] = useState<string>(defaultCategory);
   const [occurredOn, setOccurredOn] = useState(todayIso());
   const [dueOn, setDueOn] = useState('');
   const [note, setNote] = useState('');
@@ -129,7 +148,7 @@ export function ExpensesPanel({
     setRevisingExpId(null);
     setTitle('');
     setAmount('');
-    setCategory('General');
+    setCategory(defaultCategory);
     setOccurredOn(todayIso());
     setDueOn('');
     setNote('');

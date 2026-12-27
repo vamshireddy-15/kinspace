@@ -1,5 +1,5 @@
 # Kinspace
-**Current status:** Phase 1–2.2 accepted. Phases 2.3 (`52061657398`), 3 (`52066765731`), and 3.5 (`52069462272`, 84 pgTAP) passed CI & live `kinspace-dev` RLS checks. Phase 4 (Shared Living — household bills, chores, groceries & maintenance) is implemented locally and pending CI + `kinspace-dev` verification. Manual multi-user browser testing remains pending. `kinspace-preview` stays isolated on Phase 2.2 only; see `docs/DEPLOYMENT.md` and `docs/TASKS.md`.
+**Current status:** Phase 1–2.2 accepted. Phases 2.3 (`52061657398`), 3 (`52066765731`), 3.5 (`52069462272`), and 4 (`52071110107`, `52073710550`, 104 pgTAP) passed CI & live `kinspace-dev` RLS checks. Phase 5 (Group Travel — destinations, voting, itinerary timeline, checklists, budget vs actual & owner-only personal expenses) is implemented locally and pending CI + `kinspace-dev` verification. Manual multi-user browser testing remains pending. `kinspace-preview` stays isolated on Phase 2.2 only; see `docs/DEPLOYMENT.md` and `docs/TASKS.md`.
 
 Kinspace is Vamshi's full-stack portfolio project: a collaborative web/PWA for Shared Living, Group Travel and private peer-to-peer IOUs. The repository includes the initial React/Hono scaffold and approved planning documents. The scaffold runs locally; product features and deployment are not yet implemented.
 
