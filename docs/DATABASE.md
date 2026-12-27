@@ -54,3 +54,9 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 1. Owner/admin generates a single-use, expiring, revocable **guest claim token** (SHA-256 hash stored, tied strictly to `(workspace_id, guest_member_id)`).
 2. Authenticated claimant reviews the exact guest historical balance/splits and explicitly consents.
 3. Transactional RPC rejects claiming if the user is already a member (or performs an explicit ledger merge across `expense_payers`, `expense_splits`, and `settlements` without double-counting), flips `participant_kind = 'member'`, records an immutable claim audit event, and revokes all remaining claim tokens.
+
+## Implemented Phase 4 Shared Living schema (`20261227020000_shared_living.sql`)
+- Household-only (`workspaces.type = 'household'` enforced by `private.require_active_household(uuid)`).
+- Tables: `public.bill_templates`, `public.bill_payments` (unique `linked_expense_id` + idempotency key; supports partial provider payments), `public.chore_templates`, `public.chore_occurrences` (unique `(chore_template_id, due_on)`), `public.grocery_items` (`converted_expense_id` prevents duplicate conversion), `public.maintenance_requests` (unique `converted_expense_id`).
+- RLS enabled on all 6 tables, zero `anon` grants, direct DML revoked; 10 transactional `SECURITY DEFINER` RPCs.
+- Database verification: `supabase/tests/database/shared_living.test.sql` (16 pgTAP assertions; CI total rises to **100 pgTAP assertions**).

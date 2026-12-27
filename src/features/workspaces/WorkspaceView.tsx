@@ -58,11 +58,13 @@ import {
   updateWorkspace,
   type WorkspaceDetail,
 } from './api';
+import { LivingPanel } from '@/features/living/LivingPanel';
 import { BalancesPanel, ExpensesPanel } from '@/features/money/WorkspaceMoney';
 import { hubNavItems } from './Hub';
 import './workspaces.css';
 
-type TabKey = 'overview' | 'expenses' | 'balances' | 'members' | 'invitations' | 'settings';
+type TabKey =
+  'overview' | 'living' | 'expenses' | 'balances' | 'members' | 'invitations' | 'settings';
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(iso));
@@ -429,6 +431,7 @@ export function WorkspaceView() {
 
   const availableTabs: { key: TabKey; label: string; icon: typeof Users }[] = [
     { key: 'overview', label: 'Overview', icon: ws?.type === 'trip' ? MapPin : House },
+    ...(ws?.type === 'household' ? [{ key: 'living' as const, label: 'Living', icon: House }] : []),
     { key: 'expenses', label: 'Expenses', icon: ReceiptText },
     { key: 'balances', label: 'Balances', icon: Scale },
     { key: 'members', label: 'Members', icon: Users },
@@ -591,6 +594,16 @@ export function WorkspaceView() {
                   </ul>
                 </Card>
               </div>
+            )}
+
+            {tab === 'living' && ws.type === 'household' && (
+              <LivingPanel
+                token={token}
+                workspaceId={ws.id}
+                members={detail.members}
+                callerMemberId={detail.caller_member_id}
+                isArchived={isArchived}
+              />
             )}
 
             {tab === 'expenses' && (

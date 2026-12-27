@@ -74,3 +74,10 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 - `POST /api/workspaces/:id/settlements/guest`: active member manually records full or partial repayment involving at least one guest (`status: 'recorded_manual'`, `entry_mode: 'guest_manual'`, immutable `created_by`). Refuses two registered members (`403 USE_BILATERAL_SETTLEMENT`).
 - `POST /api/workspaces/:id/expenses` & `/revisions`: accept optional `due_on` (`YYYY-MM-DD`).
 - Payment reminders are 100% client-side, user-initiated (`shared/financial/reminders.ts`): Copy, native `navigator.share`, and `https://wa.me/?text=...` click-to-chat (no phone numbers stored, no paid APIs, no auto-sending).
+
+## Implemented Phase 4 Shared Living API (Household workspaces only)
+- `GET /api/workspaces/:id/living`: parallel snapshot of bills, bill payments, chores, occurrences, groceries, and maintenance.
+- `POST /api/workspaces/:id/bills` & `/bills/payments`: create recurring bill templates; record full/partial provider payments creating one linked shared expense (`bill:<key>`).
+- `POST /api/workspaces/:id/chores` & `/chores/occurrences/:occId/complete`: rotating chore templates and completion advancing turn atomically.
+- `POST /api/workspaces/:id/groceries`, `PATCH /groceries/:itemId`, `POST /groceries/convert`: shared grocery items and single-use batch conversion to expense.
+- `POST /api/workspaces/:id/maintenance`, `PATCH /maintenance/:reqId`, `POST /maintenance/:reqId/convert`: repair issues and single-use cost conversion to expense.

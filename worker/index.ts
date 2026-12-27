@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { health } from './routes/health';
 import { identity } from './routes/identity';
 import { ious } from './routes/ious';
+import { living } from './routes/living';
 import { money } from './routes/money';
 import { workspaces } from './routes/workspaces';
 import type { WorkerBindings } from './utils/env';
@@ -16,6 +17,7 @@ app.use('*', async (c, next) => {
 });
 app.route('/api/health', health);
 app.route('/api/me', identity);
+app.route('/api/workspaces', living);
 app.route('/api/workspaces', money);
 app.route('/api/workspaces', workspaces);
 app.route('/api/ious', ious);

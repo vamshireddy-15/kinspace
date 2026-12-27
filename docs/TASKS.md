@@ -231,3 +231,10 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - **Guest account claiming (Phase 3.6 follow-up):** Deliberately deferred rather than implemented with an unsafe `user_id` overwrite shortcut; full token/consent/ledger-merge design documented in `docs/DATABASE.md`.
 - **Database verification:** `supabase/tests/database/guests_and_reminders.test.sql` (16 pgTAP assertions; CI total rises to **84 pgTAP assertions**).
 - **Do not proceed to Phase 4 or redeploy `kinspace-preview` until accepted.**
+
+## Phase 4 — Shared Living (27 December 2026)
+
+- **Prior Phase 3.5 verification:** Commit `9bb658f` passed GitHub Actions run **`52069462272`** (`verify` `161000687188`: Vitest `49/49`, Playwright `34/34`; `database` `161000687422`: **84 pgTAP assertions**). `20261227010000_guests_and_reminders.sql` applied and verified on `kinspace-dev` (`has_participant_kind=true`, `has_due_on=true`, `has_entry_mode=true`, `has_unique_guest_idx=true`, `anon_add_guest=false`, `anon_guest_settle=false`). `kinspace-preview` untouched on `20261226000000` only.
+- **Implemented:** Household-only recurring bills & partial provider payments (single linked expense, no pre-payment obligation double-counting), rotating chores with unique `(chore_template_id, due_on)` occurrences, shared grocery list with atomic single-use batch expense conversion, and maintenance requests with single-use repair-cost conversion.
+- **Tests:** `supabase/tests/database/shared_living.test.sql` (16 pgTAP assertions → **100 total** in CI) + `tests/integration/living.test.ts`.
+- **Note:** Manual live multi-account browser tests for Phases 2.3, 3, 3.5, and 4 remain pending owner execution on `http://127.0.0.1:5173` (`kinspace-dev`). Do not deploy `kinspace-preview` without approval.
