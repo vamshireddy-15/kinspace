@@ -1,0 +1,149 @@
+.money-stack {
+  display: grid;
+  gap: 1.1rem;
+}
+.money-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.money-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.money-row {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+.money-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.money-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+.money-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--color-muted-foreground);
+}
+.money-amount {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.money-positive {
+  color: var(--color-primary);
+}
+.money-negative {
+  color: var(--color-terracotta);
+}
+.money-breakdown {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.86rem;
+}
+.money-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.money-split-list {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.money-split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+}
+.money-split-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+.money-split-value {
+  width: 112px;
+  min-height: 40px;
+  padding: 0.4rem 0.6rem;
+}
+.money-preview-box {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  font-size: 0.84rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.money-privacy-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 26%, var(--color-border));
+  background: var(--color-muted);
+  font-size: 0.88rem;
+  margin-bottom: 1.2rem;
+}
+.money-dialog-scroll {
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.money-history {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.8rem;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  font-size: 0.82rem;
+}
+.money-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.money-dispute-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--color-terracotta) 16%, var(--color-surface));
+  color: var(--color-terracotta);
+}

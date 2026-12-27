@@ -9,7 +9,9 @@ import {
   Link2,
   LogOut,
   MapPin,
+  ReceiptText,
   RotateCcw,
+  Scale,
   Settings,
   ShieldCheck,
   Trash2,
@@ -53,10 +55,11 @@ import {
   updateWorkspace,
   type WorkspaceDetail,
 } from './api';
+import { BalancesPanel, ExpensesPanel } from '@/features/money/WorkspaceMoney';
 import { hubNavItems } from './Hub';
 import './workspaces.css';
 
-type TabKey = 'overview' | 'members' | 'invitations' | 'settings';
+type TabKey = 'overview' | 'expenses' | 'balances' | 'members' | 'invitations' | 'settings';
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(iso));
@@ -356,6 +359,8 @@ export function WorkspaceView() {
 
   const availableTabs: { key: TabKey; label: string; icon: typeof Users }[] = [
     { key: 'overview', label: 'Overview', icon: ws?.type === 'trip' ? MapPin : House },
+    { key: 'expenses', label: 'Expenses', icon: ReceiptText },
+    { key: 'balances', label: 'Balances', icon: Scale },
     { key: 'members', label: 'Members', icon: Users },
     ...(isAdmin
       ? [
@@ -494,40 +499,49 @@ export function WorkspaceView() {
                 <Card>
                   <CardHeading>Arriving in next phases</CardHeading>
                   <p className="kit-caption">
-                    Workspace management and secure invitations are live right now. The modules
-                    below are not yet enabled:
+                    Workspaces, invitations, shared expenses, balances, settlements, and private
+                    1-to-1 IOUs are live. Modules below arrive next:
                   </p>
                   <ul className="ws-roadmap-list">
                     {ws.type === 'household' ? (
-                      <>
-                        <li>
-                          <Clock size={16} aria-hidden="true" /> Shared expenses, exact splits &
-                          settlements (Phase 3)
-                        </li>
-                        <li>
-                          <Clock size={16} aria-hidden="true" /> Recurring bills, chore rotations &
-                          grocery lists (Phase 4)
-                        </li>
-                      </>
+                      <li>
+                        <Clock size={16} aria-hidden="true" /> Recurring bills, chore rotations &
+                        grocery lists (Phase 4)
+                      </li>
                     ) : (
-                      <>
-                        <li>
-                          <Clock size={16} aria-hidden="true" /> Shared expenses, splits &
-                          owner-only personal spend (Phase 3)
-                        </li>
-                        <li>
-                          <Clock size={16} aria-hidden="true" /> Places, votes, itineraries &
-                          checklists (Phase 5)
-                        </li>
-                      </>
+                      <li>
+                        <Clock size={16} aria-hidden="true" /> Places, votes, itineraries &
+                        checklists (Phase 5)
+                      </li>
                     )}
                     <li>
                       <ShieldCheck size={16} aria-hidden="true" /> Standalone private 1-to-1 IOUs
-                      remain isolated from every workspace.
+                      live in Private IOUs and never touch workspace totals.
                     </li>
                   </ul>
                 </Card>
               </div>
+            )}
+
+            {tab === 'expenses' && (
+              <ExpensesPanel
+                token={token}
+                workspaceId={ws.id}
+                members={detail.members}
+                callerMemberId={detail.caller_member_id}
+                isAdmin={isAdmin}
+                isArchived={isArchived}
+              />
+            )}
+
+            {tab === 'balances' && (
+              <BalancesPanel
+                token={token}
+                workspaceId={ws.id}
+                members={detail.members}
+                callerMemberId={detail.caller_member_id}
+                isArchived={isArchived}
+              />
             )}
 
             {tab === 'members' && (
