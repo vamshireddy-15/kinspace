@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { health } from './routes/health';
 import { identity } from './routes/identity';
+import { ious } from './routes/ious';
+import { money } from './routes/money';
 import { workspaces } from './routes/workspaces';
 import type { WorkerBindings } from './utils/env';
 
@@ -14,7 +16,9 @@ app.use('*', async (c, next) => {
 });
 app.route('/api/health', health);
 app.route('/api/me', identity);
+app.route('/api/workspaces', money);
 app.route('/api/workspaces', workspaces);
+app.route('/api/ious', ious);
 app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'API route not found.' } }, 404));
 app.onError((_error, c) =>
   c.json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred.' } }, 500),
