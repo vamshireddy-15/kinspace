@@ -331,6 +331,21 @@ export function ActivityPage() {
               </Card>
             )}
 
+            <Card>
+              <div className="money-head-row">
+                <div>
+                  <CardHeading>Workspace communication</CardHeading>
+                  <p className="kit-caption tabular-nums">
+                    {data.unread_messages_count} unread message(s) · {data.open_polls_count} open
+                    group poll(s) across your active workspaces.
+                  </p>
+                </div>
+                <Button asChild variant="outline">
+                  <Link to="/hub">Open chats</Link>
+                </Button>
+              </div>
+            </Card>
+
             {/* Strictly separate private IOUs */}
             <Card>
               <div className="money-head-row">

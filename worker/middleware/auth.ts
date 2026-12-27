@@ -9,7 +9,7 @@ export type VerifiedAuth = {
   token: string;
 };
 
-export type ApiFailStatus = 400 | 401 | 403 | 404 | 409 | 503;
+export type ApiFailStatus = 400 | 401 | 403 | 404 | 409 | 429 | 503;
 
 export function apiFail(
   c: Context<{ Bindings: WorkerBindings }>,

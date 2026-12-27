@@ -73,6 +73,8 @@ dashboard.get('/', async (c) => {
         active_invitations: [],
         due_expenses: [],
         iou_counts: iouCounts,
+        unread_messages_count: 0,
+        open_polls_count: 0,
       },
     });
   }
@@ -90,6 +92,9 @@ dashboard.get('/', async (c) => {
     splitsRes,
     confSetRes,
     invitesRes,
+    msgMetaRes,
+    readMetaRes,
+    openPollsRes,
   ] = await Promise.all([
     auth.client
       .from('bill_templates')
@@ -151,6 +156,18 @@ dashboard.get('/', async (c) => {
           .gt('expires_at', nowIso)
           .limit(20)
       : Promise.resolve({ data: [], error: null }),
+    auth.client
+      .from('workspace_messages')
+      .select('workspace_id,sender_id,created_at')
+      .in('workspace_id', wsIds)
+      .order('created_at', { ascending: false })
+      .limit(200),
+    auth.client
+      .from('workspace_read_state')
+      .select('workspace_id,last_read_at')
+      .in('workspace_id', wsIds)
+      .eq('user_id', auth.user.id),
+    auth.client.from('workspace_polls').select('id').in('workspace_id', wsIds).eq('status', 'open'),
   ]);
 
   if (
@@ -165,7 +182,10 @@ dashboard.get('/', async (c) => {
     payersRes.error ||
     splitsRes.error ||
     confSetRes.error ||
-    invitesRes.error
+    invitesRes.error ||
+    msgMetaRes.error ||
+    readMetaRes.error ||
+    openPollsRes.error
   ) {
     return apiFail(c, 503, 'DASHBOARD_UNAVAILABLE', 'Could not load dashboard activity.');
   }
@@ -324,6 +344,17 @@ dashboard.get('/', async (c) => {
       max_uses: Number(inv.max_uses),
     }));
 
+  const readByWs = new Map<string, number>();
+  for (const r of readMetaRes.data ?? []) {
+    readByWs.set(String(r.workspace_id), Date.parse(String(r.last_read_at)));
+  }
+  const unreadMessagesCount = (msgMetaRes.data ?? []).filter(
+    (m) =>
+      m.sender_id !== auth.user.id &&
+      Date.parse(String(m.created_at)) > (readByWs.get(String(m.workspace_id)) ?? 0),
+  ).length;
+  const openPollsCount = (openPollsRes.data ?? []).length;
+
   return c.json({
     data: {
       current_period: currentPeriod,
@@ -336,6 +367,8 @@ dashboard.get('/', async (c) => {
       active_invitations: activeInvitations,
       due_expenses: dueExpenses,
       iou_counts: iouCounts,
+      unread_messages_count: unreadMessagesCount,
+      open_polls_count: openPollsCount,
     },
   });
 });

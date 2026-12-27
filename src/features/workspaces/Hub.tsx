@@ -365,6 +365,12 @@ export function Hub() {
                 <span>{pulse.open_chores.length} open chores</span>
               </Link>
               <Link className="hub-pulse-pill" to="/activity">
+                <span>{pulse.unread_messages_count} unread chats</span>
+              </Link>
+              <Link className="hub-pulse-pill" to="/activity">
+                <span>{pulse.open_polls_count} open polls</span>
+              </Link>
+              <Link className="hub-pulse-pill" to="/activity">
                 <span>{pulse.upcoming_trips.length} active trips</span>
               </Link>
               <Link className="hub-pulse-pill" to="/ious">

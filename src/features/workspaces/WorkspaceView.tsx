@@ -9,6 +9,7 @@ import {
   Link2,
   LogOut,
   MapPin,
+  MessageSquare,
   ReceiptText,
   RotateCcw,
   Scale,
@@ -58,6 +59,7 @@ import {
   updateWorkspace,
   type WorkspaceDetail,
 } from './api';
+import { ChatPanel } from '@/features/communication/ChatPanel';
 import { createGuestClaimLink } from '@/features/dashboard/api';
 import { LivingPanel } from '@/features/living/LivingPanel';
 import { BalancesPanel, ExpensesPanel } from '@/features/money/WorkspaceMoney';
@@ -67,6 +69,7 @@ import './workspaces.css';
 
 type TabKey =
   | 'overview'
+  | 'chat'
   | 'living'
   | 'travel'
   | 'expenses'
@@ -99,6 +102,7 @@ function inviteStatus(inv: WorkspaceInvitation): 'active' | 'revoked' | 'expired
 
 const validTabs: readonly TabKey[] = [
   'overview',
+  'chat',
   'living',
   'travel',
   'expenses',
@@ -136,6 +140,7 @@ export function WorkspaceView() {
     [setSearchParams],
   );
   const [claimReveal, setClaimReveal] = useState<{ guestName: string; path: string } | null>(null);
+  const [unreadChat, setUnreadChat] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -466,8 +471,14 @@ export function WorkspaceView() {
       </div>
     ) : null;
 
-  const availableTabs: { key: TabKey; label: string; icon: typeof Users }[] = [
+  const availableTabs: { key: TabKey; label: string; icon: typeof Users; badge?: number }[] = [
     { key: 'overview', label: 'Overview', icon: ws?.type === 'trip' ? MapPin : House },
+    {
+      key: 'chat',
+      label: 'Chat',
+      icon: MessageSquare,
+      ...(unreadChat > 0 ? { badge: unreadChat } : {}),
+    },
     ...(ws?.type === 'household' ? [{ key: 'living' as const, label: 'Living', icon: House }] : []),
     ...(ws?.type === 'trip' ? [{ key: 'travel' as const, label: 'Travel', icon: MapPin }] : []),
     { key: 'expenses', label: 'Expenses', icon: ReceiptText },
@@ -554,7 +565,7 @@ export function WorkspaceView() {
             </div>
 
             <div className="ws-tabs" role="tablist" aria-label="Workspace sections">
-              {availableTabs.map(({ key, label, icon: Icon }) => {
+              {availableTabs.map(({ key, label, icon: Icon, badge }) => {
                 const active = tab === key;
                 return (
                   <button
@@ -576,6 +587,9 @@ export function WorkspaceView() {
                     <span className="ws-segmented-label">
                       <Icon size={15} aria-hidden="true" />
                       {label}
+                      {badge !== undefined && badge > 0 && (
+                        <span className="ws-count-chip tabular-nums">{badge}</span>
+                      )}
                     </span>
                   </button>
                 );
@@ -618,16 +632,28 @@ export function WorkspaceView() {
                   </p>
                   <ul className="ws-roadmap-list">
                     <li>
-                      <Clock size={16} aria-hidden="true" /> Chat, announcements, notifications &
-                      private realtime sync arrive in Phase 6.
+                      <Clock size={16} aria-hidden="true" /> Private group chat, announcements &
+                      polls are live in the Chat tab.
                     </li>
                     <li>
                       <ShieldCheck size={16} aria-hidden="true" /> Standalone private 1-to-1 IOUs
-                      and personal travel expenses stay strictly isolated from group balances.
+                      and personal travel expenses stay strictly isolated from group balances and
+                      channels.
                     </li>
                   </ul>
                 </Card>
               </div>
+            )}
+
+            {tab === 'chat' && (
+              <ChatPanel
+                token={token}
+                workspaceId={ws.id}
+                userId={session?.user.id ?? ''}
+                isAdmin={isAdmin}
+                isArchived={isArchived}
+                onUnreadChange={setUnreadChat}
+              />
             )}
 
             {tab === 'living' && ws.type === 'household' && (

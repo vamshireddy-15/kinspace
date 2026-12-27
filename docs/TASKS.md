@@ -257,3 +257,10 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - Secure consent-based **Guest Account Claiming** (`20261227050000_guest_claiming_and_indexes.sql`, `/claim-guest/:token`, one-time `Claim link` button on active guests in `Members`).
   - Partial indexes for pending approvals and settlements; fixed stale `Account` page copy and added direct navigation links (`Activity & reminders`, `Private IOUs`).
 - **Remaining roadmap items / limitations:** Chat/announcements/polls/private Realtime channels (full Phase 6), automated data export & deletion requests, PWA offline read-only itinerary cache, and live manual multi-account browser checks across Phases 2.3–7 remain pending before final public production deployment. Keep `kinspace-preview` untouched.
+
+## Phase 6 — Workspace Communication (27 December 2026)
+
+- **Prior `e3e6efb` CI note:** Run `52091225657` passed `verify` (`161070268582`) and failed `database` (`161070268891`) on an unqualified `workspace_id` column reference inside `accept_guest_claim` (`42702`, fixed by aliasing `gci.workspace_id` in `20261227050000_guest_claiming_and_indexes.sql`). `20261227050000` was **not** applied to `kinspace-dev` pending green CI.
+- **Implemented:** Private versioned Realtime chat (`workspace:<id>:v<ver>`, invalidation-only broadcasts, channel version rotation on member departure/removal), message replies, idempotent `client_nonce`, DB rate limit (10 msgs / 10s), cursor pagination, unread indicators, admin-only announcements, interactive polls with voting & closing controls, and Dashboard/Activity integration (`unread_messages_count`, `open_polls_count`).
+- **Tests:** `supabase/tests/database/communication.test.sql` (18 pgTAP assertions → **158 total** in CI) + `tests/integration/communication.test.ts` + E2E signed-out `/api/workspaces/:id/chat` `401`.
+- **Limitations:** Real-time multi-device verification requires two live authenticated accounts on `kinspace-dev` once CI passes and migrations `20261227050000` + `20261227060000` are applied. Self-service data export/deletion and offline read-only itinerary cache remain pending. Keep `kinspace-preview` untouched.

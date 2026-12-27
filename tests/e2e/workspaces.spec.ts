@@ -26,6 +26,13 @@ test('signed-out workspace routes redirect to sign-in and API denies access', as
   expect(dashRes.status()).toBe(401);
   expect(dashRes.headers()['cache-control']).toBe('no-store');
   expect(dashRes.headers()['content-type']).toContain('application/json');
+
+  const chatRes = await page.request.get(
+    '/api/workspaces/20000000-0000-4000-8000-000000000010/chat',
+  );
+  expect(chatRes.status()).toBe(401);
+  expect(chatRes.headers()['cache-control']).toBe('no-store');
+  expect(chatRes.headers()['content-type']).toContain('application/json');
 });
 
 test('guest claim route hides workspace details and preserves pending claim path', async ({

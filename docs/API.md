@@ -95,3 +95,10 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 - `POST /api/workspaces/:id/guests/:guestId/claim-link`: owner/admin generates single-use expiring `/claim-guest/:token` link (SHA-256 hash stored only).
 - `POST /api/workspaces/claim-guest/preview`: authenticated claimant-only consent summary.
 - `POST /api/workspaces/claim-guest/accept`: atomic transition from guest → registered member preserving UUID and historical balances (`409 ALREADY_MEMBER` if already joined).
+
+## Implemented Phase 6 Workspace Communication API
+- `GET /api/workspaces/:id/chat?before=<ISO>`: cursor-paginated messages (oldest-first), `realtime_version`, private `channel_topic` (`workspace:<id>:v<ver>`), `unread_count`, pinned announcements, and polls with vote tallies.
+- `POST /api/workspaces/:id/chat/messages` (idempotent `client_nonce`, DB rate limit → `429 RATE_LIMITED`, optional `reply_to_id`), `POST /chat/read`.
+- `POST /api/workspaces/:id/announcements` & `DELETE /announcements/:annId` (owner/admin only).
+- `POST /api/workspaces/:id/polls`, `POST /polls/:pollId/vote`, `POST /polls/:pollId/close` (creator or admin; closed polls reject votes).
+- Realtime broadcasts are invalidation-only (`{ event: 'refresh', kind }`); zero message bodies, personal expenses, or IOU data ever enter channels.

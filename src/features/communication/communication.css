@@ -1,0 +1,198 @@
+.comm-stack {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.comm-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted-foreground);
+}
+
+.comm-conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-muted-foreground);
+}
+
+.comm-conn-pill.is-live .comm-conn-dot {
+  background: var(--color-primary);
+}
+
+.comm-conn-pill.is-reconnecting .comm-conn-dot {
+  background: var(--color-terracotta);
+}
+
+.comm-stream-card {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.comm-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 0.5rem 0.2rem;
+}
+
+.comm-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(85%, 560px);
+}
+
+.comm-bubble-wrap.is-mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.comm-bubble-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  color: var(--color-muted-foreground);
+  margin-bottom: 0.2rem;
+}
+
+.comm-bubble {
+  padding: 0.68rem 0.92rem;
+  border-radius: 1rem 1rem 1rem 0.3rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  line-height: 1.45;
+  font-size: 0.94rem;
+  word-break: break-word;
+}
+
+.comm-bubble-wrap.is-mine .comm-bubble {
+  border-radius: 1rem 1rem 0.3rem 1rem;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.comm-reply-quote {
+  display: block;
+  margin-bottom: 0.38rem;
+  padding: 0.3rem 0.55rem;
+  border-left: 3px solid var(--color-terracotta);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--color-muted) 65%, transparent);
+  font-size: 0.78rem;
+  color: var(--color-muted-foreground);
+}
+
+.comm-bubble-wrap.is-mine .comm-reply-quote {
+  background: color-mix(in srgb, #ffffff 16%, transparent);
+  color: inherit;
+}
+
+.comm-reply-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.75rem;
+  border-left: 3px solid var(--color-terracotta);
+  background: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.comm-composer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.55rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.comm-composer input {
+  flex: 1;
+  min-width: 0;
+}
+
+.comm-ann-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.comm-ann-card.is-pinned {
+  border-color: color-mix(in srgb, var(--color-terracotta) 48%, var(--color-border));
+  background: color-mix(in srgb, var(--color-terracotta) 6%, var(--color-surface));
+}
+
+.comm-poll-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.comm-poll-option.is-selected {
+  border-color: var(--color-primary);
+}
+
+.comm-poll-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  pointer-events: none;
+  transition: width 220ms var(--ease-editorial);
+}
+
+.comm-poll-option > span {
+  position: relative;
+  z-index: 1;
+}
+
+.comm-reply-action {
+  margin-top: 0.15rem;
+  padding: 0.15rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.comm-reply-action:hover {
+  color: var(--color-primary);
+}

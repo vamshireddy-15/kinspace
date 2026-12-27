@@ -73,3 +73,10 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 - RPCs: `create_guest_claim_invitation`, `revoke_guest_claim_invitation`, `preview_guest_claim` (privacy-safe historical count preview), `accept_guest_claim` (rejects existing members with `23505 ALREADY_MEMBER`, atomically flips `participant_kind = 'member'` preserving UUID and all historical expenses/settlements, revokes remaining tokens).
 - Partial indexes for fast dashboard reads: `expense_rev_approvals_pending_member_idx` and `settlements_pending_recipient_idx`.
 - Database verification: `supabase/tests/database/guest_claiming.test.sql` (12 pgTAP assertions; CI total rises to **140 pgTAP assertions**).
+
+## Implemented Phase 6 Workspace Communication schema (`20261227060000_workspace_communication.sql`)
+- Adds `workspaces.realtime_version` + `AFTER UPDATE` trigger on `workspace_members` rotating version whenever a member transitions from `'active'` to `'left'`/`'removed'`.
+- Tables: `public.workspace_messages` (replies composite FK, unique `(workspace_id, sender_id, client_nonce)`, 10 msgs / 10s rate limit), `public.workspace_read_state` (strictly `user_id = auth.uid()`), `public.workspace_announcements` (admin/owner write only), `public.workspace_polls`, `public.workspace_poll_options`, `public.workspace_poll_votes` (unique `(poll_id, user_id)`).
+- Private Realtime channel policy helper `private.can_access_workspace_channel(text)` enforces active membership AND current `realtime_version`; guarded `realtime.messages` policy creation applies where available.
+- Zero `anon` grants, direct DML revoked, 7 narrow `SECURITY DEFINER` RPCs.
+- Database verification: `supabase/tests/database/communication.test.sql` (18 pgTAP assertions; CI total rises to **158 pgTAP assertions**).

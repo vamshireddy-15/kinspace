@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { communication } from './routes/communication';
 import { dashboard } from './routes/dashboard';
 import { guestClaims } from './routes/guest-claims';
 import { health } from './routes/health';
@@ -22,6 +23,7 @@ app.route('/api/health', health);
 app.route('/api/me', identity);
 app.route('/api/dashboard', dashboard);
 app.route('/api/workspaces', guestClaims);
+app.route('/api/workspaces', communication);
 app.route('/api/workspaces', living);
 app.route('/api/workspaces', travel);
 app.route('/api/workspaces', money);

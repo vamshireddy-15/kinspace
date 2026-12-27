@@ -86,6 +86,8 @@ export const dashboardSnapshotSchema = z.object({
     pending: z.number().int(),
     active: z.number().int(),
   }),
+  unread_messages_count: z.number().int().default(0),
+  open_polls_count: z.number().int().default(0),
 });
 
 export type DashboardSnapshot = z.infer<typeof dashboardSnapshotSchema>;
