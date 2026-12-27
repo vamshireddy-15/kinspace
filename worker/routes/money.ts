@@ -2,15 +2,11 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import {
   computeBalances,
+  computeSplitsFromInputs,
   parsePaiseString,
   serializePaise,
-  splitEqual,
-  splitExact,
-  splitPercentage,
-  splitShares,
   suggestSettlements,
   validatePayers,
-  type Allocation,
 } from '../../shared/financial/money';
 import {
   createExpenseSchema,
@@ -73,37 +69,7 @@ function computeValidatedSplits(input: z.infer<typeof expensePayloadSchema>): {
   }));
   validatePayers(total, payers);
 
-  let computed: Allocation[];
-  const weights = new Map<string, number>();
-
-  if (input.split_method === 'equal') {
-    computed = splitEqual(
-      total,
-      input.splits.map((s) => s.member_id),
-    );
-  } else if (input.split_method === 'exact') {
-    computed = splitExact(
-      total,
-      input.splits.map((s) => ({
-        member_id: s.member_id,
-        owed_minor: parsePaiseString(s.value ?? ''),
-      })),
-    );
-  } else if (input.split_method === 'percentage') {
-    const entries = input.splits.map((s) => {
-      const bps = Number.parseInt(s.value ?? '', 10);
-      weights.set(s.member_id, bps);
-      return { member_id: s.member_id, bps };
-    });
-    computed = splitPercentage(total, entries);
-  } else {
-    const entries = input.splits.map((s) => {
-      const shares = Number.parseInt(s.value ?? '', 10);
-      weights.set(s.member_id, shares);
-      return { member_id: s.member_id, shares };
-    });
-    computed = splitShares(total, entries);
-  }
+  const computed = computeSplitsFromInputs(total, input.split_method, input.splits);
 
   return {
     total,
@@ -114,7 +80,7 @@ function computeValidatedSplits(input: z.infer<typeof expensePayloadSchema>): {
     splits: computed.map((s) => ({
       member_id: s.member_id,
       owed_minor: serializePaise(s.owed_minor),
-      weight_value: weights.get(s.member_id) ?? null,
+      weight_value: s.weight_value,
     })),
   };
 }

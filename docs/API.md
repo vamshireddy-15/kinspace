@@ -77,7 +77,7 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 
 ## Implemented Phase 4 Shared Living API (Household workspaces only)
 - `GET /api/workspaces/:id/living`: parallel snapshot of bills, bill payments, chores, occurrences, groceries, and maintenance.
-- `POST /api/workspaces/:id/bills` & `/bills/payments`: create recurring bill templates; record full/partial provider payments creating one linked shared expense (`bill:<key>`).
+- `POST /api/workspaces/:id/bills` & `/bills/payments`: create recurring bill templates; record full/partial provider payments for a billing month with chosen payer, participants, and split method (`equal`, `exact`, `percentage`, `shares`), creating one linked shared expense (`bill:<key>`).
 - `POST /api/workspaces/:id/chores` & `/chores/occurrences/:occId/complete`: rotating chore templates and completion advancing turn atomically.
-- `POST /api/workspaces/:id/groceries`, `PATCH /groceries/:itemId`, `POST /groceries/convert`: shared grocery items and single-use batch conversion to expense.
-- `POST /api/workspaces/:id/maintenance`, `PATCH /maintenance/:reqId`, `POST /maintenance/:reqId/convert`: repair issues and single-use cost conversion to expense.
+- `POST /api/workspaces/:id/groceries`, `PATCH /groceries/:itemId`, `POST /groceries/convert`: shared grocery items and single-use batch conversion to expense with chosen payer, participants, and split method.
+- `POST /api/workspaces/:id/maintenance`, `PATCH /maintenance/:reqId`, `POST /maintenance/:reqId/convert`: repair issues and single-use cost conversion to expense with chosen payer, participants, and split method.

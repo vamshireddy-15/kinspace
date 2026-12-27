@@ -1,6 +1,11 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { parsePaiseString, serializePaise, splitEqual } from '../../shared/financial/money';
+import {
+  computeSplitsFromInputs,
+  parsePaiseString,
+  serializePaise,
+  type SplitMethodKind,
+} from '../../shared/financial/money';
 import {
   addGrocerySchema,
   completeChoreSchema,
@@ -64,11 +69,16 @@ function mapLivingError(error: { code?: string; message?: string }): {
   }
 }
 
-function buildEqualSplits(totalMinor: string, memberIds: readonly string[]) {
+function buildValidatedSplits(
+  totalMinor: string,
+  method: SplitMethodKind,
+  inputs: readonly { member_id: string; value?: string | undefined }[],
+) {
   const total = parsePaiseString(totalMinor);
-  return splitEqual(total, memberIds).map((a) => ({
-    member_id: a.member_id,
-    owed_minor: serializePaise(a.owed_minor),
+  return computeSplitsFromInputs(total, method, inputs).map((s) => ({
+    member_id: s.member_id,
+    owed_minor: serializePaise(s.owed_minor),
+    weight_value: s.weight_value,
   }));
 }
 
@@ -174,7 +184,11 @@ living.post('/:id/bills/payments', async (c) => {
 
   let splits;
   try {
-    splits = buildEqualSplits(input.data.amount_minor, input.data.split_member_ids);
+    splits = buildValidatedSplits(
+      input.data.amount_minor,
+      input.data.split_method,
+      input.data.splits,
+    );
   } catch (err) {
     return apiFail(c, 400, 'INVALID_SPLIT', err instanceof Error ? err.message : 'Invalid split.');
   }
@@ -189,6 +203,7 @@ living.post('/:id/bills/payments', async (c) => {
     p_note: input.data.note ?? null,
     p_splits: splits,
     p_idempotency_key: input.data.idempotency_key,
+    p_split_method: input.data.split_method,
   });
   if (res.error) {
     const m = mapLivingError(res.error);
@@ -293,7 +308,11 @@ living.post('/:id/groceries/convert', async (c) => {
 
   let splits;
   try {
-    splits = buildEqualSplits(input.data.total_minor, input.data.split_member_ids);
+    splits = buildValidatedSplits(
+      input.data.total_minor,
+      input.data.split_method,
+      input.data.splits,
+    );
   } catch (err) {
     return apiFail(c, 400, 'INVALID_SPLIT', err instanceof Error ? err.message : 'Invalid split.');
   }
@@ -305,6 +324,7 @@ living.post('/:id/groceries/convert', async (c) => {
     p_total_minor: input.data.total_minor,
     p_splits: splits,
     p_idempotency_key: input.data.idempotency_key,
+    p_split_method: input.data.split_method,
   });
   if (res.error) {
     const m = mapLivingError(res.error);
@@ -366,7 +386,11 @@ living.post('/:id/maintenance/:reqId/convert', async (c) => {
 
   let splits;
   try {
-    splits = buildEqualSplits(input.data.total_minor, input.data.split_member_ids);
+    splits = buildValidatedSplits(
+      input.data.total_minor,
+      input.data.split_method,
+      input.data.splits,
+    );
   } catch (err) {
     return apiFail(c, 400, 'INVALID_SPLIT', err instanceof Error ? err.message : 'Invalid split.');
   }
@@ -378,6 +402,7 @@ living.post('/:id/maintenance/:reqId/convert', async (c) => {
     p_total_minor: input.data.total_minor,
     p_splits: splits,
     p_idempotency_key: input.data.idempotency_key,
+    p_split_method: input.data.split_method,
   });
   if (res.error) {
     const m = mapLivingError(res.error);

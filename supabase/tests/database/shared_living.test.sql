@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(16);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('50000000-0000-4000-8000-000000000001', 'living-a@example.invalid'),
@@ -127,6 +127,35 @@ select throws_ok(
     )
   ),
   '23505', null, '16. already-converted repair cannot duplicate expense'
+);
+
+-- 17-20: Custom split methods preserved on linked expenses across bills, groceries, and maintenance
+select lives_ok(
+  format($$select set_config('app.bp_custom', (select linked_expense_id::text from public.record_bill_payment(%L::uuid,%L::uuid,%L::uuid,100000,'2026-11',current_date,'Custom exact',%L::jsonb,'idem-bp-custom','exact')), true)$$,
+    current_setting('app.hws'), current_setting('app.bill'), current_setting('app.lm_b'),
+    jsonb_build_array(
+      jsonb_build_object('member_id', current_setting('app.lm_a'), 'owed_minor', 70000),
+      jsonb_build_object('member_id', current_setting('app.lm_b'), 'owed_minor', 30000)
+    )
+  ),
+  '17. records bill payment for another period with custom payer and exact split'
+);
+select is(
+  (select er.split_method from public.expenses e join public.expense_revisions er on er.id = e.current_revision_id where e.id = current_setting('app.bp_custom')::uuid),
+  'exact',
+  '18. linked bill expense persists exact split_method'
+);
+select is(
+  (select sum(bp.amount_minor)::bigint from public.bill_payments bp where bp.bill_template_id = current_setting('app.bill')::uuid and bp.billing_period = '2026-12'),
+  100000::bigint,
+  '19. billing-period sum stays isolated per month (2026-12 unaffected by 2026-11)'
+);
+select throws_ok(
+  format($$select public.record_bill_payment(%L::uuid,%L::uuid,%L::uuid,50000,'2026-10',current_date,'Bad method',%L::jsonb,'idem-bp-badm','bogus')$$,
+    current_setting('app.hws'), current_setting('app.bill'), current_setting('app.lm_a'),
+    jsonb_build_array(jsonb_build_object('member_id', current_setting('app.lm_a'), 'owed_minor', 50000))
+  ),
+  '22023', null, '20. invalid split method rejected by bill payment RPC'
 );
 
 reset role;

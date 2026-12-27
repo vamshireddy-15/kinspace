@@ -16,8 +16,6 @@ import {
   parseInrToPaise,
   parsePaiseString,
   serializePaise,
-  splitEqual,
-  splitShares,
 } from '../../../shared/financial/money';
 import {
   buildReminderMessage,
@@ -53,6 +51,11 @@ import {
   respondRevision,
   respondSettlement,
 } from './api';
+import {
+  buildSplitInputsPayload,
+  ExpenseSplitFields,
+  formatEditableInr,
+} from './ExpenseSplitFields';
 import './money.css';
 
 const categories = ['General', 'Food', 'Groceries', 'Rent', 'Utilities', 'Travel'] as const;
@@ -144,7 +147,7 @@ export function ExpensesPanel({
     if (!rev) return;
     setRevisingExpId(exp.id);
     setTitle(rev.title);
-    setAmount(serializePaise(parsePaiseString(rev.total_minor) / 100n));
+    setAmount(formatEditableInr(parsePaiseString(rev.total_minor)));
     setCategory(rev.category);
     setOccurredOn(rev.occurred_on);
     setDueOn(rev.due_on ?? '');
@@ -156,32 +159,6 @@ export function ExpensesPanel({
     setFormError('');
     setModalOpen(true);
   }
-
-  const previewText = useMemo(() => {
-    try {
-      const total = parseInrToPaise(amount || '0');
-      if (total <= 0n || selectedIds.length === 0) return null;
-      if (splitMethod === 'equal') {
-        const res = splitEqual(total, selectedIds);
-        return res
-          .map((a) => `${memberLabel(members, a.member_id)}: ${formatPaiseToInr(a.owed_minor)}`)
-          .join(' · ');
-      }
-      if (splitMethod === 'shares') {
-        const entries = selectedIds.map((id) => ({
-          member_id: id,
-          shares: Number.parseInt(splitValues[id] || '1', 10) || 1,
-        }));
-        const res = splitShares(total, entries);
-        return res
-          .map((a) => `${memberLabel(members, a.member_id)}: ${formatPaiseToInr(a.owed_minor)}`)
-          .join(' · ');
-      }
-      return null;
-    } catch {
-      return null;
-    }
-  }, [amount, members, selectedIds, splitMethod, splitValues]);
 
   async function handleSubmitExpense(e: FormEvent) {
     e.preventDefault();
@@ -198,25 +175,14 @@ export function ExpensesPanel({
       setFormError('Enter an expense title (at least 2 characters).');
       return;
     }
-    if (selectedIds.length === 0) {
-      setFormError('Select at least one member to split with.');
+
+    let splits: { member_id: string; value?: string }[];
+    try {
+      splits = buildSplitInputsPayload(splitMethod, selectedIds, splitValues);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Check split values.');
       return;
     }
-
-    const splits = selectedIds.map((id) => {
-      if (splitMethod === 'exact') {
-        const minor = parseInrToPaise(splitValues[id] || '0');
-        return { member_id: id, value: serializePaise(minor) };
-      }
-      if (splitMethod === 'percentage') {
-        const pct = Number.parseFloat(splitValues[id] || '0');
-        return { member_id: id, value: String(Math.round(pct * 100)) };
-      }
-      if (splitMethod === 'shares') {
-        return { member_id: id, value: String(Number.parseInt(splitValues[id] || '1', 10) || 1) };
-      }
-      return { member_id: id };
-    });
 
     setBusy(true);
     setFormError('');
@@ -363,34 +329,16 @@ export function ExpensesPanel({
                       )}
                     </Field>
                   </div>
-                  <div className="ws-form-row">
-                    <Field label="Paid by">
-                      {(attrs) => (
-                        <Select
-                          {...attrs}
-                          value={payerId}
-                          onChange={(e) => setPayerId(e.target.value)}
-                        >
-                          {activeParticipants.map((m) => (
-                            <option key={m.id} value={m.id}>
-                              {m.display_name_snapshot ?? 'Member'}
-                              {m.participant_kind === 'guest' ? ' (Guest)' : ''}
-                            </option>
-                          ))}
-                        </Select>
-                      )}
-                    </Field>
-                    <Field label="Date">
-                      {(attrs) => (
-                        <Input
-                          {...attrs}
-                          type="date"
-                          value={occurredOn}
-                          onChange={(e) => setOccurredOn(e.target.value)}
-                        />
-                      )}
-                    </Field>
-                  </div>
+                  <Field label="Date">
+                    {(attrs) => (
+                      <Input
+                        {...attrs}
+                        type="date"
+                        value={occurredOn}
+                        onChange={(e) => setOccurredOn(e.target.value)}
+                      />
+                    )}
+                  </Field>
                   <Field label="Repayment due date (optional)">
                     {(attrs) => (
                       <Input
@@ -401,71 +349,18 @@ export function ExpensesPanel({
                       />
                     )}
                   </Field>
-                  <Field label="Split method">
-                    {(attrs) => (
-                      <Select
-                        {...attrs}
-                        value={splitMethod}
-                        onChange={(e) => setSplitMethod(e.target.value as SplitMethod)}
-                      >
-                        <option value="equal">Equal</option>
-                        <option value="exact">Exact INR</option>
-                        <option value="percentage">Percentage (%)</option>
-                        <option value="shares">Weighted shares</option>
-                      </Select>
-                    )}
-                  </Field>
-                  <div className="money-split-list">
-                    {activeParticipants.map((m) => {
-                      const checked = selectedIds.includes(m.id);
-                      return (
-                        <div key={m.id} className="money-split-row">
-                          <label className="inline-flex items-center gap-2 font-medium">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() =>
-                                setSelectedIds((cur) =>
-                                  cur.includes(m.id)
-                                    ? cur.filter((x) => x !== m.id)
-                                    : [...cur, m.id],
-                                )
-                              }
-                            />
-                            <span>{m.display_name_snapshot ?? 'Member'}</span>
-                            <span
-                              className={`ws-role-pill ${m.participant_kind === 'guest' ? 'ws-status-archived' : ''}`}
-                            >
-                              {m.participant_kind === 'guest' ? 'Guest' : 'Member'}
-                            </span>
-                          </label>
-                          {checked && splitMethod !== 'equal' && (
-                            <Input
-                              className="money-split-value"
-                              inputMode="decimal"
-                              placeholder={
-                                splitMethod === 'exact'
-                                  ? '₹'
-                                  : splitMethod === 'percentage'
-                                    ? '%'
-                                    : 'Shares'
-                              }
-                              value={splitValues[m.id] ?? ''}
-                              onChange={(e) =>
-                                setSplitValues((prev) => ({ ...prev, [m.id]: e.target.value }))
-                              }
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {previewText && (
-                    <div className="money-preview-box">
-                      <strong>Exact preview</strong>
-                      <span className="tabular-nums">{previewText}</span>
-                    </div>
-                  )}
+                  <ExpenseSplitFields
+                    members={activeParticipants}
+                    amountInput={amount}
+                    payerId={payerId}
+                    onPayerChange={setPayerId}
+                    splitMethod={splitMethod}
+                    onSplitMethodChange={setSplitMethod}
+                    selectedIds={selectedIds}
+                    onSelectedIdsChange={setSelectedIds}
+                    splitValues={splitValues}
+                    onSplitValuesChange={setSplitValues}
+                  />
                   <Field label="Note (optional)">
                     {(attrs) => (
                       <Textarea

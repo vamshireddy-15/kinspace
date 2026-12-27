@@ -5,8 +5,10 @@ import {
   parseInrToPaise,
   parsePaiseString,
   serializePaise,
+  summarizeBillForPeriod,
 } from '../../../shared/financial/money';
 import type { LivingSnapshot } from '../../../shared/schemas/living';
+import type { SplitMethod } from '../../../shared/schemas/money';
 import type { WorkspaceMember } from '../../../shared/schemas/workspaces';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeading } from '@/components/ui/card';
@@ -14,6 +16,11 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Feedback } from '@/components/ui/feedback';
 import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
+import {
+  buildSplitInputsPayload,
+  ExpenseSplitFields,
+  formatEditableInr,
+} from '@/features/money/ExpenseSplitFields';
 import { WorkspaceApiError } from '../workspaces/api';
 import {
   addGroceryItem,
@@ -38,6 +45,22 @@ function currentPeriod(): string {
   return new Date().toISOString().slice(0, 7);
 }
 
+function billStatusBadge(status: 'unpaid' | 'partial' | 'paid' | 'overpaid'): {
+  label: string;
+  className: string;
+} {
+  switch (status) {
+    case 'paid':
+      return { label: 'Paid', className: 'ws-role-pill ws-role-owner' };
+    case 'partial':
+      return { label: 'Partial', className: 'ws-role-pill ws-role-admin' };
+    case 'overpaid':
+      return { label: 'Overpaid', className: 'ws-role-pill ws-role-admin' };
+    default:
+      return { label: 'Unpaid', className: 'ws-role-pill' };
+  }
+}
+
 export function LivingPanel({
   token,
   workspaceId,
@@ -56,6 +79,10 @@ export function LivingPanel({
   const [error, setError] = useState<string | null>(null);
   const activeMembers = useMemo(() => members.filter((m) => m.status === 'active'), [members]);
 
+  // Billing period selector (filters paid / outstanding per month; preserves all history)
+  const [selectedPeriod, setSelectedPeriod] = useState(currentPeriod);
+  const [expandedBillId, setExpandedBillId] = useState<string | null>(null);
+
   // Bill template modal
   const [billOpen, setBillOpen] = useState(false);
   const [billTitle, setBillTitle] = useState('');
@@ -63,32 +90,56 @@ export function LivingPanel({
   const [billDueDay, setBillDueDay] = useState('5');
   const [billCadence, setBillCadence] = useState<'monthly' | 'quarterly' | 'once'>('monthly');
 
-  // Bill payment modal
+  // Bill payment modal (with payer, participants & custom splits)
   const [payBillId, setPayBillId] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState('');
-  const [payPeriod, setPayPeriod] = useState(currentPeriod());
+  const [payPeriod, setPayPeriod] = useState(currentPeriod);
+  const [payPayerId, setPayPayerId] = useState(callerMemberId);
+  const [paySplitMethod, setPaySplitMethod] = useState<SplitMethod>('equal');
+  const [paySelectedIds, setPaySelectedIds] = useState<string[]>(() =>
+    activeMembers.map((m) => m.id),
+  );
+  const [paySplitValues, setPaySplitValues] = useState<Record<string, string>>({});
   const [payIdem, setPayIdem] = useState(() => crypto.randomUUID());
+  const [payError, setPayError] = useState('');
+  const [payBusy, setPayBusy] = useState(false);
 
   // Chore modal
   const [choreOpen, setChoreOpen] = useState(false);
   const [choreTitle, setChoreTitle] = useState('');
   const [choreCadence, setChoreCadence] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
 
-  // Groceries
+  // Groceries (with payer, participants & custom splits)
   const [grocName, setGrocName] = useState('');
   const [grocQty, setGrocQty] = useState('');
   const [grocConvertOpen, setGrocConvertOpen] = useState(false);
   const [grocTotal, setGrocTotal] = useState('');
+  const [grocPayerId, setGrocPayerId] = useState(callerMemberId);
+  const [grocSplitMethod, setGrocSplitMethod] = useState<SplitMethod>('equal');
+  const [grocSelectedIds, setGrocSelectedIds] = useState<string[]>(() =>
+    activeMembers.map((m) => m.id),
+  );
+  const [grocSplitValues, setGrocSplitValues] = useState<Record<string, string>>({});
   const [grocIdem, setGrocIdem] = useState(() => crypto.randomUUID());
+  const [grocError, setGrocError] = useState('');
+  const [grocBusy, setGrocBusy] = useState(false);
 
-  // Maintenance
+  // Maintenance (with payer, participants & custom splits)
   const [maintOpen, setMaintOpen] = useState(false);
   const [maintTitle, setMaintTitle] = useState('');
   const [maintDesc, setMaintDesc] = useState('');
   const [maintPriority, setMaintPriority] = useState<'low' | 'normal' | 'high'>('normal');
   const [convertMaintId, setConvertMaintId] = useState<string | null>(null);
   const [convertMaintAmt, setConvertMaintAmt] = useState('');
+  const [maintPayerId, setMaintPayerId] = useState(callerMemberId);
+  const [maintSplitMethod, setMaintSplitMethod] = useState<SplitMethod>('equal');
+  const [maintSelectedIds, setMaintSelectedIds] = useState<string[]>(() =>
+    activeMembers.map((m) => m.id),
+  );
+  const [maintSplitValues, setMaintSplitValues] = useState<Record<string, string>>({});
   const [maintIdem, setMaintIdem] = useState(() => crypto.randomUUID());
+  const [maintError, setMaintError] = useState('');
+  const [maintBusy, setMaintBusy] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -102,6 +153,40 @@ export function LivingPanel({
   useEffect(() => {
     void load();
   }, [load]);
+
+  function openPayDialog(billId: string, suggestedMinor: bigint) {
+    setPayBillId(billId);
+    setPayAmount(formatEditableInr(suggestedMinor));
+    setPayPeriod(selectedPeriod);
+    setPayPayerId(callerMemberId);
+    setPaySplitMethod('equal');
+    setPaySelectedIds(activeMembers.map((m) => m.id));
+    setPaySplitValues({});
+    setPayIdem(crypto.randomUUID());
+    setPayError('');
+  }
+
+  function openGroceryConvertDialog() {
+    setGrocTotal('');
+    setGrocPayerId(callerMemberId);
+    setGrocSplitMethod('equal');
+    setGrocSelectedIds(activeMembers.map((m) => m.id));
+    setGrocSplitValues({});
+    setGrocIdem(crypto.randomUUID());
+    setGrocError('');
+    setGrocConvertOpen(true);
+  }
+
+  function openMaintConvertDialog(reqId: string) {
+    setConvertMaintId(reqId);
+    setConvertMaintAmt('');
+    setMaintPayerId(callerMemberId);
+    setMaintSplitMethod('equal');
+    setMaintSelectedIds(activeMembers.map((m) => m.id));
+    setMaintSplitValues({});
+    setMaintIdem(crypto.randomUUID());
+    setMaintError('');
+  }
 
   async function handleAddBill(e: FormEvent) {
     e.preventDefault();
@@ -129,22 +214,39 @@ export function LivingPanel({
 
   async function handlePayBill(e: FormEvent) {
     e.preventDefault();
-    if (!payBillId) return;
+    if (!payBillId || payBusy) return;
+    let minor: bigint;
+    let splits: { member_id: string; value?: string }[];
     try {
-      const minor = parseInrToPaise(payAmount);
+      minor = parseInrToPaise(payAmount);
+      if (minor <= 0n) throw new Error('Amount must be greater than zero.');
+      if (!/^\d{4}-\d{2}$/.test(payPeriod)) throw new Error('Choose a valid billing month.');
+      splits = buildSplitInputsPayload(paySplitMethod, paySelectedIds, paySplitValues);
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : 'Check payment details.');
+      return;
+    }
+
+    setPayBusy(true);
+    setPayError('');
+    try {
       await recordBillPayment(token, workspaceId, {
         bill_template_id: payBillId,
-        payer_member_id: callerMemberId,
+        payer_member_id: payPayerId,
         amount_minor: serializePaise(minor),
         billing_period: payPeriod,
-        split_member_ids: activeMembers.map((m) => m.id),
+        split_method: paySplitMethod,
+        splits,
         idempotency_key: payIdem,
       });
       setPayBillId(null);
+      setSelectedPeriod(payPeriod);
       notify({ kind: 'success', title: 'Provider payment recorded & linked to Expenses' });
       await load();
     } catch (err) {
-      notify({ kind: 'error', title: err instanceof Error ? err.message : 'Payment failed' });
+      setPayError(err instanceof Error ? err.message : 'Payment failed.');
+    } finally {
+      setPayBusy(false);
     }
   }
 
@@ -187,15 +289,30 @@ export function LivingPanel({
 
   async function handleConvertGroceries(e: FormEvent) {
     e.preventDefault();
+    if (grocBusy) return;
     const boughtIds = (data?.groceries ?? []).filter((g) => g.status === 'bought').map((g) => g.id);
     if (boughtIds.length === 0) return;
+
+    let minor: bigint;
+    let splits: { member_id: string; value?: string }[];
     try {
-      const minor = parseInrToPaise(grocTotal);
+      minor = parseInrToPaise(grocTotal);
+      if (minor <= 0n) throw new Error('Total bill must be greater than zero.');
+      splits = buildSplitInputsPayload(grocSplitMethod, grocSelectedIds, grocSplitValues);
+    } catch (err) {
+      setGrocError(err instanceof Error ? err.message : 'Check grocery conversion details.');
+      return;
+    }
+
+    setGrocBusy(true);
+    setGrocError('');
+    try {
       await convertGroceries(token, workspaceId, {
         item_ids: boughtIds,
-        payer_member_id: callerMemberId,
+        payer_member_id: grocPayerId,
         total_minor: serializePaise(minor),
-        split_member_ids: activeMembers.map((m) => m.id),
+        split_method: grocSplitMethod,
+        splits,
         idempotency_key: grocIdem,
       });
       setGrocConvertOpen(false);
@@ -203,10 +320,9 @@ export function LivingPanel({
       notify({ kind: 'success', title: 'Grocery run converted to a shared expense' });
       await load();
     } catch (err) {
-      notify({
-        kind: 'error',
-        title: err instanceof Error ? err.message : 'Could not convert groceries',
-      });
+      setGrocError(err instanceof Error ? err.message : 'Could not convert groceries.');
+    } finally {
+      setGrocBusy(false);
     }
   }
 
@@ -231,13 +347,27 @@ export function LivingPanel({
 
   async function handleConvertMaint(e: FormEvent) {
     e.preventDefault();
-    if (!convertMaintId) return;
+    if (!convertMaintId || maintBusy) return;
+
+    let minor: bigint;
+    let splits: { member_id: string; value?: string }[];
     try {
-      const minor = parseInrToPaise(convertMaintAmt);
+      minor = parseInrToPaise(convertMaintAmt);
+      if (minor <= 0n) throw new Error('Repair cost must be greater than zero.');
+      splits = buildSplitInputsPayload(maintSplitMethod, maintSelectedIds, maintSplitValues);
+    } catch (err) {
+      setMaintError(err instanceof Error ? err.message : 'Check repair conversion details.');
+      return;
+    }
+
+    setMaintBusy(true);
+    setMaintError('');
+    try {
       await convertMaintenance(token, workspaceId, convertMaintId, {
-        payer_member_id: callerMemberId,
+        payer_member_id: maintPayerId,
         total_minor: serializePaise(minor),
-        split_member_ids: activeMembers.map((m) => m.id),
+        split_method: maintSplitMethod,
+        splits,
         idempotency_key: maintIdem,
       });
       setConvertMaintId(null);
@@ -245,7 +375,9 @@ export function LivingPanel({
       notify({ kind: 'success', title: 'Repair cost converted to a shared expense' });
       await load();
     } catch (err) {
-      notify({ kind: 'error', title: err instanceof Error ? err.message : 'Conversion failed' });
+      setMaintError(err instanceof Error ? err.message : 'Conversion failed.');
+    } finally {
+      setMaintBusy(false);
     }
   }
 
@@ -279,112 +411,175 @@ export function LivingPanel({
             <ReceiptText size={18} className="inline mr-1.5" aria-hidden="true" />
             Recurring bills
           </CardHeading>
-          {!isArchived && (
-            <Dialog open={billOpen} onOpenChange={setBillOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline">
-                  <Plus size={16} aria-hidden="true" /> Add bill
-                </Button>
-              </DialogTrigger>
-              <DialogContent
-                title="Add recurring bill"
-                description="Bill templates track obligations only — no expense is added until you record an actual provider payment."
-              >
-                <form className="ws-form" onSubmit={(e) => void handleAddBill(e)}>
-                  <Field label="Bill name">
-                    {(attrs) => (
-                      <Input
-                        {...attrs}
-                        value={billTitle}
-                        onChange={(e) => setBillTitle(e.target.value)}
-                        placeholder="e.g., Electricity"
-                      />
-                    )}
-                  </Field>
-                  <div className="ws-form-row">
-                    <Field label="Expected INR (₹)">
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="month"
+              aria-label="Billing month"
+              value={selectedPeriod}
+              onChange={(e) => {
+                if (/^\d{4}-\d{2}$/.test(e.target.value)) setSelectedPeriod(e.target.value);
+              }}
+              className="w-40 min-h-[44px]"
+            />
+            {!isArchived && (
+              <Dialog open={billOpen} onOpenChange={setBillOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline">
+                    <Plus size={16} aria-hidden="true" /> Add bill
+                  </Button>
+                </DialogTrigger>
+                <DialogContent
+                  title="Add recurring bill"
+                  description="Bill templates track obligations only — no expense is added until you record an actual provider payment."
+                >
+                  <form className="ws-form" onSubmit={(e) => void handleAddBill(e)}>
+                    <Field label="Bill name">
                       {(attrs) => (
                         <Input
                           {...attrs}
-                          inputMode="decimal"
-                          value={billAmount}
-                          onChange={(e) => setBillAmount(e.target.value)}
-                          placeholder="2400"
+                          value={billTitle}
+                          onChange={(e) => setBillTitle(e.target.value)}
+                          placeholder="e.g., Electricity"
                         />
                       )}
                     </Field>
-                    <Field label="Due day (1–28)">
+                    <div className="ws-form-row">
+                      <Field label="Expected INR (₹)">
+                        {(attrs) => (
+                          <Input
+                            {...attrs}
+                            inputMode="decimal"
+                            value={billAmount}
+                            onChange={(e) => setBillAmount(e.target.value)}
+                            placeholder="2400"
+                          />
+                        )}
+                      </Field>
+                      <Field label="Due day (1–28)">
+                        {(attrs) => (
+                          <Input
+                            {...attrs}
+                            type="number"
+                            min={1}
+                            max={28}
+                            value={billDueDay}
+                            onChange={(e) => setBillDueDay(e.target.value)}
+                          />
+                        )}
+                      </Field>
+                    </div>
+                    <Field label="Cadence">
                       {(attrs) => (
-                        <Input
+                        <Select
                           {...attrs}
-                          type="number"
-                          min={1}
-                          max={28}
-                          value={billDueDay}
-                          onChange={(e) => setBillDueDay(e.target.value)}
-                        />
+                          value={billCadence}
+                          onChange={(e) =>
+                            setBillCadence(e.target.value as 'monthly' | 'quarterly' | 'once')
+                          }
+                        >
+                          <option value="monthly">Monthly</option>
+                          <option value="quarterly">Quarterly</option>
+                          <option value="once">One-time</option>
+                        </Select>
                       )}
                     </Field>
-                  </div>
-                  <Field label="Cadence">
-                    {(attrs) => (
-                      <Select
-                        {...attrs}
-                        value={billCadence}
-                        onChange={(e) =>
-                          setBillCadence(e.target.value as 'monthly' | 'quarterly' | 'once')
-                        }
-                      >
-                        <option value="monthly">Monthly</option>
-                        <option value="quarterly">Quarterly</option>
-                        <option value="once">One-time</option>
-                      </Select>
-                    )}
-                  </Field>
-                  <div className="ws-dialog-actions">
-                    <Button variant="ghost" onClick={() => setBillOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button type="submit">Save bill</Button>
-                  </div>
-                </form>
-              </DialogContent>
-            </Dialog>
-          )}
+                    <div className="ws-dialog-actions">
+                      <Button variant="ghost" onClick={() => setBillOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit">Save bill</Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
         </div>
         {data.bills.length === 0 ? (
           <p className="kit-caption">No recurring bills added yet.</p>
         ) : (
           <ul className="money-list">
             {data.bills.map((bill) => {
-              const paid = data.bill_payments
-                .filter((p) => p.bill_template_id === bill.id)
-                .reduce((acc, p) => acc + parsePaiseString(p.amount_minor), 0n);
+              const expectedMinor = parsePaiseString(bill.expected_minor);
+              const billPaymentsAll = data.bill_payments.filter(
+                (p) => p.bill_template_id === bill.id,
+              );
+              const periodPayments = billPaymentsAll.filter(
+                (p) => p.billing_period === selectedPeriod,
+              );
+              const summary = summarizeBillForPeriod(
+                expectedMinor,
+                billPaymentsAll.map((p) => ({
+                  amount_minor: parsePaiseString(p.amount_minor),
+                  billing_period: p.billing_period,
+                })),
+                selectedPeriod,
+              );
+              const badge = billStatusBadge(summary.status);
+              const isExpanded = expandedBillId === bill.id;
+              const suggestedPay =
+                summary.outstanding_minor > 0n ? summary.outstanding_minor : expectedMinor;
+
               return (
-                <li key={bill.id} className="money-row money-row-top">
-                  <div>
-                    <p className="money-title">{bill.title}</p>
-                    <div className="money-meta tabular-nums">
-                      <span>
-                        Expected {formatPaiseToInr(parsePaiseString(bill.expected_minor))}
-                      </span>
-                      <span>· Due day {bill.due_day}</span>
-                      <span>· {bill.cadence}</span>
-                      {paid > 0n && <span>· Paid {formatPaiseToInr(paid)}</span>}
+                <li key={bill.id} className="money-row">
+                  <div className="money-row-top">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="money-title">{bill.title}</p>
+                        <span className={badge.className}>{badge.label}</span>
+                      </div>
+                      <div className="money-meta tabular-nums">
+                        <span>Expected {formatPaiseToInr(expectedMinor)}</span>
+                        <span>· Due day {bill.due_day}</span>
+                        <span>· {bill.cadence}</span>
+                        <span>
+                          · Paid ({selectedPeriod}): {formatPaiseToInr(summary.paid_minor)}
+                        </span>
+                        {summary.outstanding_minor > 0n && (
+                          <span className="money-negative font-semibold">
+                            · Outstanding: {formatPaiseToInr(summary.outstanding_minor)}
+                          </span>
+                        )}
+                        {summary.overpaid_minor > 0n && (
+                          <span className="money-positive font-semibold">
+                            · Overpaid by {formatPaiseToInr(summary.overpaid_minor)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="money-actions">
+                      {periodPayments.length > 0 && (
+                        <Button
+                          variant="ghost"
+                          onClick={() => setExpandedBillId(isExpanded ? null : bill.id)}
+                        >
+                          {isExpanded
+                            ? 'Hide history'
+                            : `${periodPayments.length} ${periodPayments.length === 1 ? 'payment' : 'payments'}`}
+                        </Button>
+                      )}
+                      {!isArchived && (
+                        <Button
+                          variant="outline"
+                          onClick={() => openPayDialog(bill.id, suggestedPay)}
+                        >
+                          Record payment
+                        </Button>
+                      )}
                     </div>
                   </div>
-                  {!isArchived && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setPayBillId(bill.id);
-                        setPayAmount(String(parsePaiseString(bill.expected_minor) / 100n));
-                        setPayPeriod(currentPeriod());
-                        setPayIdem(crypto.randomUUID());
-                      }}
-                    >
-                      Record payment
-                    </Button>
+                  {isExpanded && periodPayments.length > 0 && (
+                    <div className="money-history">
+                      <strong>Payments in {selectedPeriod}</strong>
+                      <div className="money-chip-row tabular-nums">
+                        {periodPayments.map((p) => (
+                          <span key={p.id} className="ws-role-pill">
+                            {p.paid_on} · {memberName(members, p.payer_member_id)} paid{' '}
+                            {formatPaiseToInr(parsePaiseString(p.amount_minor))}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </li>
               );
@@ -492,13 +687,7 @@ export function LivingPanel({
             Shared groceries
           </CardHeading>
           {!isArchived && boughtGroceries.length > 0 && (
-            <Button
-              onClick={() => {
-                setGrocTotal('');
-                setGrocIdem(crypto.randomUUID());
-                setGrocConvertOpen(true);
-              }}
-            >
+            <Button onClick={openGroceryConvertDialog}>
               Convert {boughtGroceries.length} bought to expense
             </Button>
           )}
@@ -656,14 +845,7 @@ export function LivingPanel({
                         </Button>
                       )}
                       {!req.converted_expense_id && (
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setConvertMaintId(req.id);
-                            setConvertMaintAmt('');
-                            setMaintIdem(crypto.randomUUID());
-                          }}
-                        >
+                        <Button variant="outline" onClick={() => openMaintConvertDialog(req.id)}>
                           Convert cost
                         </Button>
                       )}
@@ -676,13 +858,13 @@ export function LivingPanel({
         )}
       </Card>
 
-      {/* Dialogs */}
+      {/* Dialogs with reusable payer, participants & custom split controls */}
       <Dialog open={!!payBillId} onOpenChange={(o) => !o && setPayBillId(null)}>
         <DialogContent
           title="Record provider payment"
-          description="Supports full or partial payments. Creates exactly one linked shared expense split equally among active participants."
+          description="Supports full or partial payments for any billing month. Creates one linked shared expense with your chosen payer and split."
         >
-          <form className="ws-form" onSubmit={(e) => void handlePayBill(e)}>
+          <form className="ws-form money-dialog-scroll" onSubmit={(e) => void handlePayBill(e)}>
             <div className="ws-form-row">
               <Field label="Paid amount (INR ₹)">
                 {(attrs) => (
@@ -694,22 +876,41 @@ export function LivingPanel({
                   />
                 )}
               </Field>
-              <Field label="Billing month (YYYY-MM)">
+              <Field label="Billing month">
                 {(attrs) => (
                   <Input
                     {...attrs}
+                    type="month"
                     value={payPeriod}
                     onChange={(e) => setPayPeriod(e.target.value)}
-                    placeholder="2026-12"
                   />
                 )}
               </Field>
             </div>
+            <ExpenseSplitFields
+              members={activeMembers}
+              amountInput={payAmount}
+              payerId={payPayerId}
+              onPayerChange={setPayPayerId}
+              splitMethod={paySplitMethod}
+              onSplitMethodChange={setPaySplitMethod}
+              selectedIds={paySelectedIds}
+              onSelectedIdsChange={setPaySelectedIds}
+              splitValues={paySplitValues}
+              onSplitValuesChange={setPaySplitValues}
+            />
+            {payError && (
+              <p className="ws-inline-error" role="alert">
+                {payError}
+              </p>
+            )}
             <div className="ws-dialog-actions">
-              <Button variant="ghost" onClick={() => setPayBillId(null)}>
+              <Button variant="ghost" onClick={() => setPayBillId(null)} disabled={payBusy}>
                 Cancel
               </Button>
-              <Button type="submit">Record & add expense</Button>
+              <Button type="submit" loading={payBusy}>
+                Record & add expense
+              </Button>
             </div>
           </form>
         </DialogContent>
@@ -720,7 +921,10 @@ export function LivingPanel({
           title="Convert groceries to expense"
           description="Creates one shared expense and locks the bought items so they cannot be duplicated."
         >
-          <form className="ws-form" onSubmit={(e) => void handleConvertGroceries(e)}>
+          <form
+            className="ws-form money-dialog-scroll"
+            onSubmit={(e) => void handleConvertGroceries(e)}
+          >
             <Field label="Total bill (INR ₹)">
               {(attrs) => (
                 <Input
@@ -732,11 +936,30 @@ export function LivingPanel({
                 />
               )}
             </Field>
+            <ExpenseSplitFields
+              members={activeMembers}
+              amountInput={grocTotal}
+              payerId={grocPayerId}
+              onPayerChange={setGrocPayerId}
+              splitMethod={grocSplitMethod}
+              onSplitMethodChange={setGrocSplitMethod}
+              selectedIds={grocSelectedIds}
+              onSelectedIdsChange={setGrocSelectedIds}
+              splitValues={grocSplitValues}
+              onSplitValuesChange={setGrocSplitValues}
+            />
+            {grocError && (
+              <p className="ws-inline-error" role="alert">
+                {grocError}
+              </p>
+            )}
             <div className="ws-dialog-actions">
-              <Button variant="ghost" onClick={() => setGrocConvertOpen(false)}>
+              <Button variant="ghost" onClick={() => setGrocConvertOpen(false)} disabled={grocBusy}>
                 Cancel
               </Button>
-              <Button type="submit">Create grocery expense</Button>
+              <Button type="submit" loading={grocBusy}>
+                Create grocery expense
+              </Button>
             </div>
           </form>
         </DialogContent>
@@ -745,9 +968,12 @@ export function LivingPanel({
       <Dialog open={!!convertMaintId} onOpenChange={(o) => !o && setConvertMaintId(null)}>
         <DialogContent
           title="Convert repair cost to expense"
-          description="Links this repair once to a shared expense."
+          description="Links this repair once to a shared expense using your chosen payer and split."
         >
-          <form className="ws-form" onSubmit={(e) => void handleConvertMaint(e)}>
+          <form
+            className="ws-form money-dialog-scroll"
+            onSubmit={(e) => void handleConvertMaint(e)}
+          >
             <Field label="Repair cost (INR ₹)">
               {(attrs) => (
                 <Input
@@ -759,11 +985,30 @@ export function LivingPanel({
                 />
               )}
             </Field>
+            <ExpenseSplitFields
+              members={activeMembers}
+              amountInput={convertMaintAmt}
+              payerId={maintPayerId}
+              onPayerChange={setMaintPayerId}
+              splitMethod={maintSplitMethod}
+              onSplitMethodChange={setMaintSplitMethod}
+              selectedIds={maintSelectedIds}
+              onSelectedIdsChange={setMaintSelectedIds}
+              splitValues={maintSplitValues}
+              onSplitValuesChange={setMaintSplitValues}
+            />
+            {maintError && (
+              <p className="ws-inline-error" role="alert">
+                {maintError}
+              </p>
+            )}
             <div className="ws-dialog-actions">
-              <Button variant="ghost" onClick={() => setConvertMaintId(null)}>
+              <Button variant="ghost" onClick={() => setConvertMaintId(null)} disabled={maintBusy}>
                 Cancel
               </Button>
-              <Button type="submit">Convert to expense</Button>
+              <Button type="submit" loading={maintBusy}>
+                Convert to expense
+              </Button>
             </div>
           </form>
         </DialogContent>

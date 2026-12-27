@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { idempotencyKeySchema, isoDateSchema, minorStringSchema } from './money';
+import {
+  idempotencyKeySchema,
+  isoDateSchema,
+  minorStringSchema,
+  splitInputSchema,
+  splitMethodSchema,
+} from './money';
 
 export const billCadenceSchema = z.enum(['monthly', 'quarterly', 'once']);
 export const choreCadenceSchema = z.enum(['daily', 'weekly', 'monthly']);
@@ -24,7 +30,8 @@ export const recordBillPaymentSchema = z
     billing_period: z.string().regex(/^\d{4}-\d{2}$/),
     paid_on: isoDateSchema.optional(),
     note: z.string().trim().max(200).nullable().optional(),
-    split_member_ids: z.array(z.uuid()).min(1).max(50),
+    split_method: splitMethodSchema.default('equal'),
+    splits: z.array(splitInputSchema).min(1).max(50),
     idempotency_key: idempotencyKeySchema,
   })
   .strict();
@@ -58,7 +65,8 @@ export const convertGroceriesSchema = z
     item_ids: z.array(z.uuid()).min(1).max(100),
     payer_member_id: z.uuid(),
     total_minor: minorStringSchema,
-    split_member_ids: z.array(z.uuid()).min(1).max(50),
+    split_method: splitMethodSchema.default('equal'),
+    splits: z.array(splitInputSchema).min(1).max(50),
     idempotency_key: idempotencyKeySchema,
   })
   .strict();
@@ -77,7 +85,8 @@ export const convertMaintenanceSchema = z
   .object({
     payer_member_id: z.uuid(),
     total_minor: minorStringSchema,
-    split_member_ids: z.array(z.uuid()).min(1).max(50),
+    split_method: splitMethodSchema.default('equal'),
+    splits: z.array(splitInputSchema).min(1).max(50),
     idempotency_key: idempotencyKeySchema,
   })
   .strict();

@@ -258,3 +258,140 @@ export function suggestSettlements(balances: ReadonlyMap<string, bigint>): Sugge
   }
   return suggestions;
 }
+
+const PERCENT_RE = /^\d{1,3}(?:\.\d{1,2})?$/;
+
+/** Convert a percentage string (e.g. "33.33" or "50") into integer basis points without floats. */
+export function parsePercentToBps(input: string): number {
+  const cleaned = input.replace(/[%\s]/g, '').trim();
+  if (!PERCENT_RE.test(cleaned)) {
+    throw new Error('Enter a valid percentage with up to 2 decimals.');
+  }
+  const [whole = '0', frac = ''] = cleaned.split('.');
+  const bps = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
+  if (!Number.isInteger(bps) || bps <= 0 || bps > 10_000) {
+    throw new Error('Percentages must be greater than 0% and at most 100%.');
+  }
+  return bps;
+}
+
+export type SplitMethodKind = 'equal' | 'exact' | 'percentage' | 'shares';
+
+export type ComputedSplit = {
+  member_id: string;
+  owed_minor: bigint;
+  weight_value: number | null;
+};
+
+/** Compute validated integer-paise splits for any supported split method. */
+export function computeSplitsFromInputs(
+  total: bigint,
+  method: SplitMethodKind,
+  inputs: readonly { member_id: string; value?: string | undefined }[],
+): ComputedSplit[] {
+  const weights = new Map<string, number>();
+  let computed: Allocation[];
+
+  if (method === 'equal') {
+    computed = splitEqual(
+      total,
+      inputs.map((s) => s.member_id),
+    );
+  } else if (method === 'exact') {
+    computed = splitExact(
+      total,
+      inputs.map((s) => ({
+        member_id: s.member_id,
+        owed_minor: parsePaiseString(s.value ?? ''),
+      })),
+    );
+  } else if (method === 'percentage') {
+    const entries = inputs.map((s) => {
+      const bps = Number.parseInt(s.value ?? '', 10);
+      weights.set(s.member_id, bps);
+      return { member_id: s.member_id, bps };
+    });
+    computed = splitPercentage(total, entries);
+  } else {
+    const entries = inputs.map((s) => {
+      const shares = Number.parseInt(s.value ?? '', 10);
+      weights.set(s.member_id, shares);
+      return { member_id: s.member_id, shares };
+    });
+    computed = splitShares(total, entries);
+  }
+
+  return computed.map((s) => ({
+    member_id: s.member_id,
+    owed_minor: s.owed_minor,
+    weight_value: weights.get(s.member_id) ?? null,
+  }));
+}
+
+export type BillPeriodSummary = {
+  billing_period: string;
+  expected_minor: bigint;
+  paid_minor: bigint;
+  outstanding_minor: bigint;
+  overpaid_minor: bigint;
+  payment_count: number;
+  status: 'unpaid' | 'partial' | 'paid' | 'overpaid';
+};
+
+/** Compute exact integer-paise paid and outstanding totals for a single billing period. */
+export function summarizeBillForPeriod(
+  expectedMinor: bigint,
+  payments: readonly { amount_minor: bigint; billing_period: string }[],
+  billingPeriod: string,
+): BillPeriodSummary {
+  let paidMinor = 0n;
+  let paymentCount = 0;
+  for (const p of payments) {
+    if (p.billing_period !== billingPeriod) continue;
+    paidMinor += p.amount_minor;
+    paymentCount += 1;
+  }
+
+  if (paidMinor === 0n) {
+    return {
+      billing_period: billingPeriod,
+      expected_minor: expectedMinor,
+      paid_minor: 0n,
+      outstanding_minor: expectedMinor,
+      overpaid_minor: 0n,
+      payment_count: 0,
+      status: 'unpaid',
+    };
+  }
+  if (paidMinor < expectedMinor) {
+    return {
+      billing_period: billingPeriod,
+      expected_minor: expectedMinor,
+      paid_minor: paidMinor,
+      outstanding_minor: expectedMinor - paidMinor,
+      overpaid_minor: 0n,
+      payment_count: paymentCount,
+      status: 'partial',
+    };
+  }
+  if (paidMinor === expectedMinor) {
+    return {
+      billing_period: billingPeriod,
+      expected_minor: expectedMinor,
+      paid_minor: paidMinor,
+      outstanding_minor: 0n,
+      overpaid_minor: 0n,
+      payment_count: paymentCount,
+      status: 'paid',
+    };
+  }
+  return {
+    billing_period: billingPeriod,
+    expected_minor: expectedMinor,
+    paid_minor: paidMinor,
+    outstanding_minor: 0n,
+    overpaid_minor: paidMinor - expectedMinor,
+    payment_count: paymentCount,
+    status: 'overpaid',
+  };
+}

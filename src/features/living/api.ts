@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { livingSnapshotSchema, type LivingSnapshot } from '../../../shared/schemas/living';
+import type { SplitMethod } from '../../../shared/schemas/money';
 import { WorkspaceApiError } from '../workspaces/api';
 
 const errSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
@@ -64,7 +65,8 @@ export async function recordBillPayment(
     amount_minor: string;
     billing_period: string;
     note?: string | null;
-    split_member_ids: string[];
+    split_method: SplitMethod;
+    splits: { member_id: string; value?: string }[];
     idempotency_key: string;
   },
 ): Promise<void> {
@@ -131,7 +133,8 @@ export async function convertGroceries(
     item_ids: string[];
     payer_member_id: string;
     total_minor: string;
-    split_member_ids: string[];
+    split_method: SplitMethod;
+    splits: { member_id: string; value?: string }[];
     idempotency_key: string;
   },
 ): Promise<void> {
@@ -171,7 +174,8 @@ export async function convertMaintenance(
   input: {
     payer_member_id: string;
     total_minor: string;
-    split_member_ids: string[];
+    split_method: SplitMethod;
+    splits: { member_id: string; value?: string }[];
     idempotency_key: string;
   },
 ): Promise<void> {

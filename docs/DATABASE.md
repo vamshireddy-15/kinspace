@@ -59,4 +59,5 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 - Household-only (`workspaces.type = 'household'` enforced by `private.require_active_household(uuid)`).
 - Tables: `public.bill_templates`, `public.bill_payments` (unique `linked_expense_id` + idempotency key; supports partial provider payments), `public.chore_templates`, `public.chore_occurrences` (unique `(chore_template_id, due_on)`), `public.grocery_items` (`converted_expense_id` prevents duplicate conversion), `public.maintenance_requests` (unique `converted_expense_id`).
 - RLS enabled on all 6 tables, zero `anon` grants, direct DML revoked; 10 transactional `SECURITY DEFINER` RPCs.
-- Database verification: `supabase/tests/database/shared_living.test.sql` (16 pgTAP assertions; CI total rises to **100 pgTAP assertions**).
+- Database verification: `supabase/tests/database/shared_living.test.sql` (20 pgTAP assertions; CI total rises to **104 pgTAP assertions**).
+- Custom split forward migration (`20261227030000_living_custom_splits.sql`): extends `record_bill_payment`, `convert_groceries_to_expense`, and `convert_maintenance_to_expense` with `p_split_method text default 'equal'` (`equal`, `exact`, `percentage`, `shares`) without altering tables or historical records.

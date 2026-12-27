@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeBalances,
+  computeSplitsFromInputs,
   formatPaiseToInr,
   parseInrToPaise,
   parsePaiseString,
+  parsePercentToBps,
   serializePaise,
   splitEqual,
   splitExact,
   splitPercentage,
   splitShares,
   suggestSettlements,
+  summarizeBillForPeriod,
   validatePayers,
 } from '../../shared/financial/money';
 
@@ -108,5 +111,89 @@ describe('Exact integer-paise financial math', () => {
     expect(suggestSettlements(balances)).toEqual([
       { from_member_id: 'c', to_member_id: 'a', amount_minor: 2500n },
     ]);
+  });
+
+  it('parses percentage strings to exact basis points and computes all split modes', () => {
+    expect(parsePercentToBps('33.33')).toBe(3333);
+    expect(parsePercentToBps('50%')).toBe(5000);
+    expect(parsePercentToBps('0.5')).toBe(50);
+    expect(() => parsePercentToBps('0')).toThrow();
+    expect(() => parsePercentToBps('100.01')).toThrow();
+    expect(() => parsePercentToBps('12.345')).toThrow();
+
+    expect(
+      computeSplitsFromInputs(10000n, 'exact', [
+        { member_id: 'a', value: '7000' },
+        { member_id: 'b', value: '3000' },
+      ]),
+    ).toEqual([
+      { member_id: 'a', owed_minor: 7000n, weight_value: null },
+      { member_id: 'b', owed_minor: 3000n, weight_value: null },
+    ]);
+
+    expect(
+      computeSplitsFromInputs(10000n, 'percentage', [
+        { member_id: 'a', value: '7500' },
+        { member_id: 'b', value: '2500' },
+      ]),
+    ).toEqual([
+      { member_id: 'a', owed_minor: 7500n, weight_value: 7500 },
+      { member_id: 'b', owed_minor: 2500n, weight_value: 2500 },
+    ]);
+
+    expect(
+      computeSplitsFromInputs(9000n, 'shares', [
+        { member_id: 'a', value: '2' },
+        { member_id: 'b', value: '1' },
+      ]),
+    ).toEqual([
+      { member_id: 'a', owed_minor: 6000n, weight_value: 2 },
+      { member_id: 'b', owed_minor: 3000n, weight_value: 1 },
+    ]);
+  });
+
+  it('computes billing-period paid, outstanding, and overpaid totals without mixing months', () => {
+    const payments = [
+      { amount_minor: 100000n, billing_period: '2026-12' },
+      { amount_minor: 40000n, billing_period: '2026-12' },
+      { amount_minor: 240000n, billing_period: '2026-11' },
+      { amount_minor: 260000n, billing_period: '2026-10' },
+    ];
+    expect(summarizeBillForPeriod(240000n, payments, '2027-01')).toEqual({
+      billing_period: '2027-01',
+      expected_minor: 240000n,
+      paid_minor: 0n,
+      outstanding_minor: 240000n,
+      overpaid_minor: 0n,
+      payment_count: 0,
+      status: 'unpaid',
+    });
+    expect(summarizeBillForPeriod(240000n, payments, '2026-12')).toEqual({
+      billing_period: '2026-12',
+      expected_minor: 240000n,
+      paid_minor: 140000n,
+      outstanding_minor: 100000n,
+      overpaid_minor: 0n,
+      payment_count: 2,
+      status: 'partial',
+    });
+    expect(summarizeBillForPeriod(240000n, payments, '2026-11')).toEqual({
+      billing_period: '2026-11',
+      expected_minor: 240000n,
+      paid_minor: 240000n,
+      outstanding_minor: 0n,
+      overpaid_minor: 0n,
+      payment_count: 1,
+      status: 'paid',
+    });
+    expect(summarizeBillForPeriod(240000n, payments, '2026-10')).toEqual({
+      billing_period: '2026-10',
+      expected_minor: 240000n,
+      paid_minor: 260000n,
+      outstanding_minor: 0n,
+      overpaid_minor: 20000n,
+      payment_count: 1,
+      status: 'overpaid',
+    });
   });
 });
