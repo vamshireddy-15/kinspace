@@ -17,7 +17,7 @@ export type SettlementRecord = {
   from_member_id: string;
   to_member_id: string;
   amount_minor: bigint;
-  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'recorded_manual';
 };
 
 export type SuggestedTransfer = {
@@ -193,7 +193,8 @@ export function validatePayers(total: bigint, payers: readonly PayerEntry[]): vo
 }
 
 /**
- * Derive net member balances strictly from effective revisions and CONFIRMED settlements.
+ * Derive net member balances strictly from effective revisions, CONFIRMED bilateral
+ * settlements, and MANUALLY RECORDED guest settlements.
  * Pending/rejected/cancelled settlements are intentionally excluded.
  * Positive balance = member is owed money; negative = member owes money.
  */
@@ -212,7 +213,7 @@ export function computeBalances(params: {
     for (const split of expense.splits) add(split.member_id, -split.owed_minor);
   }
   for (const s of params.settlements) {
-    if (s.status !== 'confirmed') continue;
+    if (s.status !== 'confirmed' && s.status !== 'recorded_manual') continue;
     add(s.from_member_id, s.amount_minor);
     add(s.to_member_id, -s.amount_minor);
   }
