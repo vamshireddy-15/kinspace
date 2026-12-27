@@ -5,6 +5,7 @@ import {
   createInvitationSchema,
   createWorkspaceSchema,
   formatJoinCode,
+  guestNameSchema,
   joinResultSchema,
   joinWorkspaceSchema,
   normalizeJoinCode,
@@ -254,9 +255,11 @@ workspaces.get('/:id', async (c) => {
       .maybeSingle(),
     auth.client
       .from('workspace_members')
-      .select('id,workspace_id,user_id,role,status,display_name_snapshot,joined_at,left_at')
+      .select(
+        'id,workspace_id,user_id,role,status,participant_kind,display_name_snapshot,joined_at,left_at',
+      )
       .eq('workspace_id', id.data)
-      .eq('status', 'active')
+      .in('status', ['active', 'archived'])
       .order('joined_at', { ascending: true }),
   ]);
 
@@ -269,8 +272,9 @@ workspaces.get('/:id', async (c) => {
     .map((m) => workspaceMemberSchema.safeParse(m))
     .filter((p) => p.success)
     .map((p) => p.data);
-  const caller = members.find((m) => m.user_id === auth.user.id);
+  const caller = members.find((m) => m.user_id === auth.user.id && m.status === 'active');
   if (!caller) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
+  const activeCount = members.filter((m) => m.status === 'active').length;
 
   const ws = workspaceSchema.safeParse(wsResult.data);
   if (!ws.success) {
@@ -278,7 +282,7 @@ workspaces.get('/:id', async (c) => {
   }
   return c.json({
     data: {
-      workspace: { ...ws.data, role: caller.role, member_count: members.length },
+      workspace: { ...ws.data, role: caller.role, member_count: activeCount },
       caller_member_id: caller.id,
       members,
     },
@@ -479,6 +483,98 @@ workspaces.delete('/:id/members/:memberId', async (c) => {
   }
   return c.json({ data: { removed: true } });
 });
+
+// POST /api/workspaces/:id/guests — authorized member adds guest participant (no email/login)
+workspaces.post('/:id/guests', async (c) => {
+  const auth = await requireGoogleUser(c);
+  if (auth instanceof Response) return auth;
+  const id = uuidParam.safeParse(c.req.param('id'));
+  if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
+  const input = guestNameSchema.safeParse(await readJson(c.req.raw));
+  if (!input.success) {
+    return apiFail(c, 400, 'INVALID_GUEST_NAME', 'Enter a guest name of 1–60 characters.');
+  }
+
+  const result = await auth.client.rpc('add_workspace_guest', {
+    p_workspace_id: id.data,
+    p_display_name: input.data.display_name,
+  });
+  if (result.error) {
+    if (result.error.code === '23505') {
+      return apiFail(
+        c,
+        409,
+        'DUPLICATE_GUEST_NAME',
+        'An active guest with that name already exists in this workspace.',
+      );
+    }
+    const mapped = mapRpcError(result.error);
+    return apiFail(c, mapped.status, mapped.code, mapped.message);
+  }
+  return c.json({ data: result.data }, 201);
+});
+
+// PATCH /api/workspaces/:id/guests/:guestId — rename guest without changing ID or history
+workspaces.patch('/:id/guests/:guestId', async (c) => {
+  const auth = await requireGoogleUser(c);
+  if (auth instanceof Response) return auth;
+  const id = uuidParam.safeParse(c.req.param('id'));
+  const guestId = uuidParam.safeParse(c.req.param('guestId'));
+  if (!id.success || !guestId.success) return apiFail(c, 404, 'NOT_FOUND', 'Guest not found.');
+  const input = guestNameSchema.safeParse(await readJson(c.req.raw));
+  if (!input.success) {
+    return apiFail(c, 400, 'INVALID_GUEST_NAME', 'Enter a guest name of 1–60 characters.');
+  }
+
+  const result = await auth.client.rpc('rename_workspace_guest', {
+    p_workspace_id: id.data,
+    p_guest_member_id: guestId.data,
+    p_display_name: input.data.display_name,
+  });
+  if (result.error) {
+    if (result.error.code === '23505') {
+      return apiFail(
+        c,
+        409,
+        'DUPLICATE_GUEST_NAME',
+        'An active guest with that name already exists.',
+      );
+    }
+    const mapped = mapRpcError(result.error);
+    return apiFail(c, mapped.status, mapped.code, mapped.message);
+  }
+  return c.json({ data: result.data });
+});
+
+// POST /api/workspaces/:id/guests/:guestId/archive & /restore — admin/owner preserves history
+for (const action of ['archive', 'restore'] as const) {
+  workspaces.post(`/:id/guests/:guestId/${action}`, async (c) => {
+    const auth = await requireGoogleUser(c);
+    if (auth instanceof Response) return auth;
+    const id = uuidParam.safeParse(c.req.param('id'));
+    const guestId = uuidParam.safeParse(c.req.param('guestId'));
+    if (!id.success || !guestId.success) return apiFail(c, 404, 'NOT_FOUND', 'Guest not found.');
+
+    const result = await auth.client.rpc('archive_workspace_guest', {
+      p_workspace_id: id.data,
+      p_guest_member_id: guestId.data,
+      p_archived: action === 'archive',
+    });
+    if (result.error) {
+      if (result.error.code === '23505') {
+        return apiFail(
+          c,
+          409,
+          'DUPLICATE_GUEST_NAME',
+          'Another active guest already uses that name.',
+        );
+      }
+      const mapped = mapRpcError(result.error);
+      return apiFail(c, mapped.status, mapped.code, mapped.message);
+    }
+    return c.json({ data: result.data });
+  });
+}
 
 // POST /api/workspaces/:id/leave — non-owner active member leaves workspace
 workspaces.post('/:id/leave', async (c) => {

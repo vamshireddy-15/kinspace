@@ -16,6 +16,7 @@ import {
   createExpenseSchema,
   expensePayloadSchema,
   openDisputeSchema,
+  recordGuestSettlementSchema,
   recordSettlementSchema,
   resolveDisputeSchema,
   respondRevisionSchema,
@@ -134,7 +135,7 @@ money.get('/:id/expenses', async (c) => {
     auth.client
       .from('expense_revisions')
       .select(
-        'id,expense_id,revision_number,total_minor,currency,title,category,occurred_on,note,split_method,status,created_by,created_at',
+        'id,expense_id,revision_number,total_minor,currency,title,category,occurred_on,due_on,note,split_method,status,created_by,created_at',
       )
       .eq('workspace_id', wsId.data)
       .order('revision_number', { ascending: false }),
@@ -246,6 +247,7 @@ money.post('/:id/expenses', async (c) => {
     p_payers: computed.payers,
     p_splits: computed.splits,
     p_idempotency_key: input.data.idempotency_key,
+    p_due_on: input.data.due_on ?? null,
   });
   if (res.error) {
     const mapped = mapMoneyError(res.error);
@@ -286,6 +288,7 @@ money.post('/:id/expenses/:expenseId/revisions', async (c) => {
     p_split_method: input.data.split_method,
     p_payers: computed.payers,
     p_splits: computed.splits,
+    p_due_on: input.data.due_on ?? null,
   });
   if (res.error) {
     const mapped = mapMoneyError(res.error);
@@ -373,7 +376,7 @@ money.get('/:id/balances', async (c) => {
       from_member_id: String(s.from_member_id),
       to_member_id: String(s.to_member_id),
       amount_minor: parsePaiseString(String(s.amount_minor)),
-      status: s.status as 'pending' | 'confirmed' | 'rejected' | 'cancelled',
+      status: s.status as 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'recorded_manual',
     })),
   });
 
@@ -402,7 +405,7 @@ money.get('/:id/settlements', async (c) => {
   const res = await auth.client
     .from('settlements')
     .select(
-      'id,workspace_id,from_member_id,to_member_id,amount_minor,currency,method,settled_on,note,status,created_at',
+      'id,workspace_id,from_member_id,to_member_id,amount_minor,currency,method,settled_on,note,status,entry_mode,created_by,created_at',
     )
     .eq('workspace_id', wsId.data)
     .order('created_at', { ascending: false });
@@ -433,6 +436,44 @@ money.post('/:id/settlements', async (c) => {
     p_idempotency_key: input.data.idempotency_key,
   });
   if (res.error) {
+    const mapped = mapMoneyError(res.error);
+    return apiFail(c, mapped.status, mapped.code, mapped.message);
+  }
+  const data = res.data as Record<string, unknown>;
+  return c.json({ data: { ...data, amount_minor: String(data.amount_minor) } }, 201);
+});
+
+// POST /api/workspaces/:id/settlements/guest — manually recorded guest repayment (never weakens bilateral)
+money.post('/:id/settlements/guest', async (c) => {
+  const auth = await requireGoogleUser(c);
+  if (auth instanceof Response) return auth;
+  const wsId = uuidParam.safeParse(c.req.param('id'));
+  if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
+
+  const input = recordGuestSettlementSchema.safeParse(await readJson(c.req.raw));
+  if (!input.success) {
+    return apiFail(c, 400, 'INVALID_SETTLEMENT', 'Enter valid participants and amount.');
+  }
+
+  const res = await auth.client.rpc('record_guest_settlement', {
+    p_workspace_id: wsId.data,
+    p_from_member_id: input.data.from_member_id,
+    p_to_member_id: input.data.to_member_id,
+    p_amount_minor: input.data.amount_minor,
+    p_method: input.data.method,
+    p_settled_on: input.data.settled_on ?? null,
+    p_note: input.data.note ?? null,
+    p_idempotency_key: input.data.idempotency_key,
+  });
+  if (res.error) {
+    if (res.error.code === '42501' && res.error.message?.includes('USE_BILATERAL_SETTLEMENT')) {
+      return apiFail(
+        c,
+        403,
+        'USE_BILATERAL_SETTLEMENT',
+        'Payments between registered members must use bilateral confirmation.',
+      );
+    }
     const mapped = mapMoneyError(res.error);
     return apiFail(c, mapped.status, mapped.code, mapped.message);
   }

@@ -2,8 +2,9 @@ import { z } from 'zod';
 
 export const workspaceTypeSchema = z.enum(['household', 'trip']);
 export const workspaceStatusSchema = z.enum(['active', 'archived']);
-export const workspaceRoleSchema = z.enum(['owner', 'admin', 'member']);
-export const memberStatusSchema = z.enum(['active', 'left', 'removed']);
+export const workspaceRoleSchema = z.enum(['owner', 'admin', 'member', 'guest']);
+export const memberStatusSchema = z.enum(['active', 'left', 'removed', 'archived']);
+export const participantKindSchema = z.enum(['member', 'guest']);
 
 export type WorkspaceType = z.infer<typeof workspaceTypeSchema>;
 export type WorkspaceStatus = z.infer<typeof workspaceStatusSchema>;
@@ -106,13 +107,20 @@ export const workspaceSummarySchema = workspaceSchema.extend({
 export const workspaceMemberSchema = z.object({
   id: z.uuid(),
   workspace_id: z.uuid(),
-  user_id: z.uuid(),
+  user_id: z.uuid().nullable(),
   role: workspaceRoleSchema,
   status: memberStatusSchema,
+  participant_kind: participantKindSchema.default('member'),
   display_name_snapshot: z.string().nullable(),
   joined_at: z.string(),
   left_at: z.string().nullable(),
 });
+
+export const guestNameSchema = z
+  .object({
+    display_name: z.string().trim().min(1).max(60),
+  })
+  .strict();
 
 export const workspaceInvitationSchema = z.object({
   id: z.uuid(),
@@ -177,5 +185,11 @@ export function labelForWorkspaceType(type: WorkspaceType): string {
 }
 
 export function labelForRole(role: WorkspaceRole): string {
-  return role === 'owner' ? 'Owner' : role === 'admin' ? 'Admin' : 'Member';
+  return role === 'owner'
+    ? 'Owner'
+    : role === 'admin'
+      ? 'Admin'
+      : role === 'guest'
+        ? 'Guest'
+        : 'Member';
 }

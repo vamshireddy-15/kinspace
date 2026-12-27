@@ -2,7 +2,14 @@ import { z } from 'zod';
 
 export const splitMethodSchema = z.enum(['equal', 'exact', 'percentage', 'shares']);
 export const settlementMethodSchema = z.enum(['upi', 'bank', 'cash', 'other']);
-export const settlementStatusSchema = z.enum(['pending', 'confirmed', 'rejected', 'cancelled']);
+export const settlementStatusSchema = z.enum([
+  'pending',
+  'confirmed',
+  'rejected',
+  'cancelled',
+  'recorded_manual',
+]);
+export const settlementEntryModeSchema = z.enum(['bilateral', 'guest_manual']);
 export const revisionStatusSchema = z.enum([
   'effective',
   'pending_approval',
@@ -40,6 +47,7 @@ export const expensePayloadSchema = z
     category: z.string().trim().min(1).max(40).default('General'),
     total_minor: minorStringSchema,
     occurred_on: isoDateSchema.optional(),
+    due_on: isoDateSchema.nullable().optional(),
     note: z
       .string()
       .trim()
@@ -67,6 +75,24 @@ export const respondRevisionSchema = z
 
 export const recordSettlementSchema = z
   .object({
+    to_member_id: z.uuid(),
+    amount_minor: minorStringSchema,
+    method: settlementMethodSchema.default('upi'),
+    settled_on: isoDateSchema.optional(),
+    note: z
+      .string()
+      .trim()
+      .max(200)
+      .transform((v) => (v.length === 0 ? null : v))
+      .nullable()
+      .optional(),
+    idempotency_key: idempotencyKeySchema,
+  })
+  .strict();
+
+export const recordGuestSettlementSchema = z
+  .object({
+    from_member_id: z.uuid(),
     to_member_id: z.uuid(),
     amount_minor: minorStringSchema,
     method: settlementMethodSchema.default('upi'),
@@ -125,6 +151,7 @@ export const expenseRevisionViewSchema = z.object({
   title: z.string(),
   category: z.string(),
   occurred_on: z.string(),
+  due_on: z.string().nullable().optional(),
   note: z.string().nullable(),
   split_method: splitMethodSchema,
   status: revisionStatusSchema,
@@ -167,6 +194,8 @@ export const settlementViewSchema = z.object({
   settled_on: z.string(),
   note: z.string().nullable(),
   status: settlementStatusSchema,
+  entry_mode: settlementEntryModeSchema.default('bilateral'),
+  created_by: z.uuid().optional(),
   created_at: z.string(),
 });
 
