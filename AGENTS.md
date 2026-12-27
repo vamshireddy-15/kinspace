@@ -9,3 +9,15 @@ Read README.md, docs/DECISIONS.md and docs/TASKS.md first; read PRD, architectur
 6. Migrations version-controlled, local synthetic data and pgTAP; no production changes without explicit approval. Private Realtime invalidation only, rotate channel on membership revocation, verify reconnect and old subscriptions. Secure failure/empty/loading/offline/reconnect states.
 7. Run actual relevant build/typecheck/lint/unit/integration/database/E2E checks after changes; review diff, mobile and dark/light UX for UI work. Do not fabricate passing tests, deployment or skill usage. If unable to run, report why and remaining risk.
 8. At handoff state: changes, exact commands/results, screenshots where useful, security/accessibility checks, limitations, documentation updates, next recommended step. Explain flows and tradeoffs clearly for a beginner. Stop at acceptance gate; don't proceed without user review.
+
+## Git workflow
+Maintain a natural, professional Git history similar to that of an experienced developer:
+- Commit only when a meaningful feature, improvement, or bug fix is complete, functional, and tested.
+- Group related changes into a single logical commit, rather than committing every file or implementation step.
+- Use short, specific, human-readable commit messages that explain the actual change.
+- Avoid robotic messages containing phase numbers, task IDs, excessive technical descriptions, or long lists of files.
+- Combine minor fixes, styling adjustments, and documentation updates with their related feature.
+- Make substantial independent bug fixes separate commits.
+- Push when a stable milestone is reached.
+- Do not target a specific number of daily commits or artificially increase contribution activity.
+- Preserve authentic authorship and existing Git history.
