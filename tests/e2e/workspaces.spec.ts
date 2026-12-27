@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+
+const validToken = 'AbC_-1234567890123456789012345678901234';
+
+test('signed-out workspace routes redirect to sign-in and API denies access', async ({ page }) => {
+  for (const path of ['/hub', '/workspaces/20000000-0000-4000-8000-000000000010']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page.getByRole('heading', { name: /Make room for/ })).toBeVisible();
+  }
+  const response = await page.request.get('/api/workspaces');
+  expect(response.status()).toBe(401);
+  expect(response.headers()['cache-control']).toBe('no-store');
+  expect(response.headers()['content-type']).toContain('application/json');
+});
+
+test('join invite route hides workspace details, handles invalid links, and preserves pending path', async ({
+  page,
+}) => {
+  await page.goto('/join/short');
+  await expect(page.getByRole('heading', { name: 'Invalid invite link.' })).toBeVisible();
+  expect(
+    (await page.getByRole('link', { name: 'Go home' }).boundingBox())?.height,
+  ).toBeGreaterThanOrEqual(44);
+
+  await page.goto(`/join/${validToken}`);
+  await expect(
+    page.getByRole('heading', { name: 'You’re invited to join a space.' }),
+  ).toBeVisible();
+  for (const theme of ['Light', 'Dark']) {
+    await page.getByRole('button', { name: theme + ' theme' }).click();
+    await expect(page.locator('html')).toHaveCSS('color-scheme', theme.toLowerCase());
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Sign in with Google to join' }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  expect(await page.evaluate(() => sessionStorage.getItem('kinspace.pendingJoin'))).toBe(
+    `/join/${validToken}`,
+  );
+});

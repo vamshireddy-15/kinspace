@@ -1,8 +1,8 @@
 import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, LogOut, Sparkles } from 'lucide-react';
-import { developmentCallback } from '../../../shared/schemas/identity';
+import { ArrowLeft, ArrowRight, Check, Layers, LockKeyhole, LogOut, Sparkles } from 'lucide-react';
+import { PENDING_JOIN_KEY, safeJoinPath } from '../../../shared/schemas/workspaces';
 import { Brand } from '@/components/layout/Brand';
 import { ThemeControl } from '@/components/layout/ThemeControl';
 import { PageEnter } from '@/components/motion/primitives';
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { easeEditorial } from '@/lib/motion';
 import { AuthProvider, useAuth } from './AuthProvider';
-import { exchangeOnce, googleAvailable, supabase } from './client';
+import { authCallbackUrl, exchangeOnce, googleAvailable, supabase } from './client';
 import './auth.css';
 
 function initialsFor(name: string | null | undefined): string {
@@ -70,6 +70,28 @@ export function AuthLayout() {
       </AuthFrame>
     </AuthProvider>
   );
+}
+
+export function WorkspaceAuthLayout() {
+  return (
+    <AuthProvider>
+      <Outlet />
+    </AuthProvider>
+  );
+}
+
+function consumePendingJoin(): string | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_JOIN_KEY);
+    const safe = safeJoinPath(raw);
+    if (safe) {
+      sessionStorage.removeItem(PENDING_JOIN_KEY);
+      return safe;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 function SessionProblem() {
@@ -139,15 +161,19 @@ export function SignIn() {
     );
   }
   if (session && failed) return <SessionProblem />;
-  if (session && profile) return <Navigate to={justCreated ? '/onboarding' : '/account'} replace />;
+  if (session && profile) {
+    if (justCreated) return <Navigate to="/onboarding" replace />;
+    const pending = consumePendingJoin();
+    return <Navigate to={pending ?? '/hub'} replace />;
+  }
   async function signIn() {
-    if (!supabase || !available || busy) return;
+    if (!supabase || !available || !authCallbackUrl || busy) return;
     setBusy(true);
     setError('');
     try {
       const { error: e } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: developmentCallback },
+        options: { redirectTo: authCallbackUrl },
       });
       if (e) throw e;
     } catch {
@@ -273,7 +299,8 @@ export function Onboarding() {
 
   function finish() {
     finishWelcome();
-    void navigate('/account', { replace: true });
+    const pending = consumePendingJoin();
+    void navigate(pending ?? '/hub', { replace: true });
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -380,15 +407,20 @@ export function Account() {
 
       <div className="account-upcoming">
         <strong>
-          <Sparkles size={15} aria-hidden="true" /> Shared spaces arrive next
+          <Sparkles size={15} aria-hidden="true" /> Workspaces are live
         </strong>
         <p>
-          Household dashboards, trip itineraries, and private one-to-one IOUs will live right here
-          in the next phase.
+          Create or join Shared Living flats and Group Travel trips from your hub. Shared expenses,
+          chores, itineraries, and private one-to-one IOUs arrive in upcoming phases.
         </p>
       </div>
 
       <div className="account-actions">
+        <Button asChild>
+          <Link to="/hub">
+            <Layers size={18} aria-hidden="true" /> Open my workspaces
+          </Link>
+        </Button>
         <Button asChild variant="outline">
           <Link to="/onboarding">Edit display name</Link>
         </Button>

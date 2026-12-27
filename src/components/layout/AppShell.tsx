@@ -16,10 +16,12 @@ export type NavigationItem = {
 export function AppShell({
   context,
   items,
+  sidebarExtra,
   children,
 }: {
   context: string;
   items: readonly NavigationItem[];
+  sidebarExtra?: ReactNode | undefined;
   children?: ReactNode;
 }) {
   const { pathname } = useLocation();
@@ -63,6 +65,7 @@ export function AppShell({
         <Brand />
         <p className="app-context">{context}</p>
         {navigation('Sidebar navigation', 'sidebar')}
+        {sidebarExtra}
         <Link className="app-return" to="/">
           <ArrowLeft size={16} aria-hidden="true" />
           Back to Kinspace

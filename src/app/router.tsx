@@ -30,6 +30,12 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).AuthCallback }),
       },
       {
+        path: '/join/:token',
+        lazy: async () => ({
+          Component: (await import('@/features/workspaces/JoinInvite')).JoinInvite,
+        }),
+      },
+      {
         lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Protected }),
         children: [
           {
@@ -41,6 +47,29 @@ export const router = createBrowserRouter([
           {
             path: '/account',
             lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Account }),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lazy: async () => ({
+      Component: (await import('@/features/auth/AuthPages')).WorkspaceAuthLayout,
+    }),
+    HydrateFallback: MarketingLoading,
+    children: [
+      {
+        lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Protected }),
+        children: [
+          {
+            path: '/hub',
+            lazy: async () => ({ Component: (await import('@/features/workspaces/Hub')).Hub }),
+          },
+          {
+            path: '/workspaces/:id',
+            lazy: async () => ({
+              Component: (await import('@/features/workspaces/WorkspaceView')).WorkspaceView,
+            }),
           },
         ],
       },

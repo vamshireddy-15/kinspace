@@ -21,3 +21,12 @@ Shared collaboration: messages, announcements, polls, poll_options, poll_votes, 
 
 ## Migration sequence
 2 identity/membership/RLS; 3 workspace money + IOUs; 4 living modules; 5 travel; 6 collaboration; 7 analytics/exports; 8 constraints/index/backup/security verification. Use migration files checked into Git, reset local synthetic test DB, never issue production migrations without reviewed plan and backup; no destructive edit of already applied migrations.
+
+## Implemented Phase 2.3 workspace schema (`20261226010000_workspaces.sql`)
+- Private non-exposed schema `private` with `SECURITY DEFINER STABLE` (`search_path = ''`) helpers `is_active_member(uuid)`, `is_workspace_admin(uuid)`, `is_workspace_owner(uuid)` to prevent recursive RLS evaluation.
+- Tables:
+  - `public.workspaces`: `id`, `name` (2–80 trimmed), `type` (`'household' | 'trip'`), `description` (≤240 trimmed), `currency` (`'INR'`), `timezone`, `status` (`'active' | 'archived'`), `created_by`, timestamps.
+  - `public.workspace_members`: stable `(workspace_id, user_id)` unique membership, `role` (`'owner' | 'admin' | 'member'`), `status` (`'active' | 'left' | 'removed'`), `display_name_snapshot`, partial unique index `workspace_one_active_owner_idx` enforcing exactly one active owner per workspace.
+  - `public.workspace_invitations`: `token_hash` & `code_hash` (64-char SHA-256 hex digests, unique, excluded from column `SELECT` grants even for admins), `code_hint`, `label`, `max_uses`, `uses_count`, `expires_at`, `revoked_at`.
+- RLS enabled on all three tables, zero `anon` grants, direct DML revoked from `authenticated`. All mutations execute through 10 narrow `SECURITY DEFINER` RPCs (`search_path = ''`, explicit `auth.uid()`, role checks, `FOR UPDATE` row locking): `create_workspace`, `update_workspace`, `set_workspace_status`, `create_workspace_invitation`, `revoke_workspace_invitation`, `redeem_workspace_invitation`, `update_member_role`, `transfer_workspace_ownership`, `remove_workspace_member`, `leave_workspace`.
+- Database verification: `supabase/tests/database/workspaces.test.sql` (32 pgTAP assertions run in CI `database` job).

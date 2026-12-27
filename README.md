@@ -1,5 +1,5 @@
 # Kinspace
-**Current status:** Phase 1 (1.1/1.2), Phase 2.1, and the redesigned visual baseline are accepted. Phase 2.2 Google OAuth authentication is verified locally and live on hosted `kinspace-dev` (pending final owner acceptance gate before Phase 2.3). No laptop Docker installation is required. See `docs/TASKS.md`.
+**Current status:** Phase 1 (1.1/1.2), Phase 2.1, and Phase 2.2 (Google OAuth + visual baseline) are accepted. Phase 2.3 (Workspace Management) is implemented locally and pending CI pgTAP + live multi-user `kinspace-dev` verification. An isolated early-access preview (Phase 2.2 only) is documented in `docs/DEPLOYMENT.md`. See `docs/TASKS.md`.
 
 Kinspace is Vamshi's full-stack portfolio project: a collaborative web/PWA for Shared Living, Group Travel and private peer-to-peer IOUs. The repository includes the initial React/Hono scaffold and approved planning documents. The scaffold runs locally; product features and deployment are not yet implemented.
 
@@ -79,4 +79,4 @@ npm.cmd run test:e2e:local
 
 This runs exactly the same 16 cases and two browser projects as `npm run test:e2e`, but uses the separately running real dev/Worker server and does not own its lifecycle. Stop Terminal A with Ctrl+C only after tests complete. CI retains the normal automatic server command on Linux. See `docs/TASKS.md` for actual evidence. No cloud service is needed for foundation tests.
 
-Approved visual baseline: `design-system/kinspace/MASTER.md`. Phase 2.1 setup and authentication design: `docs/AUTH_PREPARATION.md`.
+Approved visual baseline: `design-system/kinspace/MASTER.md`. Phase 2.1 setup and authentication design: `docs/AUTH_PREPARATION.md`. Public early-access preview deployment runbook: `docs/DEPLOYMENT.md`.

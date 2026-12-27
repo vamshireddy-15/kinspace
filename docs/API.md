@@ -34,3 +34,19 @@ Routes below are proposed patterns, not implemented endpoints or frozen OpenAPI.
 - `POST /api/me`: verify Google identity, insert own profile if absent, ignore duplicate primary key, read own row; response `{ data: { id, display_name, created_at }, created: boolean }`. No client supplied identity trusted.
 - `PATCH /api/me`: verify identity, JSON body `{ display_name: string }` trimmed 1–60 characters, reject extra keys, update own label only, return same envelope with created false.
 - Unauthenticated 401, authenticated non-Google/anonymous 403, invalid input 400, missing profile 404, upstream unavailable 503. No-store and no-referrer. Existing pgTAP RLS protections remain unchanged.
+
+## Implemented Phase 2.3 workspace API (`/api/workspaces`)
+All endpoints share `requireGoogleUser` (`worker/middleware/auth.ts`), use request-scoped user tokens (never `service_role`), and return `no-store`, `no-referrer`, `nosniff`.
+- `GET /api/workspaces`: list caller's active & archived workspaces with role and active member count.
+- `POST /api/workspaces`: create `household` or `trip` workspace atomically (caller becomes `owner`).
+- `POST /api/workspaces/join`: redeem raw shareable link token or normalized 8-char Crockford-style join code (SHA-256 hashed in Worker via Web Crypto before calling `redeem_workspace_invitation`). Duplicate active membership → `409 ALREADY_MEMBER`; removed member → `403 MEMBER_REMOVED`; expired/revoked/invalid → `404 INVALID_INVITE`.
+- `GET /api/workspaces/:id`: workspace detail + caller member ID + active member list (safe `404` for non-members).
+- `PATCH /api/workspaces/:id`: owner/admin update `name`, `description`, `timezone`.
+- `POST /api/workspaces/:id/archive` & `/restore`: owner-only status toggle (`archived` is read-only).
+- `GET /api/workspaces/:id/invitations`: owner/admin list (never exposes `token_hash` or `code_hash`).
+- `POST /api/workspaces/:id/invitations`: owner/admin generate CSPRNG link token & 8-char code, store SHA-256 digests only, return raw secrets once for copying.
+- `DELETE /api/workspaces/:id/invitations/:inviteId`: owner/admin revoke invitation.
+- `PATCH /api/workspaces/:id/members/:memberId`: owner sets `admin` or `member` (`owner` rejected by schema).
+- `POST /api/workspaces/:id/transfer-ownership`: owner atomically transfers ownership (former owner becomes `admin`).
+- `DELETE /api/workspaces/:id/members/:memberId`: owner removes admin/member; admin removes ordinary member only.
+- `POST /api/workspaces/:id/leave`: non-owner leaves (`owner` blocked with `409 OWNER_MUST_TRANSFER`).

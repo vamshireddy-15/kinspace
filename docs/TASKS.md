@@ -185,3 +185,24 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - Live hosted HTTP cross-account JWT read/update probes (using Account B's live access token against Account A's UUID) were **not** executed by the agent because real user session tokens and UUIDs are deliberately never requested in chat. Optional owner-side SQL verification can be run directly in Supabase Dashboard SQL Editor if desired.
 - **Automated suite (latest local pass):** `format:check` EXIT 0, `lint` EXIT 0, `typecheck` & `build` EXIT 0 (zero warnings), Vitest `18/18`, Playwright `test:e2e:local` **`26/26`** in `36.5s` (incl. `AppShell` top-right Sun/Moon regression tests on desktop & mobile). Secret pattern scan clean.
 - **Gate status:** Ready for owner sign-off at the **Phase 2.2 acceptance gate**. Do not start Phase 2.3 (workspace management), deploy, or touch production until approved.
+
+## Phase 2.3 — Workspace Management (27 December 2026)
+
+- **Approval:** Owner approved Phase 2.2 and authorized Phase 2.3 (workspace infrastructure, invitations, roles, first functional dashboard). Separate free preview deployment (`kinspace-preview`, `uverrrpbkxytibhkyusl`, `https://kinspace-preview.vamshireddy1512.workers.dev`) stays on verified Phase 2.2 only; see `docs/DEPLOYMENT.md`.
+- **Database (`supabase/migrations/20261226010000_workspaces.sql`, `supabase/tests/database/workspaces.test.sql`):**
+  - `private` schema helpers (`is_active_member`, `is_workspace_admin`, `is_workspace_owner`), `workspaces`, `workspace_members` (partial unique active owner index), `workspace_invitations` (SHA-256 `token_hash`/`code_hash` excluded from column `SELECT` grants).
+  - RLS enabled on all 3 tables, zero `anon` grants, direct DML revoked; 10 narrow `SECURITY DEFINER` RPCs (`search_path = ''`, explicit `auth.uid()`, `FOR UPDATE` locking).
+  - 32-assertion pgTAP suite covering anon denial, atomic creation, direct DML denial, hash exclusion, outsider isolation on real UUIDs, code/token join, duplicate membership rejection, role-escalation denial, sole-owner leave block, atomic ownership transfer, admin archive/remove denials, removed-member rejoin block, and invite revocation.
+- **Worker API (`worker/middleware/auth.ts`, `shared/schemas/workspaces.ts`, `worker/routes/workspaces.ts`):**
+  - Extracted shared `requireGoogleUser` middleware (no `service_role`). Implemented 13 REST endpoints with Web Crypto CSPRNG tokens/codes, unambiguous Crockford-style join codes, SHA-256 digests, strict Zod schemas, and safe error mapping (`no-store`, `no-referrer`, `nosniff`).
+- **Frontend UI (`src/features/workspaces/`):**
+  - `Hub.tsx` (`/hub`): personalized greeting, Active/Archived animated filter tabs, editorial workspace grid (`shared-living.webp` / `group-travel.webp`), real member counts, Create Workspace dialog (Shared Living vs Group Travel), Join Workspace dialog (link or short code), empty states, skeletons, error retry.
+  - `JoinInvite.tsx` (`/join/:token`): privacy-safe confirmation card (hides workspace details until joined), preserves validated internal path in `sessionStorage` across Google OAuth login.
+  - `WorkspaceView.tsx` (`/workspaces/:id`): `AppShell` with live workspace switcher sidebar slot, `Overview` (honest roadmap, zero fake stats), `Members` (roles, transfer, remove, leave), `Invitations` (one-time secret reveal + copy buttons, active/revoked/expired list, revoke), `Settings` (edit details, owner-only archive/restore).
+  - `AuthPages.tsx`: routes signed-in users and onboarding completion to validated pending `/join/:token` or `/hub`; adds `Open my workspaces` primary CTA on `/account`.
+- **Local verification:**
+  - `npm.cmd run format:check` EXIT 0, `npm.cmd run lint` EXIT 0, `npm.cmd run typecheck` EXIT 0.
+  - Vitest `31/31` passed (6 files: `env`, `auth-config`, `workspaces` unit, `health`, `identity`, `workspaces` integration).
+  - Production build EXIT 0 (`index-*.js` `497.17 kB` / `156.62 kB` gzip; route-split `Hub` `8.91 kB`, `WorkspaceView` `18.40 kB`, `JoinInvite` `2.70 kB`; zero Vite warnings).
+  - Playwright `test:e2e:local`: **`30/30` passed** in `41.9s`.
+- **Pending gate verification:** GitHub Actions CI (`verify` + `database` 32 pgTAP assertions), applying `20261226010000_workspaces.sql` to `kinspace-dev` (never `kinspace-preview`), and manual 2-account live workspace/invite testing on `http://127.0.0.1:5173`. Do not start Phase 3 or deploy Phase 2.3 without approval.
