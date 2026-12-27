@@ -2,6 +2,7 @@ import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, Check, Layers, LockKeyhole, LogOut, Sparkles } from 'lucide-react';
+import { PENDING_IOU_INVITE_KEY, safeIouInvitePath } from '../../../shared/schemas/ious';
 import { PENDING_JOIN_KEY, safeJoinPath } from '../../../shared/schemas/workspaces';
 import { Brand } from '@/components/layout/Brand';
 import { ThemeControl } from '@/components/layout/ThemeControl';
@@ -82,11 +83,17 @@ export function WorkspaceAuthLayout() {
 
 function consumePendingJoin(): string | null {
   try {
-    const raw = sessionStorage.getItem(PENDING_JOIN_KEY);
-    const safe = safeJoinPath(raw);
-    if (safe) {
+    const rawWs = sessionStorage.getItem(PENDING_JOIN_KEY);
+    const safeWs = safeJoinPath(rawWs);
+    if (safeWs) {
       sessionStorage.removeItem(PENDING_JOIN_KEY);
-      return safe;
+      return safeWs;
+    }
+    const rawIou = sessionStorage.getItem(PENDING_IOU_INVITE_KEY);
+    const safeIou = safeIouInvitePath(rawIou);
+    if (safeIou) {
+      sessionStorage.removeItem(PENDING_IOU_INVITE_KEY);
+      return safeIou;
     }
     return null;
   } catch {

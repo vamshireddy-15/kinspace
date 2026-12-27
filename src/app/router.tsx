@@ -36,6 +36,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: '/ious/invite/:token',
+        lazy: async () => ({
+          Component: (await import('@/features/ious/JoinIouInvite')).JoinIouInvite,
+        }),
+      },
+      {
         lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Protected }),
         children: [
           {
@@ -69,6 +75,12 @@ export const router = createBrowserRouter([
             path: '/workspaces/:id',
             lazy: async () => ({
               Component: (await import('@/features/workspaces/WorkspaceView')).WorkspaceView,
+            }),
+          },
+          {
+            path: '/ious',
+            lazy: async () => ({
+              Component: (await import('@/features/ious/IousPage')).IousPage,
             }),
           },
         ],

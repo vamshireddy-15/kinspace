@@ -4,6 +4,7 @@ import {
   ArrowRight,
   House,
   Layers,
+  LockKeyhole,
   MapPin,
   Plus,
   Ticket,
@@ -39,6 +40,7 @@ import './workspaces.css';
 
 export const hubNavItems: readonly NavigationItem[] = [
   { to: '/hub', label: 'My workspaces', icon: Layers, end: true },
+  { to: '/ious', label: 'Private IOUs', icon: LockKeyhole, end: true },
   { to: '/account', label: 'Account', icon: UserRound, end: true },
 ];
 
