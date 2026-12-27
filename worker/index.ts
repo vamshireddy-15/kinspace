@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { dashboard } from './routes/dashboard';
+import { guestClaims } from './routes/guest-claims';
 import { health } from './routes/health';
 import { identity } from './routes/identity';
 import { ious } from './routes/ious';
@@ -18,6 +20,8 @@ app.use('*', async (c, next) => {
 });
 app.route('/api/health', health);
 app.route('/api/me', identity);
+app.route('/api/dashboard', dashboard);
+app.route('/api/workspaces', guestClaims);
 app.route('/api/workspaces', living);
 app.route('/api/workspaces', travel);
 app.route('/api/workspaces', money);

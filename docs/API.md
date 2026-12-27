@@ -89,3 +89,9 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 - `POST /api/workspaces/:id/travel/itinerary/days`, `POST /itinerary/items`, `PATCH /itinerary/items/:itemId`, `POST /itinerary/items/:itemId/reorder`: day-by-day schedule and atomic up/down ordering.
 - `POST /api/workspaces/:id/travel/checklists`, `PATCH /checklists/:itemId`: group shared vs owner-only personal packing checklists.
 - `POST /api/workspaces/:id/travel/personal-expenses`, `DELETE /personal-expenses/:expenseId`: strictly owner-only personal travel expenses (never visible to trip owners/admins).
+
+## Implemented Phase 3.6 & 6/7 dashboard, activity & guest claiming API
+- `GET /api/dashboard`: single parallel caller-scoped snapshot returning per-workspace derived balances (never merged across spaces or private IOUs), current-month unpaid/partial bills, open chores, upcoming/active trips, pending revision approvals, pending settlements awaiting caller confirmation, admin-scoped active invitations, due-dated shared expenses, and caller IOU counts.
+- `POST /api/workspaces/:id/guests/:guestId/claim-link`: owner/admin generates single-use expiring `/claim-guest/:token` link (SHA-256 hash stored only).
+- `POST /api/workspaces/claim-guest/preview`: authenticated claimant-only consent summary.
+- `POST /api/workspaces/claim-guest/accept`: atomic transition from guest → registered member preserving UUID and historical balances (`409 ALREADY_MEMBER` if already joined).

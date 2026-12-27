@@ -2,6 +2,7 @@ import { m, useReducedMotion } from 'motion/react';
 import {
   Archive,
   ArrowRight,
+  Bell,
   House,
   Layers,
   LockKeyhole,
@@ -13,6 +14,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { formatPaiseToInr, parsePaiseString } from '../../../shared/financial/money';
+import type { DashboardSnapshot } from '../../../shared/schemas/dashboard';
 import {
   commonTimezones,
   labelForRole,
@@ -28,6 +31,7 @@ import { Feedback } from '@/components/ui/feedback';
 import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { getDashboard } from '@/features/dashboard/api';
 import { springSnappy } from '@/lib/motion';
 import {
   WorkspaceApiError,
@@ -40,6 +44,7 @@ import './workspaces.css';
 
 export const hubNavItems: readonly NavigationItem[] = [
   { to: '/hub', label: 'My workspaces', icon: Layers, end: true },
+  { to: '/activity', label: 'Activity', icon: Bell, end: true },
   { to: '/ious', label: 'Private IOUs', icon: LockKeyhole, end: true },
   { to: '/account', label: 'Account', icon: UserRound, end: true },
 ];
@@ -63,6 +68,7 @@ export function Hub() {
   const reduced = useReducedMotion();
 
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[] | null>(null);
+  const [pulse, setPulse] = useState<DashboardSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'active' | 'archived'>('active');
 
@@ -85,8 +91,12 @@ export function Hub() {
     if (!token) return;
     setError(null);
     try {
-      const data = await listWorkspaces(token);
+      const [data, dash] = await Promise.all([
+        listWorkspaces(token),
+        getDashboard(token).catch(() => null),
+      ]);
       setWorkspaces(data);
+      setPulse(dash);
     } catch (err) {
       setError(
         err instanceof WorkspaceApiError
@@ -337,6 +347,52 @@ export function Hub() {
             </Dialog>
           </div>
         </div>
+
+        {!error && pulse && activeList.length > 0 && (
+          <section className="hub-pulse-strip" aria-label="Upcoming items and balances">
+            <div className="hub-pulse-pills tabular-nums">
+              <Link className="hub-pulse-pill" to="/activity">
+                <Bell size={14} aria-hidden="true" />
+                <span>
+                  {pulse.pending_approvals.length + pulse.pending_settlements.length} awaiting
+                  action
+                </span>
+              </Link>
+              <Link className="hub-pulse-pill" to="/activity">
+                <span>{pulse.upcoming_bills.length} due bills</span>
+              </Link>
+              <Link className="hub-pulse-pill" to="/activity">
+                <span>{pulse.open_chores.length} open chores</span>
+              </Link>
+              <Link className="hub-pulse-pill" to="/activity">
+                <span>{pulse.upcoming_trips.length} active trips</span>
+              </Link>
+              <Link className="hub-pulse-pill" to="/ious">
+                <LockKeyhole size={14} aria-hidden="true" />
+                <span>{pulse.iou_counts.pending + pulse.iou_counts.active} private IOUs</span>
+              </Link>
+            </div>
+            {pulse.workspace_balances.some((b) => parsePaiseString(b.net_minor) !== 0n) && (
+              <div className="hub-balance-row tabular-nums" aria-label="Per-workspace balances">
+                {pulse.workspace_balances
+                  .filter((b) => parsePaiseString(b.net_minor) !== 0n)
+                  .map((b) => {
+                    const net = parsePaiseString(b.net_minor);
+                    return (
+                      <Link
+                        key={b.workspace_id}
+                        to={`/workspaces/${b.workspace_id}?tab=balances`}
+                        className={`ws-role-pill ${net > 0n ? 'ws-role-owner' : 'ws-role-admin'}`}
+                      >
+                        {b.workspace_name}: {net > 0n ? '+' : ''}
+                        {formatPaiseToInr(net)}
+                      </Link>
+                    );
+                  })}
+              </div>
+            )}
+          </section>
+        )}
 
         <div className="hub-toolbar">
           <div className="ws-segmented" role="group" aria-label="Filter workspaces by status">

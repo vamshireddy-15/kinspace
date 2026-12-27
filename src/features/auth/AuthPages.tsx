@@ -1,7 +1,16 @@
 import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
-import { ArrowLeft, ArrowRight, Check, Layers, LockKeyhole, LogOut, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bell,
+  Check,
+  Layers,
+  LockKeyhole,
+  LogOut,
+  Sparkles,
+} from 'lucide-react';
 import { PENDING_IOU_INVITE_KEY, safeIouInvitePath } from '../../../shared/schemas/ious';
 import { PENDING_JOIN_KEY, safeJoinPath } from '../../../shared/schemas/workspaces';
 import { Brand } from '@/components/layout/Brand';
@@ -95,8 +104,18 @@ function consumePendingJoin(): string | null {
       sessionStorage.removeItem(PENDING_IOU_INVITE_KEY);
       return safeIou;
     }
+    const rawClaim = sessionStorage.getItem('kinspace.pendingClaim');
+    if (rawClaim && /^\/claim-guest\/[A-Za-z0-9_-]{20,120}$/.test(rawClaim)) {
+      sessionStorage.removeItem('kinspace.pendingClaim');
+      return rawClaim;
+    }
     return null;
   } catch {
+    const rawClaim = sessionStorage.getItem('kinspace.pendingClaim');
+    if (rawClaim && /^\/claim-guest\/[A-Za-z0-9_-]{20,120}$/.test(rawClaim)) {
+      sessionStorage.removeItem('kinspace.pendingClaim');
+      return rawClaim;
+    }
     return null;
   }
 }
@@ -414,11 +433,12 @@ export function Account() {
 
       <div className="account-upcoming">
         <strong>
-          <Sparkles size={15} aria-hidden="true" /> Workspaces are live
+          <Sparkles size={15} aria-hidden="true" /> Your Kinspace account is ready
         </strong>
         <p>
-          Create or join Shared Living flats and Group Travel trips from your hub. Shared expenses,
-          chores, itineraries, and private one-to-one IOUs arrive in upcoming phases.
+          Shared Living flats, Group Travel trips, shared expenses, guest claiming, reminders, and
+          private 1-to-1 IOUs are live. Self-service data export and automated account deletion will
+          be added before public release.
         </p>
       </div>
 
@@ -429,6 +449,16 @@ export function Account() {
           </Link>
         </Button>
         <Button asChild variant="outline">
+          <Link to="/activity">
+            <Bell size={18} aria-hidden="true" /> Activity & reminders
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/ious">
+            <LockKeyhole size={18} aria-hidden="true" /> Private IOUs
+          </Link>
+        </Button>
+        <Button asChild variant="ghost">
           <Link to="/onboarding">Edit display name</Link>
         </Button>
         <Button asChild variant="ghost">

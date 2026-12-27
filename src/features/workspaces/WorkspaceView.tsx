@@ -19,7 +19,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   commonTimezones,
   labelForRole,
@@ -58,6 +58,7 @@ import {
   updateWorkspace,
   type WorkspaceDetail,
 } from './api';
+import { createGuestClaimLink } from '@/features/dashboard/api';
 import { LivingPanel } from '@/features/living/LivingPanel';
 import { BalancesPanel, ExpensesPanel } from '@/features/money/WorkspaceMoney';
 import { TravelPanel } from '@/features/travel/TravelPanel';
@@ -96,8 +97,24 @@ function inviteStatus(inv: WorkspaceInvitation): 'active' | 'revoked' | 'expired
   return 'active';
 }
 
+const validTabs: readonly TabKey[] = [
+  'overview',
+  'living',
+  'travel',
+  'expenses',
+  'balances',
+  'members',
+  'invitations',
+  'settings',
+];
+
+function parseTabParam(raw: string | null): TabKey {
+  return validTabs.includes(raw as TabKey) ? (raw as TabKey) : 'overview';
+}
+
 export function WorkspaceView() {
   const { id = '' } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { session } = useAuth();
   const token = session?.access_token ?? '';
   const navigate = useNavigate();
@@ -107,7 +124,18 @@ export function WorkspaceView() {
   const [detail, setDetail] = useState<WorkspaceDetail | null>(null);
   const [allWorkspaces, setAllWorkspaces] = useState<WorkspaceSummary[]>([]);
   const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([]);
-  const [tab, setTab] = useState<TabKey>('overview');
+  const [tab, setTabState] = useState<TabKey>(() => parseTabParam(searchParams.get('tab')));
+  const setTab = useCallback(
+    (next: TabKey | ((cur: TabKey) => TabKey)) => {
+      setTabState((cur) => {
+        const resolved = typeof next === 'function' ? next(cur) : next;
+        setSearchParams(resolved === 'overview' ? {} : { tab: resolved }, { replace: true });
+        return resolved;
+      });
+    },
+    [setSearchParams],
+  );
+  const [claimReveal, setClaimReveal] = useState<{ guestName: string; path: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -177,6 +205,7 @@ export function WorkspaceView() {
 
   useEffect(() => {
     setRevealed(null);
+    setClaimReveal(null);
     void loadWorkspace();
   }, [loadWorkspace]);
 
@@ -711,6 +740,32 @@ export function WorkspaceView() {
                         <div className="ws-member-actions">
                           {isGuest && isAdmin && (
                             <>
+                              {member.status === 'active' && !isArchived && (
+                                <Button
+                                  variant="outline"
+                                  onClick={() =>
+                                    void createGuestClaimLink(token, id, member.id)
+                                      .then((res) => {
+                                        setClaimReveal({
+                                          guestName: member.display_name_snapshot ?? 'Guest',
+                                          path: res.claim_path,
+                                        });
+                                        notify({ kind: 'success', title: 'Claim link generated' });
+                                      })
+                                      .catch((err) =>
+                                        notify({
+                                          kind: 'error',
+                                          title:
+                                            err instanceof Error
+                                              ? err.message
+                                              : 'Could not create claim link',
+                                        }),
+                                      )
+                                  }
+                                >
+                                  <Link2 size={14} aria-hidden="true" /> Claim link
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 onClick={() => {
@@ -761,6 +816,28 @@ export function WorkspaceView() {
                     );
                   })}
                 </ul>
+                {claimReveal && (
+                  <div className="ws-invite-reveal mt-3" role="status" aria-live="polite">
+                    <strong>
+                      One-time claim link for {claimReveal.guestName} (expires in 72 hours):
+                    </strong>
+                    <div className="ws-invite-field">
+                      <span className="ws-invite-code-box">
+                        {`${window.location.origin}${claimReveal.path}`}
+                      </span>
+                      <Button
+                        onClick={() =>
+                          void copyText(`${window.location.origin}${claimReveal.path}`, 'link')
+                        }
+                      >
+                        <Copy size={15} aria-hidden="true" /> Copy link
+                      </Button>
+                      <Button variant="ghost" onClick={() => setClaimReveal(null)}>
+                        Dismiss
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </Card>
             )}
 

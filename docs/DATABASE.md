@@ -67,3 +67,9 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 - Tables: `public.trip_details`, `public.trip_places` (`http://`/`https://` URL check), `public.trip_place_votes` (unique `(place_id, user_id)`), `public.trip_itinerary_days`, `public.trip_itinerary_items` (composite FKs + atomic `FOR UPDATE` reorder RPC), `public.trip_checklist_items` (`group` shared vs `personal` owner-only), `public.personal_trip_expenses` (**strictly `owner_user_id = (select auth.uid())` — zero workspace owner/admin overrides**).
 - RLS enabled on all 7 tables, zero `anon` grants, direct DML revoked; 12 transactional `SECURITY DEFINER` RPCs.
 - Database verification: `supabase/tests/database/group_travel.test.sql` (24 pgTAP assertions; CI total rises to **128 pgTAP assertions**).
+
+## Implemented Phase 3.6 guest claiming & dashboard indexes (`20261227050000_guest_claiming_and_indexes.sql`)
+- `public.guest_claim_invitations`: SHA-256 `token_hash` excluded from column `SELECT` grants; composite FK `(workspace_id, guest_member_id)`; RLS restricted to `is_workspace_admin`.
+- RPCs: `create_guest_claim_invitation`, `revoke_guest_claim_invitation`, `preview_guest_claim` (privacy-safe historical count preview), `accept_guest_claim` (rejects existing members with `23505 ALREADY_MEMBER`, atomically flips `participant_kind = 'member'` preserving UUID and all historical expenses/settlements, revokes remaining tokens).
+- Partial indexes for fast dashboard reads: `expense_rev_approvals_pending_member_idx` and `settlements_pending_recipient_idx`.
+- Database verification: `supabase/tests/database/guest_claiming.test.sql` (12 pgTAP assertions; CI total rises to **140 pgTAP assertions**).

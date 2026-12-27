@@ -19,6 +19,28 @@ test('signed-out workspace routes redirect to sign-in and API denies access', as
   expect(travelRes.status()).toBe(401);
   expect(travelRes.headers()['cache-control']).toBe('no-store');
   expect(travelRes.headers()['content-type']).toContain('application/json');
+
+  await page.goto('/activity');
+  await expect(page).toHaveURL(/\/sign-in$/);
+  const dashRes = await page.request.get('/api/dashboard');
+  expect(dashRes.status()).toBe(401);
+  expect(dashRes.headers()['cache-control']).toBe('no-store');
+  expect(dashRes.headers()['content-type']).toContain('application/json');
+});
+
+test('guest claim route hides workspace details and preserves pending claim path', async ({
+  page,
+}) => {
+  await page.goto('/claim-guest/short');
+  await expect(page.getByRole('heading', { name: 'Invalid claim link.' })).toBeVisible();
+
+  await page.goto(`/claim-guest/${validToken}`);
+  await expect(page.getByRole('heading', { name: 'Claim your guest profile.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in with Google to review' }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  expect(await page.evaluate(() => sessionStorage.getItem('kinspace.pendingClaim'))).toBe(
+    `/claim-guest/${validToken}`,
+  );
 });
 
 test('join invite route hides workspace details, handles invalid links, and preserves pending path', async ({

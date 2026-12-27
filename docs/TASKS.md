@@ -246,3 +246,14 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 - **Implemented:** Trip-only destination board with `http(s)` links, estimates & group voting (organizer finalizes status; no auto winner), route/lifecycle/budget banner (`Transport`, `Accommodation`, `Food`, `Activities`, `Shopping`, `Misc`), day-by-day itinerary timeline with atomic up/down reorder controls, group + owner-only personal packing checklists, planned vs actual budget breakdown (excluding settlements and personal totals), and **owner-only personal travel expenses** (zero owner/admin override in PostgreSQL RLS). Zero paid map/travel/messaging APIs.
 - **Tests:** `supabase/tests/database/group_travel.test.sql` (24 pgTAP assertions → **128 total** in CI) + `tests/integration/travel.test.ts` + E2E signed-out denial.
 - **Limitations:** No live map tiles/routing/place autocomplete (deferred until free-tier provider POC/terms review per D09); manual multi-user browser tests for Phases 2.3–5 remain pending owner execution on `kinspace-dev`. Do not modify or redeploy `kinspace-preview`.
+
+## Phase 3.6 + 6/7 — Integration, Activity, Guest Claiming & Polish (27 December 2026)
+
+- **Prior Phase 5 verification:** Commit `0a31c14` passed GitHub Actions run **`52079177695`** (`verify` `161031587216`, `database` `161031587597`, **128 pgTAP assertions**). `20261227040000_group_travel.sql` applied and RLS/anon-REST-401 verified strictly on `kinspace-dev`. `kinspace-preview` untouched on `20261226000000`.
+- **Implemented:**
+  - Unified dashboard pulse & per-workspace balance chips on `/hub` (`GET /api/dashboard` — real DB data only, zero blended balances or placeholder stats).
+  - Dedicated **Activity & reminders** center (`/activity`) surfacing pending approvals, pending settlements, due bills, open chores, upcoming trips, active invitations, user-initiated reminder buttons (Copy / WhatsApp), and separate Private IOU counts.
+  - Workspace **`?tab=`** deep-linking (`WorkspaceView.tsx`) so dashboard/activity links open the exact tab directly.
+  - Secure consent-based **Guest Account Claiming** (`20261227050000_guest_claiming_and_indexes.sql`, `/claim-guest/:token`, one-time `Claim link` button on active guests in `Members`).
+  - Partial indexes for pending approvals and settlements; fixed stale `Account` page copy and added direct navigation links (`Activity & reminders`, `Private IOUs`).
+- **Remaining roadmap items / limitations:** Chat/announcements/polls/private Realtime channels (full Phase 6), automated data export & deletion requests, PWA offline read-only itinerary cache, and live manual multi-account browser checks across Phases 2.3–7 remain pending before final public production deployment. Keep `kinspace-preview` untouched.

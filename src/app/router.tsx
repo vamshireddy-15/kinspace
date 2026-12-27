@@ -42,6 +42,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: '/claim-guest/:token',
+        lazy: async () => ({
+          Component: (await import('@/features/workspaces/ClaimGuest')).ClaimGuest,
+        }),
+      },
+      {
         lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Protected }),
         children: [
           {
@@ -70,6 +76,12 @@ export const router = createBrowserRouter([
           {
             path: '/hub',
             lazy: async () => ({ Component: (await import('@/features/workspaces/Hub')).Hub }),
+          },
+          {
+            path: '/activity',
+            lazy: async () => ({
+              Component: (await import('@/features/dashboard/ActivityPage')).ActivityPage,
+            }),
           },
           {
             path: '/workspaces/:id',
