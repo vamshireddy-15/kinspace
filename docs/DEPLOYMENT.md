@@ -148,7 +148,8 @@ Run against `https://kinspace-preview.<your-subdomain>.workers.dev` (replace `<U
 ## 6. Known Preview Scope & Free-Tier Caveats
 
 - Supabase Free projects may pause after 7 days of inactivity — wake `kinspace-preview` from the dashboard before demos if paused.
-- Only **identity** (`public.profiles`), Google OAuth, `/api/health`, `/api/me`, onboarding, account, UI kit, and the interactive marketing landing page are live. Shared living, group travel, expenses, and private IOUs are **illustrative demonstrations** only.
+- Live deployed scope on `kinspace-preview` covers **Phases 1–6** (Google OAuth, workspaces, shared expenses/settlements, guests/reminders, guest claiming, Shared Living, Group Travel, workspace chat/announcements/polls, Activity center, and Private IOUs — 9 migrations). **Phase 7** (account export/deactivation, legal pages, installable PWA, and opt-in offline itineraries) is verified on `main`/`kinspace-dev` and awaits explicit approval before preview migration and redeploy.
+- Interactive walkthroughs on `/` are always clearly labeled local sample demonstrations.
 
 ---
 

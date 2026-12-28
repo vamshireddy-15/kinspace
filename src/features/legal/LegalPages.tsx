@@ -90,6 +90,14 @@ export function PrivacyPolicyPage() {
             Strictly private records: owner-only personal travel expenses, personal packing items,
             and two-participant-only private IOUs.
           </li>
+          <li>
+            Optional offline device storage: if you explicitly tap <strong>Save offline</strong> on
+            a trip itinerary, only the route, dates, days, and stops are stored read-only on your
+            device (scoped by your account ID and cleared on sign-out, account switch, deletion, or
+            access denial). Kinspace’s service worker caches only static app shell assets and never
+            caches API responses, Supabase requests, auth callbacks, tokens, chat messages, personal
+            expenses, or private IOUs.
+          </li>
         </ul>
       </section>
 

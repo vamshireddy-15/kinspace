@@ -286,3 +286,16 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - `NetworkStatusBanner.tsx` inside `AppShell.tsx` for persistent offline notice and transient connection-restored confirmation.
   - Immediate `clearAllOfflineItineraries()` on logout, account switching (`AuthProvider.tsx`), and account deactivation (`AccountSettingsPage.tsx`); optional `Install Kinspace app` action shown when `beforeinstallprompt` fires.
 - **Honest limitations:** Real mobile home-screen install testing (Android Chrome / iOS Safari) and two-account offline/revocation manual checks remain pending. Do not redeploy `kinspace-preview` until approved.
+
+## Final Pre-Release Product Audit (28 December 2026)
+
+- **Prior CI confirmed:** `b7578b9` passed GitHub Actions **Foundation CI** run [`52272615665`](https://github.com/vamshireddy-15/kinspace/actions/runs/52272615665) (`verify` `161653071559`, `database` `161653072060` — **170 pgTAP assertions**). `kinspace-dev` confirmed in sync on all 10/10 migrations; `kinspace-preview` verified live read-only on `https://kinspace-preview.vamshireddy1512.workers.dev` (9 migrations, `/api/health` `200`, `/api/me` `401`, `/api/unknown` `404`, `/auth/callback` `no-store`, `nosniff`/`DENY`/`no-referrer`).
+- **Fixes & optimizations applied:**
+  - Updated two outdated FAQ answers in `src/features/marketing/Landing.tsx` (and corresponding E2E assertion in `tests/e2e/landing.spec.ts`).
+  - Removed unused legacy `Account` export (containing outdated export/deletion copy) and fixed unguarded `sessionStorage` catch fallback in `src/features/auth/AuthPages.tsx`.
+  - Wrapped `sessionStorage.removeItem` safely after account deactivation in `src/features/account/AccountSettingsPage.tsx`.
+  - Added `.is('deleted_at', null)` guard on `PATCH /api/me` in `worker/routes/identity.ts` (zero extra round-trips).
+  - Updated `src/features/legal/LegalPages.tsx` (`/privacy`) to accurately document opt-in offline trip itineraries and service-worker exclusions, and updated stale Section 6 in `docs/DEPLOYMENT.md`.
+  - Added `react-vendor` code-splitting group in `vite.config.ts`: eliminated Vite's 500 kB chunk warning (`index` `500.85 kB` → **`119.84 kB` / `36.09 kB` gzip**, `react-vendor` `310.33 kB` / `97.86 kB` gzip, built in `728ms`).
+- **Verified checks:** `format:check`, `lint`, `typecheck`, Vitest **17/17 files (76/76 tests)**, `build` (zero warnings), Playwright `test:e2e:local` **40/40 passed**. Recursive scan found zero `service_role`, `dangerouslySetInnerHTML`, `innerHTML`, `eval(`, `console.log(`, or `grant ... to anon` entries.
+- **Release status:** **Not yet marked public-production ready.** Live multi-account Google OAuth verification (workspace roles, financial flows, guest claiming, private Realtime chat + removal rotation, personal expense isolation, account reauth/deletion), physical mobile PWA install/offline tests, and approved `kinspace-preview` migration (`20261228000000`) + redeploy remain open acceptance items.

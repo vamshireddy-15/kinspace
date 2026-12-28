@@ -23,7 +23,9 @@ test('landing preview and FAQ are honest, interactive and responsive', async ({
   await preview.getByRole('button', { name: 'Private IOUs' }).click();
   await expect(page.getByRole('heading', { name: 'Between us' })).toBeVisible();
   await page.getByText('Is Kinspace available to use yet?', { exact: true }).click();
-  await expect(page.getByText(/live workspaces are not available yet/)).toBeVisible();
+  await expect(
+    page.getByText(/The interactive walkthrough on this page uses sample local data only/),
+  ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

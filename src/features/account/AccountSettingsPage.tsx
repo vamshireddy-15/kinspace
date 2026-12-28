@@ -209,7 +209,11 @@ export function AccountSettingsPage() {
         void loadDeletionCheck();
         return;
       }
-      sessionStorage.removeItem(REAUTH_DELETE_KEY);
+      try {
+        sessionStorage.removeItem(REAUTH_DELETE_KEY);
+      } catch {
+        // Ignore restricted storage errors after account deactivation succeeded.
+      }
       clearAllOfflineItineraries();
       await supabase?.auth.signOut({ scope: 'local' }).catch(() => undefined);
       void navigate('/sign-in', {

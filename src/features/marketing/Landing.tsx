@@ -41,15 +41,15 @@ const ribbonItems = [
 const faq = [
   [
     'Is Kinspace available to use yet?',
-    'Kinspace is in early access. Google sign-in, your protected account, optional display-name onboarding, and light/dark themes work when configured for this preview. Shared living, group travel, and private IOU flows shown here are illustrative demonstrations — live workspaces are not available yet.',
+    'Kinspace is in early access. Google sign-in, shared workspaces, expense splitting, Shared Living tools, Group Travel planning, private workspace chat, Private IOUs, and account export/deactivation are implemented against an isolated preview database. The interactive walkthrough on this page uses sample local data only.',
   ],
   [
     'Can I pay someone through Kinspace?',
-    'No. Kinspace is designed to track shared expenses and real payments made outside the app. It will not move or hold anyone’s money.',
+    'No. Kinspace is designed to track shared expenses and real payments made outside the app. It does not move or hold anyone’s money.',
   ],
   [
     'Who can see a private IOU?',
-    'The planned IOU feature is private to the two participating accounts. A household or trip administrator will not be able to access their private records.',
+    'Every private IOU is strictly restricted to the two participating accounts by PostgreSQL Row-Level Security. A household or trip administrator cannot read or modify another person’s private IOU records.',
   ],
   [
     'Does Kinspace keep my household and trip balances separate?',

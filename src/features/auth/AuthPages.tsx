@@ -1,16 +1,7 @@
 import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bell,
-  Check,
-  Layers,
-  LockKeyhole,
-  LogOut,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
 import { PENDING_IOU_INVITE_KEY, safeIouInvitePath } from '../../../shared/schemas/ious';
 import { PENDING_JOIN_KEY, safeJoinPath } from '../../../shared/schemas/workspaces';
 import { Brand } from '@/components/layout/Brand';
@@ -115,15 +106,7 @@ function consumePendingJoin(): string | null {
     }
     return null;
   } catch {
-    const rawClaim = sessionStorage.getItem('kinspace.pendingClaim');
-    if (rawClaim && /^\/claim-guest\/[A-Za-z0-9_-]{20,120}$/.test(rawClaim)) {
-      sessionStorage.removeItem('kinspace.pendingClaim');
-      return rawClaim;
-    }
-    if (sessionStorage.getItem('kinspace.reauthForDelete') === 'pending') {
-      sessionStorage.setItem('kinspace.reauthForDelete', 'done');
-      return '/account';
-    }
+    // Storage may be unavailable in restricted/private browsing contexts.
     return null;
   }
 }
@@ -432,89 +415,6 @@ export function Onboarding() {
           Skip for now
         </Button>
       </form>
-    </>
-  );
-}
-
-export function Account() {
-  const { profile, justCreated } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
-  if (justCreated) return <Navigate to="/onboarding" replace />;
-  async function logout() {
-    if (!supabase || busy) return;
-    setBusy(true);
-    setError(false);
-    try {
-      const { error: e } = await supabase.auth.signOut({ scope: 'local' });
-      if (e) setError(true);
-    } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <div className="auth-verified">
-        <Check size={16} strokeWidth={2.5} aria-hidden="true" /> Account verified
-      </div>
-      <div className="account-hero">
-        <span className="account-avatar" aria-hidden="true">
-          {initialsFor(profile?.display_name)}
-        </span>
-        <h1>{profile?.display_name ? 'Hello, ' + profile.display_name : 'You’re in.'}</h1>
-      </div>
-      <p>Your Google-verified Kinspace identity is active and protected by row-level security.</p>
-
-      <div className="account-upcoming">
-        <strong>
-          <Sparkles size={15} aria-hidden="true" /> Your Kinspace account is ready
-        </strong>
-        <p>
-          Shared Living flats, Group Travel trips, shared expenses, guest claiming, reminders, and
-          private 1-to-1 IOUs are live. Self-service data export and automated account deletion will
-          be added before public release.
-        </p>
-      </div>
-
-      <div className="account-actions">
-        <Button asChild>
-          <Link to="/hub">
-            <Layers size={18} aria-hidden="true" /> Open my workspaces
-          </Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/activity">
-            <Bell size={18} aria-hidden="true" /> Activity & reminders
-          </Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/ious">
-            <LockKeyhole size={18} aria-hidden="true" /> Private IOUs
-          </Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link to="/onboarding">Edit display name</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link to="/foundation/ui">Preview UI kit</Link>
-        </Button>
-        <Button
-          variant="ghost"
-          loading={busy}
-          onClick={() => {
-            void logout();
-          }}
-        >
-          {!busy && <LogOut size={18} aria-hidden="true" />} {busy ? 'Signing out…' : 'Sign out'}
-        </Button>
-      </div>
-      {error && (
-        <p role="alert" className="auth-error">
-          Sign-out could not be confirmed. Please retry.
-        </p>
-      )}
     </>
   );
 }

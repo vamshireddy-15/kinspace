@@ -62,6 +62,7 @@ identity.on(['GET', 'POST', 'PATCH'], '/', async (c) => {
       .from('profiles')
       .update(updatePayload)
       .eq('id', user.id)
+      .is('deleted_at', null)
       .select(columns)
       .maybeSingle();
     if (result.error) {
