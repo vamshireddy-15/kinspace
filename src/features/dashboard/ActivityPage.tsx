@@ -44,14 +44,18 @@ export function ActivityPage() {
   const { notify } = useToast();
   const [data, setData] = useState<DashboardSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
     setError(null);
+    setRefreshing(true);
     try {
       setData(await getDashboard(token));
     } catch (err) {
       setError(err instanceof WorkspaceApiError ? err.message : 'Could not load activity.');
+    } finally {
+      setRefreshing(false);
     }
   }, [token]);
 
@@ -87,8 +91,8 @@ export function ActivityPage() {
               active spaces. All external reminders stay user-initiated.
             </p>
           </div>
-          <Button variant="outline" onClick={() => void load()}>
-            Refresh
+          <Button variant="outline" loading={refreshing} onClick={() => void load()}>
+            {refreshing ? 'Refreshing…' : 'Refresh'}
           </Button>
         </div>
 

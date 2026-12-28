@@ -71,6 +71,7 @@ export function Hub() {
   const [pulse, setPulse] = useState<DashboardSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'active' | 'archived'>('active');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Create dialog state
   const [createOpen, setCreateOpen] = useState(false);
@@ -112,7 +113,15 @@ export function Hub() {
 
   const activeList = (workspaces ?? []).filter((w) => w.status === 'active');
   const archivedList = (workspaces ?? []).filter((w) => w.status === 'archived');
-  const visible = filter === 'active' ? activeList : archivedList;
+  const scopedList = filter === 'active' ? activeList : archivedList;
+  const trimmedSearch = searchQuery.trim().toLowerCase();
+  const visible = trimmedSearch
+    ? scopedList.filter(
+        (w) =>
+          w.name.toLowerCase().includes(trimmedSearch) ||
+          (w.description ?? '').toLowerCase().includes(trimmedSearch),
+      )
+    : scopedList;
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
@@ -435,6 +444,17 @@ export function Hub() {
               );
             })}
           </div>
+          {scopedList.length >= 2 && (
+            <div className="w-full sm:w-64">
+              <Input
+                type="search"
+                aria-label="Search workspaces"
+                placeholder="Search spaces…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          )}
         </div>
 
         {error && (
@@ -461,14 +481,26 @@ export function Hub() {
         {!error && workspaces !== null && visible.length === 0 && (
           <Feedback
             kind="empty"
-            title={filter === 'active' ? 'No active workspaces yet' : 'No archived workspaces'}
+            title={
+              trimmedSearch
+                ? 'No matching workspaces'
+                : filter === 'active'
+                  ? 'No active workspaces yet'
+                  : 'No archived workspaces'
+            }
             description={
-              filter === 'active'
-                ? 'Create your first Shared Living flat or Group Travel trip, or join one with an invite link or code.'
-                : 'Workspaces archived by an owner will appear here in read-only mode.'
+              trimmedSearch
+                ? `No spaces match "${searchQuery.trim()}". Try a different keyword or clear search.`
+                : filter === 'active'
+                  ? 'Create your first Shared Living flat or Group Travel trip, or join one with an invite link or code.'
+                  : 'Workspaces archived by an owner will appear here in read-only mode.'
             }
             action={
-              filter === 'active' ? (
+              trimmedSearch ? (
+                <Button variant="outline" onClick={() => setSearchQuery('')}>
+                  Clear search
+                </Button>
+              ) : filter === 'active' ? (
                 <div className="hub-actions">
                   <Button onClick={() => setCreateOpen(true)}>
                     <Plus size={17} aria-hidden="true" /> Create workspace
