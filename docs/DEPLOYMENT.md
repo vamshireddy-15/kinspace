@@ -148,7 +148,7 @@ Run against `https://kinspace-preview.<your-subdomain>.workers.dev` (replace `<U
 ## 6. Known Preview Scope & Free-Tier Caveats
 
 - Supabase Free projects may pause after 7 days of inactivity — wake `kinspace-preview` from the dashboard before demos if paused.
-- Live deployed scope on `kinspace-preview` covers **Phases 1–6** (Google OAuth, workspaces, shared expenses/settlements, guests/reminders, guest claiming, Shared Living, Group Travel, workspace chat/announcements/polls, Activity center, and Private IOUs — 9 migrations). **Phase 7** (account export/deactivation, legal pages, installable PWA, and opt-in offline itineraries) is verified on `main`/`kinspace-dev` and awaits explicit approval before preview migration and redeploy.
+- Live deployed scope on `kinspace-preview` covers **all V1 implemented modules** (Google OAuth, workspaces, shared expenses/settlements, guests/reminders/claiming, Shared Living, Group Travel, private Realtime chat/announcements/polls, Activity center, Private IOUs, account export/deactivation, `/privacy`, `/terms`, installable PWA, and opt-in read-only offline trip itineraries — 11/11 migrations).
 - Interactive walkthroughs on `/` are always clearly labeled local sample demonstrations.
 
 ---
@@ -173,4 +173,35 @@ Run against `https://kinspace-preview.<your-subdomain>.workers.dev` (replace `<U
   - Live Playwright (`1440x900` desktop & `390x844` mobile): `overflowHome=false`, **`googleEnabled=true`**, `darkScheme=dark`, **`console_errors=0`**.
 - **Not yet marked production-ready:** Live authenticated multi-account smoke tests (Google OAuth login, workspace creation, financial operations, guest claiming, household/travel tools, private Realtime chat across two devices, and removal channel rotation) remain pending owner verification on the deployed preview URL.
 - **Harmless CSP note:** `zod` v4 runs a `try { new Function() } catch {}` feature-detection probe that emits a single `securitypolicyviolation` event (`script-src -> eval`) without throwing a console error or requiring `'unsafe-eval'`. Do **not** add `'unsafe-eval'`.
+
+---
+
+## 8. Updated Early-Access Preview Record (28 December 2026)
+
+- **Public URL:** `https://kinspace-preview.vamshireddy1512.workers.dev`
+- **Cloudflare Worker:** `kinspace-preview` (Version ID: **`1da0efda-1844-4bfd-9bc4-65c7774623ca`**; deployed from verified commit `73e3c01`, CI run [`52335662563`](https://github.com/vamshireddy-15/kinspace/actions/runs/52335662563) — **178 pgTAP assertions**).
+- **Previous rollback version:** `ab12ea06-5694-43ef-9312-5948e0de68cd` (`2026-12-27`).
+- **Pre-migration backup & rollback procedure (free tier, no Docker `db dump`):**
+  - Logical JSON snapshot saved to ignored `.local/preview-backup-2026-12-28.json` (`19,423 bytes`), capturing pre-migration rows and `pg_get_functiondef(...)` for every replaced RPC.
+  - Restorative rollback SQL generated at ignored `.local/preview-rollback-2026-12-28.sql` (`13,301 bytes`; restores previous RPC definitions and `profiles_update_self` policy without deleting user data).
+  - Worker rollback command: `npx.cmd wrangler rollback --name kinspace-preview` (rolls back Worker + static assets; DB rollbacks use the saved SQL script if ever required).
+- **Isolated Preview DB (`uverrrpbkxytibhkyusl`, `eu-west-1`):** Applied `20261228000000_privacy_and_account_lifecycle.sql` and `20261228010000_audit_hardening.sql` (`migrations_count = 11`).
+  - **All existing data preserved verbatim:** `profiles = 4`, `workspaces = 1`, `members = 2`, `expenses = 0`, `settlements = 0`, `ious = 0`, `messages = 1`.
+  - `total_tables = 34`, `rls_enabled = 34`, `anon_readable = 0`.
+  - `realtime.messages` policies active: `ws_realtime_insert`, `ws_realtime_select`.
+  - `profiles_update_self` enforces `(uid = id) AND (deleted_at IS NULL)` in both `USING` and `WITH CHECK`.
+  - Grants verified: `private.assert_active_account` (`anon=false`, `authenticated=false`), `delete_my_account` / `get_account_deletion_check` / `respond_iou_repayment` (`anon=false`, `authenticated=true`).
+  - Auth settings confirmed: `google=True, email=False, phone=False, anonymous=False, disable_signup=False`.
+- **Previous `exit code 1` investigation:** Confirmed PowerShell 5.1 wrapped Supabase CLI stderr status banners as `NativeCommandError`; actual `LASTEXITCODE` was `0`.
+- **Bundle isolation:** `worker_name=kinspace-preview`, `workers_dev=True`, `has_preview_ref=True`, `has_dev_ref=False`, `has_preview_origin=True`.
+- **Live HTTPS, API & PWA checks:**
+  - `/`, `/sign-in`, `/privacy`, `/terms`, `/foundation/status` → `200` (`nosniff`, `DENY`, `no-referrer`).
+  - `/auth/callback` → `200` (`Cache-Control: no-store`).
+  - `/manifest.webmanifest` → `200` (`application/manifest+json`, `Cache-Control: no-cache`).
+  - `/sw.js` → `200` (`text/javascript`, `Cache-Control: no-cache`).
+  - `/api/health` → `200` JSON `no-store`; `/api/unknown` → `404`; `/api/me`, `/api/me/export`, `/api/me/deletion-check`, `/api/dashboard`, `/api/workspaces`, `/api/ious` → all `401` `no-store`.
+  - Anonymous Supabase REST on `profiles`, `workspaces`, `expenses`, `ious`, `personal_trip_expenses`, `workspace_messages` → all HTTP `401`.
+  - Live Playwright desktop (`1440×900`): `overflowHome=false`, `overflowSignIn=false`, `hasManifestLink=true`, `swActive=true`, `privacyOk=true`, `termsOk=true`, `googleEnabled=true`, `darkScheme=dark`, `consoleErrors=0`.
+  - Live Playwright mobile (`390×844`): `overflowHome=false`, `overflowSignIn=false`, `hasManifestLink=true`, `swActive=true`, `privacyOk=true`, `termsOk=true`, `googleEnabled=true`, **`apiOfflineFailed=true`** (confirms active SW does **not** intercept/cache `/api/health` offline). Mobile `/sign-in` theme buttons (`Light theme`, `Dark theme`) confirmed visible.
+- **Not yet marked production-ready:** Live multi-account Google OAuth flows (workspace roles, financial approvals/settlements, guest claiming, personal expense & IOU privacy, Realtime chat & removal rotation, account reauth/deletion) and physical Android/iOS home-screen PWA install & offline itinerary tests remain pending owner verification.
 

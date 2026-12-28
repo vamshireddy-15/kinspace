@@ -309,3 +309,10 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - Dashboard usability: instant workspace search in `src/features/workspaces/Hub.tsx` (appears when 2+ spaces match the active/archived filter) and loading state on Refresh in `src/features/dashboard/ActivityPage.tsx`.
 - **Verified locally:** `format:check`, `lint`, `typecheck`, Vitest **17/17 files (76/76 tests)**, `build` (**932ms**, zero warnings), Playwright `test:e2e:local` **40/40 passed (45.9s)**.
 - **Preview deploy gate:** Push to `main`, confirm green CI (178 pgTAP), then apply `20261228000000` + `20261228010000` to `kinspace-dev` and (with owner approval) `kinspace-preview`, followed by Cloudflare preview deployment (`unset CLOUDFLARE_ENV` before `wrangler deploy --config dist/kinspace/wrangler.json`).
+
+### Updated Preview Deployment Verified (28 December 2026)
+
+- **CI confirmed:** `73e3c01` passed **Foundation CI** run [`52335662563`](https://github.com/vamshireddy-15/kinspace/actions/runs/52335662563) (`database` `161865697894`, `verify` `161865698629` — **178 pgTAP assertions**).
+- **`kinspace-dev` & `kinspace-preview` synced:** Both projects now carry all **11/11 migrations** (`20261226000000` → `20261228010000`). Pre-migration backup & rollback SQL saved in ignored `.local/`. Preview data preserved (`profiles=4`, `workspaces=1`, `members=2`, `messages=1`), `34/34` RLS enabled, `0` anon-readable, Auth `google=True, email=False`.
+- **Deployed Worker:** `https://kinspace-preview.vamshireddy1512.workers.dev` (Version ID **`1da0efda-1844-4bfd-9bc4-65c7774623ca`**; rollback `ab12ea06-5694-43ef-9312-5948e0de68cd`). All live HTTPS, API (`401`/`404`/`200`), anon REST (`401`), PWA manifest/SW (`no-cache`), desktop & mobile Playwright checks passed (see `docs/DEPLOYMENT.md` Section 8).
+- **Release status:** **Not yet marked production-ready** pending owner-executed multi-account Google OAuth tests and physical Android/iOS PWA install & offline itinerary verification.
