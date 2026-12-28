@@ -19,6 +19,6 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "playwright.local.config.ts",
-    "tests"
+    "others/tests"
   ]
 }

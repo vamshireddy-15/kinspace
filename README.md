@@ -1,82 +1,105 @@
 # Kinspace
-**Current status:** Phases 1–7 + pre-release security hardening (`73e3c01`, **178 pgTAP assertions**) passed CI (`52335662563`) and are deployed to the early-access preview at `https://kinspace-preview.vamshireddy1512.workers.dev` (Worker version `1da0efda-1844-4bfd-9bc4-65c7774623ca`, isolated Supabase `kinspace-preview` with all 11/11 migrations & `34/34` RLS-enabled tables). **Not yet marked production-ready** — live multi-account Google OAuth and physical-device PWA checks remain pending. See `docs/DEPLOYMENT.md` and `docs/TASKS.md`.
 
-Kinspace is Vamshi's full-stack portfolio project: a collaborative web/PWA for Shared Living, Group Travel and private peer-to-peer IOUs. The repository includes the initial React/Hono scaffold and approved planning documents. The scaffold runs locally; product features and deployment are not yet implemented.
+**Life, better together.** Kinspace is a full-stack web application and installable PWA that helps roommates run a shared flat, friends plan group trips, and two people track a private one-to-one IOU — without spreadsheets, awkward group texts, or mixed balances.
 
-## How to use the repository
-1. Read `docs/DECISIONS.md` and `docs/PRD.md`. The original consolidated specification and approved planning decisions are reconciled here.
-2. Read architecture, database, API, design and security requirements. The schema and endpoints are conceptual; implementation must validate them before creating migrations.
-3. Use `AGENTS.md` and `.github/copilot-instructions.md` as shared agent guidance. These files are already present; do not overwrite them from the original planning archive.
-4. Follow `docs/TASKS.md` in dependency order. Report evidence for every acceptance gate; do not advance automatically.
-5. Install project-scoped skills only after reviewing trusted upstream sources and obtaining the developer's approval. See `docs/AI_WORKFLOW.md`.
+**Live early-access preview:** [https://kinspace-preview.vamshireddy1512.workers.dev](https://kinspace-preview.vamshireddy1512.workers.dev)
 
-## Document ownership
-- PRD: product scope and screen inventory.
-- DECISIONS: approved decisions and open assumptions.
-- ARCHITECTURE / DATABASE / API: engineering design and contracts.
-- SECURITY: privacy, authorization, threat model and tests.
-- DESIGN_SYSTEM: approved visual requirements; reference for the UI/UX Pro Max master.
-- TASKS: actual progress, phase gates and verification.
-- AI_WORKFLOW: skill verification, assistant roles, prompts and review.
-- AGENTS: standing repository rules for every coding session.
+> **Status:** Early-access preview (Phases 1–7 + pre-release security hardening deployed, 11/11 Supabase migrations, 34/34 RLS-enabled tables, 178 pgTAP assertions passing in CI). Not yet marked production-ready pending manual multi-account Google OAuth and physical-device PWA checks.
 
-The planning conversation is for decisions/prompts; the separate development conversation and local IDE are for implementation. The current repository documents are the authoritative source of truth for development progress. No claims in these files imply deployed functionality, installed skills or passing tests.
+---
 
-## Local development scaffold (Phase 1.1)
+## Major Features
 
-The app has passed installation, static checks, build and local development E2E tests on the developer's Windows PowerShell. Use the existing portable Node.js v24.24.0 and npm 11.21.3; the global Node 26 installation is unchanged. The portable runtime remains at its original location after the repository was moved to Desktop. Run the following in ordinary Windows PowerShell (the agent terminal cannot resolve the npm registry):
+- **Google OAuth PKCE & account privacy:** No stored passwords, provider tokens stripped from local storage, JSON/CSV self-service data export (formula-safe CSV), obligation-checked account deactivation/anonymization, `/privacy` and `/terms`.
+- **Unified Hub & Activity center:** Active/archived workspaces with instant search, upcoming bills, chores, trips, pending approvals/settlements, unread chats, and user-initiated Copy/WhatsApp reminders.
+- **Shared Expenses & Settlements:** Exact integer-paise (`bigint`) arithmetic, equal/exact/percentage/weighted splits, multiple payers, immutable revision approvals, disputes, guest participants, consent-based guest claiming, and bilateral settlement confirmation.
+- **Shared Living (`household` spaces):** Recurring bills with per-month paid/outstanding tracking, chore rotations, collaborative grocery lists, and atomic conversions into split expenses.
+- **Group Travel (`trip` spaces):** Multi-city trip details, destination voting board, day-by-day reorderable itinerary, group vs. personal checklists, budget vs. actual spending, owner-only personal travel expenses, and **opt-in read-only offline itineraries**.
+- **Workspace Communication:** Private versioned Realtime group chat (`workspace:<id>:v<ver>`), replies, unread counts, admin-only announcements, and interactive polls with closing decisions.
+- **Private 1-to-1 IOUs:** Standalone module strictly restricted to two authenticated participants by PostgreSQL RLS — never visible to workspace owners or admins.
+- **Installable PWA:** Web manifest, `no-cache` hardened static-shell service worker (never caches `/api/*`, Supabase, auth callbacks, tokens, chat, IOUs, or personal expenses), and live offline/reconnect banner.
+
+---
+
+## Tech Stack (and why)
+
+| Layer | Technology | Why it is used |
+| --- | --- | --- |
+| **Frontend** | React 19, TypeScript (strict), Vite 8, React Router 7 | Fast SPA bundling, strict type safety, lazy-loaded route chunks |
+| **UI & Motion** | Tailwind CSS 4, Radix UI, Lucide icons, Motion 15 (`LazyMotion`) | Accessible primitives, light/dark semantic tokens, reduced-motion-safe animations |
+| **Backend API** | Hono on Cloudflare Workers Static Assets | Same-origin edge API (`/api/*`) + SPA static hosting on the free tier |
+| **Database & Auth** | Supabase PostgreSQL 17, Auth (Google PKCE), Private Realtime | Row-Level Security (RLS), transactional RPCs, private invalidation-only channels |
+| **Shared Logic** | TypeScript + Zod 4 | Runtime-neutral validation schemas and exact `bigint` paise math shared by client & server |
+| **Testing** | Vitest, pgTAP (Supabase CLI), Playwright (Desktop + Pixel 7) | Unit, Worker integration, PostgreSQL RLS, and real browser end-to-end checks |
+
+No Redis, microservices, paid messaging APIs, payment gateways, or `service_role` keys in browser/Worker code.
+
+---
+
+## Where to find things
+
+Open the repository in Antigravity or VS Code. The Explorer intentionally shows three main folders and this README, so you can start with the code instead of build settings.
+
+| Folder | What is inside |
+| --- | --- |
+| [frontend/](frontend/README.md) | Pages, components, UI styles, browser logic, and [website assets](frontend/public/README.md). |
+| [backend/](backend/README.md) | API routes, authentication, validation, and links to the database. |
+| [others/](others/README.md) | Shared logic, tests, design files, documentation, agent guides, and a map of configuration files. |
+
+**New to the project?** Start with the [codebase guide](others/docs/CODEBASE_GUIDE.md). It walks through a real electricity bill from the screen to the API and database.
+
+Required root files (npm, Vite, GitHub Actions, Supabase CLI, environment files, and editor settings) remain in their standard locations and are hidden only in the IDE Explorer. GitHub and the terminal still show them; use the [configuration and database index](others/README.md#required-root-files) to find them.
+
+---
+
+## Local Setup
+
+Install Node.js **24.24.0** and npm 11. From a terminal opened at the repository root, run:
 
 ```powershell
-Set-Location 'C:\Users\shriy\Desktop\kinspace'
-$runtime = 'C:\Users\shriy\Documents\Codex\2026-12-25\new-chat-3\work\runtime\node-v24.24.0-win-x64'
-if (-not (Test-Path (Join-Path $runtime 'node.exe'))) { throw 'Portable Node runtime not found' }
-$env:Path = "$runtime;$env:Path"
-node --version
-npm.cmd --version
-npm.cmd ping
-npm.cmd ci --ignore-scripts --prefer-offline --fetch-retries=5 --fetch-timeout=300000
-npm.cmd run format
+npm.cmd ci --ignore-scripts
+npm.cmd run dev
+```
+
+On macOS or Linux, use `npm` instead of `npm.cmd`. On Vamshi's Windows machine, the existing portable Node runtime can be added to PATH using the [local setup notes](others/docs/LOCAL_SETUP.md).
+
+Open `http://127.0.0.1:5173`. Both the React frontend and Hono Worker API (`/api/health`) run on the same origin. Local Supabase environment variables live in ignored `.env.local` and `.dev.vars` (see `.env.example` for names only).
+
+---
+
+## Testing & Verification
+
+```powershell
 npm.cmd run format:check
-npm.cmd run typecheck
 npm.cmd run lint
-npm.cmd run test
-npm.cmd run build
-$env:PLAYWRIGHT_BROWSERS_PATH = '0'
-npx.cmd --no-install playwright install chromium
-npm.cmd run test:e2e
+npm.cmd run typecheck
+npm.cmd run test          # Vitest unit + Worker integration tests (17 files, 76 tests)
+npm.cmd run build         # Typecheck + production Worker & client bundles
 ```
 
-Stop on any failure and inspect the error before running the next command. The browser path setting keeps Chromium project-local and must also be set when running E2E in a new PowerShell session. Once dependency resolution is verified, keep `package-lock.json` in Git; subsequent reproducible installation is `npm ci`. Don't commit `node_modules`, local secrets, reports, or build artifacts. No cloud login is needed.
+**Playwright E2E (Windows-reliable two-terminal setup):**
+- Terminal A: `npm.cmd run dev`
+- Terminal B:
+  ```powershell
+  $env:PLAYWRIGHT_BROWSERS_PATH = '0'
+  npm.cmd run test:e2e:local   # 40 desktop + mobile tests
+  ```
 
-Run `npm run dev` for the same-origin local frontend and Worker at `http://127.0.0.1:5173`. `/` is the public landing experience; `/foundation` and `/foundation/status` preserve engineering diagnostics; `/foundation/ui` provides the responsive component reference; `/api/health` is the Worker health endpoint. `/sign-in` is explicitly unavailable pending real authentication. Production deployment has not occurred.
+*(Why two terminals on Windows? Playwright's `webServer` teardown can hang waiting on Vite's `@cloudflare/vite-plugin` `workerd` child process on Windows. Linux CI runs `npm run test:e2e` directly.)*
 
-`APP_ENV` is a non-secret Worker binding defined in `wrangler.jsonc`. Supabase development URL and publishable key are configured locally; Google provider setup and live verification are pending. Phase 1.2 introduces Tailwind 4, a customized shadcn-style/Radix Slot button, Lucide, Motion and self-hosted approved variable fonts with licenses. Theme preference stores only light/dark UI preference locally, with system default. No account or workspace data is stored locally.
+**Database tests (pgTAP):** Run automatically on a disposable PostgreSQL container in GitHub Actions (`supabase test db supabase/tests/database`, 178 assertions).
 
-### Git remote
+---
 
-The initial foundation commit `e6458ba` is pushed to `origin/main`; the developer configured the approved `origin`. For reference, on a fresh local repository, configure the remote from ordinary PowerShell (no push or network access required):
+## Deployment
 
-```powershell
-git remote -v
-git remote add origin https://github.com/vamshireddy-15/kinspace.git
-git remote -v
-```
+See [`others/docs/DEPLOYMENT.md`](others/docs/DEPLOYMENT.md) for full environment separation (`kinspace-dev` vs. `kinspace-preview`), preview backup/rollback steps, and Cloudflare Worker deployment commands. **Always unset `CLOUDFLARE_ENV` before running `wrangler deploy --config dist/kinspace/wrangler.json`.**
 
-Run the add command only if `origin` does not already exist. The agent workspace grants read-only access to `.git`; no remote was written by the agent.
+---
 
-### Reproducible Windows E2E (separate server terminal)
+## Current Limitations
 
-If the Playwright-owned Vite/Worker process hangs during teardown on Windows, use two ordinary PowerShell terminals in this repository with the portable Node PATH above in **both**. Stop any previous dev server occupying port 5173 first (do not stop unrelated services).
-
-Terminal A: `npm.cmd run dev` (keep it running). Confirm `http://127.0.0.1:5173/api/health` returns Kinspace JSON.
-
-Terminal B:
-
-```powershell
-$env:PLAYWRIGHT_BROWSERS_PATH = '0'
-npm.cmd run test:e2e:local
-```
-
-This runs exactly the same 16 cases and two browser projects as `npm run test:e2e`, but uses the separately running real dev/Worker server and does not own its lifecycle. Stop Terminal A with Ctrl+C only after tests complete. CI retains the normal automatic server command on Linux. See `docs/TASKS.md` for actual evidence. No cloud service is needed for foundation tests.
-
-Approved visual baseline: `design-system/kinspace/MASTER.md`. Phase 2.1 setup and authentication design: `docs/AUTH_PREPARATION.md`. Public early-access preview deployment runbook: `docs/DEPLOYMENT.md`.
+- Kinspace **records** real external payments (UPI/cash/bank) — it does **not** move or hold money.
+- Live multi-account Google OAuth acceptance checks and physical Android/iOS PWA install tests remain open before declaring full public production readiness.
+- Erasing an underlying `auth.users` row after account deactivation requires owner-side Supabase Admin cleanup (because no `service_role` key is exposed to the app or Worker).
+- Deferred outside V1: live interactive maps (Geoapify/MapLibre), receipt/booking file uploads, push/email notifications, typing/presence indicators, and multi-currency.

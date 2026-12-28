@@ -13,9 +13,9 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.tools.json",
-    "lint": "eslint src worker shared tests vite.config.ts vitest.config.ts playwright.config.ts playwright.local.config.ts",
-    "format": "prettier --write src worker shared tests index.html package.json tsconfig*.json wrangler.jsonc vite.config.ts vitest.config.ts playwright.config.ts playwright.local.config.ts eslint.config.js",
-    "format:check": "prettier --check src worker shared tests index.html package.json tsconfig*.json wrangler.jsonc vite.config.ts vitest.config.ts playwright.config.ts playwright.local.config.ts eslint.config.js",
+    "lint": "eslint frontend backend others/shared others/tests vite.config.ts vitest.config.ts playwright.config.ts playwright.local.config.ts",
+    "format": "prettier --write frontend backend others/shared others/tests index.html package.json tsconfig*.json wrangler.jsonc vite.config.ts vitest.config.ts playwright.config.ts playwright.local.config.ts eslint.config.js",
+    "format:check": "prettier --check frontend backend others/shared others/tests index.html package.json tsconfig*.json wrangler.jsonc vite.config.ts vitest.config.ts playwright.config.ts playwright.local.config.ts eslint.config.js",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:local": "playwright test --config=playwright.local.config.ts"

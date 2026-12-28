@@ -1,5 +1,5 @@
 # Kinspace — standing coding-agent instructions
-Read README.md, docs/DECISIONS.md and docs/TASKS.md first; read PRD, architecture, database, API, security, design and AI workflow relevant to the approved task. These docs are the source of truth once accepted; do not silently override conflicts. User is a second-year CSE student building a real product and learning full-stack.
+Read README.md, others/docs/DECISIONS.md and others/docs/TASKS.md first; read PRD, architecture, database, API, security, design and AI workflow relevant to the approved task. These docs are the source of truth once accepted; do not silently override conflicts. User is a second-year CSE student building a real product and learning full-stack.
 
 1. Work only on the user-approved phase and task. Inspect Git state first, preserve user changes and existing files, identify risks before editing. One lead assistant/file scope per task. No unrelated rewrite, mass dependency upgrades, destructive reset, unapproved branch merge, push, deployment, paid plan, account setup, or production DB action. Ask if unclear.
 2. Keep approved React/TS/Vite/Tailwind/shadcn/Motion, Hono/Cloudflare, Supabase stack; justify any change and seek approval. Use npm lockfile and exact compatible versions; read official docs and relevant installed trusted skills. Do not install arbitrary software/scripts or enable external access without review.
@@ -9,6 +9,9 @@ Read README.md, docs/DECISIONS.md and docs/TASKS.md first; read PRD, architectur
 6. Migrations version-controlled, local synthetic data and pgTAP; no production changes without explicit approval. Private Realtime invalidation only, rotate channel on membership revocation, verify reconnect and old subscriptions. Secure failure/empty/loading/offline/reconnect states.
 7. Run actual relevant build/typecheck/lint/unit/integration/database/E2E checks after changes; review diff, mobile and dark/light UX for UI work. Do not fabricate passing tests, deployment or skill usage. If unable to run, report why and remaining risk.
 8. At handoff state: changes, exact commands/results, screenshots where useful, security/accessibility checks, limitations, documentation updates, next recommended step. Explain flows and tradeoffs clearly for a beginner. Stop at acceptance gate; don't proceed without user review.
+
+## Project navigation
+See [the project map](README.md#where-to-find-things) for frontend, backend, shared modules and assets. [Agent guides](others/docs/agents/) include the workflow and Antigravity handoff.
 
 ## Git workflow
 Maintain a natural, professional Git history similar to that of an experienced developer:

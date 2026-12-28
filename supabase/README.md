@@ -1,7 +1,10 @@
-# Supabase
+# supabase/
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+PostgreSQL schema migrations, Row-Level Security (RLS) policies, transactional RPCs, and pgTAP database tests.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+- **`migrations/`** — 11 ordered SQL migrations (`20261226000000` → `20261228010000`). **Never edit an already-applied migration**; add a new timestamped migration instead.
+- **`tests/database/`** — 10 pgTAP test files (**178 assertions**) covering RLS isolation, exact paise ledger invariants, guest claiming, Realtime channel rotation, account deactivation, and IOU overpayment prevention. Runs automatically in GitHub Actions against a disposable PostgreSQL container.
+- **`config.jsonc`** — Local Supabase CLI configuration (email/phone/anonymous auth disabled, explicit grants required).
+- **`.temp/`** — Ignored local CLI link state (points to `kinspace-dev`, never `kinspace-preview`).
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Never commit database passwords, service-role keys, or backups inside `supabase/`.

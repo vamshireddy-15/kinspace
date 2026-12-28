@@ -6,7 +6,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), cloudflare()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  publicDir: 'frontend/public',
+  resolve: { alias: { '@': fileURLToPath(new URL('./frontend', import.meta.url)) } },
   build: {
     rolldownOptions: {
       output: {

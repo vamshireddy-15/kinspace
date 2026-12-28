@@ -4,7 +4,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./frontend/*"] },
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
@@ -17,5 +17,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "shared"]
+  "include": ["frontend", "others/shared"]
 }

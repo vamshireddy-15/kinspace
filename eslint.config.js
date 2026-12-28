@@ -4,6 +4,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'frontend/public/**',
       'node_modules/**',
       '.wrangler/**',
       '.agents/**',
