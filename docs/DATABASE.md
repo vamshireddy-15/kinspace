@@ -80,3 +80,9 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 - Private Realtime channel policy helper `private.can_access_workspace_channel(text)` enforces active membership AND current `realtime_version`; guarded `realtime.messages` policy creation applies where available.
 - Zero `anon` grants, direct DML revoked, 7 narrow `SECURITY DEFINER` RPCs.
 - Database verification: `supabase/tests/database/communication.test.sql` (18 pgTAP assertions; CI total rises to **158 pgTAP assertions**).
+
+## Implemented Phase 7 Privacy, Preferences & Account Lifecycle (`20261228000000_privacy_and_account_lifecycle.sql`)
+- `public.profiles` extended with `preferred_timezone` (default `'Asia/Kolkata'`), `deleted_at timestamptz`, `deletion_reason` (≤200 chars). Explicit column `UPDATE` grant extended to `preferred_timezone` only.
+- `public.get_account_deletion_check()`: reports exact live counts of owned active workspaces, pending/active private IOUs, pending settlements, and pending expense revision approvals.
+- `public.delete_my_account(p_confirm_phrase, p_reason)`: requires `'DELETE MY ACCOUNT'` AND fresh JWT (`iat <= 900s` when present); blocks deletion when any ownership or financial obligation remains open; deletes caller-only `personal_trip_expenses`, personal `trip_checklist_items`, and `workspace_read_state`; removes active memberships (triggering `realtime_version` rotation); anonymizes `display_name_snapshot`, `sender_name_snapshot`, `author_name_snapshot`, `created_by_name`, and `profiles.display_name` to preserve shared financial history intact.
+- Database verification: `supabase/tests/database/privacy_lifecycle.test.sql` (12 pgTAP assertions; CI total rises to **170 pgTAP assertions**).

@@ -424,9 +424,9 @@ export function Landing() {
               <div>
                 <h2>Ready to see the account flow?</h2>
                 <p>
-                  Early-access preview: Google sign-in and your protected account run against an
-                  isolated preview database when configured. Shared workspaces, expenses, and
-                  private IOUs are illustrative previews and arrive next.
+                  Early-access preview: Google sign-in, shared workspaces, expenses, household
+                  tools, trip planning, chat, and private IOUs run against an isolated preview
+                  database when configured.
                 </p>
               </div>
               <div className="closing-cta-actions">
@@ -454,6 +454,8 @@ export function Landing() {
         <div className="footer-links">
           <a href="#spaces">Spaces</a>
           <a href="#preview">Preview</a>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
           <Link to="/foundation/ui">UI kit</Link>
           <Link to="/foundation">
             Engineering foundation <ArrowUpRight size={15} aria-hidden="true" />

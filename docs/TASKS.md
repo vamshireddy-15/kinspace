@@ -264,3 +264,13 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 - **Implemented:** Private versioned Realtime chat (`workspace:<id>:v<ver>`, invalidation-only broadcasts, channel version rotation on member departure/removal), message replies, idempotent `client_nonce`, DB rate limit (10 msgs / 10s), cursor pagination, unread indicators, admin-only announcements, interactive polls with voting & closing controls, and Dashboard/Activity integration (`unread_messages_count`, `open_polls_count`).
 - **Tests:** `supabase/tests/database/communication.test.sql` (18 pgTAP assertions → **158 total** in CI) + `tests/integration/communication.test.ts` + E2E signed-out `/api/workspaces/:id/chat` `401`.
 - **Limitations:** Real-time multi-device verification requires two live authenticated accounts on `kinspace-dev` once CI passes and migrations `20261227050000` + `20261227060000` are applied. Self-service data export/deletion and offline read-only itinerary cache remain pending. Keep `kinspace-preview` untouched.
+
+## Phase 7 — Privacy, Data Export, Account Deletion & Legal Pages (28 December 2026)
+
+- **Prior deployment confirmed:** `kinspace-preview` Worker version `ab12ea06-5694-43ef-9312-5948e0de68cd` (`https://kinspace-preview.vamshireddy1512.workers.dev`, `/api/health` → `200`); prior feature commit `6b0ebc9` CI run `52096254585` green (**158 pgTAP assertions**).
+- **Implemented:**
+  - Comprehensive Account & Privacy settings page (`/account` inside `AppShell`): profile display name, preferred timezone, JSON/CSV self-service export, legal links, live obligation check, Google reauthentication trigger (`prompt: 'select_account'`), and typed-phrase deactivation/anonymization.
+  - Migration `20261228000000_privacy_and_account_lifecycle.sql` + 12-assertion `privacy_lifecycle.test.sql` (**170 total** pgTAP assertions in CI). Preserves shared financial history while anonymizing PII and rotating Realtime channels.
+  - Public, accurate `/privacy` and `/terms` pages linked from landing footer, `/sign-in`, and `/account`.
+  - Updated stale closing copy on the landing page and checked deactivated `deleted_at` profiles inside `Protected`.
+- **Honest limitations:** Final erasure of the underlying `auth.users` login row requires owner-side Supabase Admin cleanup (no `service_role` key is stored in the Worker or browser). Live authenticated multi-account checks across Phases 2.3–7 and preview redeploy await owner review.

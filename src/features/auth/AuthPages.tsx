@@ -109,12 +109,20 @@ function consumePendingJoin(): string | null {
       sessionStorage.removeItem('kinspace.pendingClaim');
       return rawClaim;
     }
+    if (sessionStorage.getItem('kinspace.reauthForDelete') === 'pending') {
+      sessionStorage.setItem('kinspace.reauthForDelete', 'done');
+      return '/account';
+    }
     return null;
   } catch {
     const rawClaim = sessionStorage.getItem('kinspace.pendingClaim');
     if (rawClaim && /^\/claim-guest\/[A-Za-z0-9_-]{20,120}$/.test(rawClaim)) {
       sessionStorage.removeItem('kinspace.pendingClaim');
       return rawClaim;
+    }
+    if (sessionStorage.getItem('kinspace.reauthForDelete') === 'pending') {
+      sessionStorage.setItem('kinspace.reauthForDelete', 'done');
+      return '/account';
     }
     return null;
   }
@@ -253,7 +261,14 @@ export function SignIn() {
         <LockKeyhole size={18} aria-hidden="true" />
         <span>
           Kinspace uses Google only to verify your identity — no passwords stored here, and no
-          unrelated workspace access.
+          unrelated workspace access.{' '}
+          <Link className="underline underline-offset-2" to="/privacy">
+            Privacy
+          </Link>{' '}
+          ·{' '}
+          <Link className="underline underline-offset-2" to="/terms">
+            Terms
+          </Link>
         </span>
       </div>
     </>
@@ -312,6 +327,27 @@ export function Protected() {
   }
   if (!session) return <Navigate to="/sign-in" replace />;
   if (failed || !profile) return <SessionProblem />;
+  if (profile.deleted_at) {
+    return (
+      <div className="auth-shell">
+        <main className="layout-container py-16 max-w-lg grid gap-4">
+          <h1>This account is deactivated.</h1>
+          <p>
+            Your profile was anonymized and removed from active workspaces. Shared financial history
+            remains preserved without your personal details.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void supabase?.auth.signOut({ scope: 'local' });
+            }}
+          >
+            Sign out
+          </Button>
+        </main>
+      </div>
+    );
+  }
   return <Outlet />;
 }
 

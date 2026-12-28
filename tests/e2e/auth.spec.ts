@@ -9,6 +9,31 @@ test('protected account and onboarding redirect a signed-out visitor', async ({ 
   const response = await page.request.get('/api/me');
   expect(response.status()).toBe(401);
   expect(response.headers()['cache-control']).toBe('no-store');
+  for (const apiPath of ['/api/me/export?format=json', '/api/me/deletion-check']) {
+    const r = await page.request.get(apiPath);
+    expect(r.status()).toBe(401);
+    expect(r.headers()['cache-control']).toBe('no-store');
+  }
+});
+
+test('privacy policy and terms pages render accessibly in light and dark themes', async ({
+  page,
+}) => {
+  for (const path of ['/privacy', '/terms']) {
+    await page.goto(path);
+    await expect(
+      page.getByRole('heading', {
+        name: path === '/privacy' ? 'Privacy Policy' : 'Terms of Service',
+      }),
+    ).toBeVisible();
+    for (const theme of ['Light', 'Dark']) {
+      await page.getByRole('button', { name: theme + ' theme' }).click();
+      await expect(page.locator('html')).toHaveCSS('color-scheme', theme.toLowerCase());
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    }
+  }
 });
 
 test('cancelled callback removes query parameters and offers retry', async ({ page }) => {

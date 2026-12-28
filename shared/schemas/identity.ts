@@ -8,6 +8,8 @@ export const authConfigSchema = z.object({
 export const profileSchema = z.object({
   id: z.uuid(),
   display_name: z.string().nullable(),
+  preferred_timezone: z.string().default('Asia/Kolkata'),
+  deleted_at: z.string().nullable().default(null),
   created_at: z.string(),
 });
 
@@ -18,9 +20,37 @@ export const profileResponseSchema = z.object({
 
 export const displayNameSchema = z
   .object({
-    display_name: z.string().trim().min(1).max(60),
+    display_name: z.string().trim().min(1).max(60).optional(),
+    preferred_timezone: z.string().trim().min(1).max(60).optional(),
+  })
+  .strict()
+  .refine(
+    (v) => v.display_name !== undefined || v.preferred_timezone !== undefined,
+    'Provide at least one field to update.',
+  );
+
+export const deletionCheckSchema = z.object({
+  owned_workspaces_count: z.number().int(),
+  open_ious_count: z.number().int(),
+  pending_settlements_count: z.number().int(),
+  pending_approvals_count: z.number().int(),
+  can_delete: z.boolean(),
+});
+
+export const deleteAccountSchema = z
+  .object({
+    confirm_phrase: z.literal('DELETE MY ACCOUNT'),
+    reason: z
+      .string()
+      .trim()
+      .max(200)
+      .transform((v) => (v.length === 0 ? null : v))
+      .nullable()
+      .optional(),
   })
   .strict();
+
+export type DeletionCheck = z.infer<typeof deletionCheckSchema>;
 
 export type Profile = z.infer<typeof profileSchema>;
 

@@ -102,3 +102,9 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 - `POST /api/workspaces/:id/announcements` & `DELETE /announcements/:annId` (owner/admin only).
 - `POST /api/workspaces/:id/polls`, `POST /polls/:pollId/vote`, `POST /polls/:pollId/close` (creator or admin; closed polls reject votes).
 - Realtime broadcasts are invalidation-only (`{ event: 'refresh', kind }`); zero message bodies, personal expenses, or IOU data ever enter channels.
+
+## Implemented Phase 7 Privacy, Export & Account Deletion API
+- `PATCH /api/me`: updates caller's `display_name` and/or `preferred_timezone`.
+- `GET /api/me/export?format=json|csv`: caller-scoped personal export (`no-store`, `nosniff`, attachment download). CSV neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) and formats exact integer INR paise.
+- `GET /api/me/deletion-check`: returns live ownership and financial obligation blocker counts.
+- `POST /api/me/delete`: validates `{ confirm_phrase: 'DELETE MY ACCOUNT', reason? }`, calls `delete_my_account`, maps stale token → `401 REAUTH_REQUIRED`, blockers → `409`, confirmation mismatch → `400`.

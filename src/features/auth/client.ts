@@ -62,14 +62,19 @@ export async function googleAvailable(signal: AbortSignal) {
   return googleOnly(await r.json());
 }
 
-export async function profileRequest(token: string, method: 'POST' | 'PATCH', name?: string) {
+export async function profileRequest(
+  token: string,
+  method: 'POST' | 'PATCH',
+  patch?: string | { display_name?: string; preferred_timezone?: string },
+) {
+  const payload = typeof patch === 'string' ? { display_name: patch } : patch;
   const response = await fetch('/api/me', {
     method,
     headers: {
       Authorization: 'Bearer ' + token,
       ...(method === 'PATCH' ? { 'Content-Type': 'application/json' } : {}),
     },
-    ...(method === 'PATCH' ? { body: JSON.stringify({ display_name: name }) } : {}),
+    ...(method === 'PATCH' ? { body: JSON.stringify(payload) } : {}),
     cache: 'no-store',
     signal: AbortSignal.timeout(12000),
   });

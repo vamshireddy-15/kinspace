@@ -19,6 +19,7 @@ type AuthState = {
   finishWelcome: () => void;
   retry: () => void;
   saveName: (name: string) => Promise<void>;
+  savePreferences: (patch: { display_name?: string; preferred_timezone?: string }) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -81,6 +82,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         saveName: async (name) => {
           if (!token || !current?.profile) throw new Error('No active profile');
           const value = await profileRequest(token, 'PATCH', name);
+          setResult((prev) => (prev?.token === token ? { ...prev, profile: value.data } : prev));
+        },
+        savePreferences: async (patch) => {
+          if (!token || !current?.profile) throw new Error('No active profile');
+          const value = await profileRequest(token, 'PATCH', patch);
           setResult((prev) => (prev?.token === token ? { ...prev, profile: value.data } : prev));
         },
       }}

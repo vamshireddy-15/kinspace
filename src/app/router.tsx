@@ -13,6 +13,20 @@ export const router = createBrowserRouter([
     HydrateFallback: MarketingLoading,
   },
   {
+    path: '/privacy',
+    lazy: async () => ({
+      Component: (await import('@/features/legal/LegalPages')).PrivacyPolicyPage,
+    }),
+    HydrateFallback: MarketingLoading,
+  },
+  {
+    path: '/terms',
+    lazy: async () => ({
+      Component: (await import('@/features/legal/LegalPages')).TermsPage,
+    }),
+    HydrateFallback: MarketingLoading,
+  },
+  {
     path: '/',
     lazy: async () => ({ Component: (await import('@/features/marketing/Landing')).Landing }),
     HydrateFallback: MarketingLoading,
@@ -56,10 +70,6 @@ export const router = createBrowserRouter([
               Component: (await import('@/features/auth/AuthPages')).Onboarding,
             }),
           },
-          {
-            path: '/account',
-            lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Account }),
-          },
         ],
       },
     ],
@@ -73,6 +83,13 @@ export const router = createBrowserRouter([
       {
         lazy: async () => ({ Component: (await import('@/features/auth/AuthPages')).Protected }),
         children: [
+          {
+            path: '/account',
+            lazy: async () => ({
+              Component: (await import('@/features/account/AccountSettingsPage'))
+                .AccountSettingsPage,
+            }),
+          },
           {
             path: '/hub',
             lazy: async () => ({ Component: (await import('@/features/workspaces/Hub')).Hub }),

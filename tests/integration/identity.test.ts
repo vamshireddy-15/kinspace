@@ -8,7 +8,13 @@ const env = {
 };
 const headers = { Authorization: 'Bearer synthetic.jwt.test', 'Content-Type': 'application/json' };
 const id = '10000000-0000-4000-8000-000000000001';
-const profile = { id, display_name: null, created_at: '2026-12-26T00:00:00Z' };
+const profile = {
+  id,
+  display_name: null,
+  preferred_timezone: 'Asia/Kolkata',
+  deleted_at: null,
+  created_at: '2026-12-26T00:00:00Z',
+};
 const user = {
   id,
   app_metadata: { provider: 'google' },
