@@ -7,6 +7,7 @@ import {
   LockKeyhole,
   LogOut,
   ShieldCheck,
+  Smartphone,
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -23,6 +24,8 @@ import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { authCallbackUrl, supabase } from '@/features/auth/client';
 import { hubNavItems } from '@/features/workspaces/Hub';
+import { clearAllOfflineItineraries } from '@/lib/offline-itinerary';
+import { canInstallPwa, promptPwaInstall, subscribePwaInstall } from '@/lib/pwa';
 import '@/features/money/money.css';
 import '@/features/workspaces/workspaces.css';
 
@@ -70,8 +73,11 @@ export function AccountSettingsPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
-  // Sign out
+  // Sign out & PWA install
   const [logoutBusy, setLogoutBusy] = useState(false);
+  const [installAvailable, setInstallAvailable] = useState(() => canInstallPwa());
+
+  useEffect(() => subscribePwaInstall(() => setInstallAvailable(canInstallPwa())), []);
 
   const loadDeletionCheck = useCallback(async () => {
     if (!token) return;
@@ -204,6 +210,7 @@ export function AccountSettingsPage() {
         return;
       }
       sessionStorage.removeItem(REAUTH_DELETE_KEY);
+      clearAllOfflineItineraries();
       await supabase?.auth.signOut({ scope: 'local' }).catch(() => undefined);
       void navigate('/sign-in', {
         replace: true,
@@ -223,6 +230,7 @@ export function AccountSettingsPage() {
     if (!supabase || logoutBusy) return;
     setLogoutBusy(true);
     try {
+      clearAllOfflineItineraries();
       await supabase.auth.signOut({ scope: 'local' });
     } finally {
       setLogoutBusy(false);
@@ -365,6 +373,34 @@ export function AccountSettingsPage() {
               </Button>
             </div>
           </Card>
+
+          {installAvailable && (
+            <Card>
+              <CardHeading>
+                <Smartphone size={18} className="inline mr-1.5" aria-hidden="true" />
+                Install Kinspace
+              </CardHeading>
+              <p className="kit-caption">
+                Add Kinspace to your home screen or desktop for faster access and opt-in read-only
+                trip itineraries. Tokens, private IOUs, personal expenses, and chat are never cached
+                offline.
+              </p>
+              <div className="hub-actions mt-2">
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    void promptPwaInstall().then((outcome) => {
+                      if (outcome === 'accepted') {
+                        notify({ kind: 'success', title: 'Kinspace installed' });
+                      }
+                    })
+                  }
+                >
+                  <Smartphone size={16} aria-hidden="true" /> Install Kinspace app
+                </Button>
+              </div>
+            </Card>
+          )}
 
           {/* DANGER ZONE: SAFE ACCOUNT DELETION */}
           <Card className="ws-danger-zone">

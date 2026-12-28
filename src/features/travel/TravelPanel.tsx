@@ -5,6 +5,8 @@ import {
   CalendarDays,
   Check,
   CheckSquare,
+  CloudOff,
+  Download,
   ExternalLink,
   LockKeyhole,
   MapPin,
@@ -34,6 +36,12 @@ import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { formatEditableInr } from '@/features/money/ExpenseSplitFields';
 import { springSnappy } from '@/lib/motion';
+import {
+  getOfflineItinerary,
+  removeOfflineItinerary,
+  saveOfflineItinerary,
+  type OfflineItinerarySnapshot,
+} from '@/lib/offline-itinerary';
 import { WorkspaceApiError } from '../workspaces/api';
 import {
   addChecklistItem,
@@ -79,6 +87,8 @@ function safeExternalUrl(url: string | null): string | null {
 export function TravelPanel({
   token,
   workspaceId,
+  workspaceName,
+  userId,
   isAdmin,
   isArchived,
   onOpenExpenses,
@@ -86,6 +96,8 @@ export function TravelPanel({
 }: {
   token: string;
   workspaceId: string;
+  workspaceName?: string | undefined;
+  userId?: string | undefined;
   isAdmin: boolean;
   isArchived: boolean;
   onOpenExpenses?: () => void;
@@ -96,6 +108,10 @@ export function TravelPanel({
   const [subTab, setSubTab] = useState<TravelSubTab>('board');
   const [data, setData] = useState<TravelSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [offlineCopy, setOfflineCopy] = useState<OfflineItinerarySnapshot | null>(() =>
+    userId ? getOfflineItinerary(userId, workspaceId) : null,
+  );
+  const [usingOfflineFallback, setUsingOfflineFallback] = useState(false);
 
   // Trip details dialog
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -145,18 +161,118 @@ export function TravelPanel({
   const [pAmount, setPAmount] = useState('');
   const [pNote, setPNote] = useState('');
 
+  const buildOfflineSnapshot = useCallback(
+    (snapshot: TravelSnapshot): OfflineItinerarySnapshot | null => {
+      if (!userId) return null;
+      return {
+        user_id: userId,
+        workspace_id: workspaceId,
+        workspace_name: workspaceName ?? 'Trip workspace',
+        saved_at: new Date().toISOString(),
+        origin: snapshot.details?.origin ?? null,
+        destinations: [...(snapshot.details?.destinations ?? [])],
+        start_date: snapshot.details?.start_date ?? null,
+        end_date: snapshot.details?.end_date ?? null,
+        days: snapshot.days.map((day) => ({
+          id: day.id,
+          day_number: day.day_number,
+          day_date: day.day_date,
+          city: day.city,
+          title: day.title,
+        })),
+        items: snapshot.items.map((item) => ({
+          id: item.id,
+          day_id: item.day_id,
+          title: item.title,
+          start_time: item.start_time,
+          end_time: item.end_time,
+          note: item.note,
+          status: item.status,
+        })),
+      };
+    },
+    [userId, workspaceId, workspaceName],
+  );
+
   const load = useCallback(async () => {
     setError(null);
+    setUsingOfflineFallback(false);
     try {
-      setData(await getTravelSnapshot(token, workspaceId));
+      const fresh = await getTravelSnapshot(token, workspaceId);
+      setData(fresh);
+      if (userId) {
+        const existing = getOfflineItinerary(userId, workspaceId);
+        if (existing) {
+          const updated = buildOfflineSnapshot(fresh);
+          if (updated) {
+            saveOfflineItinerary(updated);
+            setOfflineCopy(updated);
+          }
+        }
+      }
     } catch (err) {
+      // Never serve an offline copy if the server explicitly revoked/denied access.
+      if (
+        userId &&
+        err instanceof WorkspaceApiError &&
+        (err.status === 401 || err.status === 403 || err.status === 404)
+      ) {
+        removeOfflineItinerary(userId, workspaceId);
+        setOfflineCopy(null);
+        setError(err.message);
+        return;
+      }
+      if (userId) {
+        const cached = getOfflineItinerary(userId, workspaceId);
+        if (cached) {
+          setOfflineCopy(cached);
+          setUsingOfflineFallback(true);
+          return;
+        }
+      }
       setError(err instanceof WorkspaceApiError ? err.message : 'Could not load trip planner.');
     }
-  }, [token, workspaceId]);
+  }, [token, workspaceId, userId, buildOfflineSnapshot]);
 
   useEffect(() => {
+    setOfflineCopy(userId ? getOfflineItinerary(userId, workspaceId) : null);
+    setUsingOfflineFallback(false);
     void load();
-  }, [load]);
+  }, [load, userId, workspaceId]);
+
+  useEffect(() => {
+    if (!usingOfflineFallback) return;
+    const handleOnline = () => {
+      void load();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [usingOfflineFallback, load]);
+
+  function handleSaveOffline() {
+    if (!data || !userId) return;
+    const snap = buildOfflineSnapshot(data);
+    if (!snap) return;
+    saveOfflineItinerary(snap);
+    const verified = getOfflineItinerary(userId, workspaceId);
+    setOfflineCopy(verified);
+    notify(
+      verified
+        ? { kind: 'success', title: 'Itinerary saved for read-only offline viewing' }
+        : { kind: 'error', title: 'Could not save offline copy on this device' },
+    );
+  }
+
+  function handleRemoveOffline() {
+    if (!userId) return;
+    removeOfflineItinerary(userId, workspaceId);
+    setOfflineCopy(null);
+    if (usingOfflineFallback) {
+      setUsingOfflineFallback(false);
+      setError('You are offline and removed the saved itinerary copy.');
+    }
+    notify({ kind: 'success', title: 'Offline itinerary removed' });
+  }
 
   function openEditDetails() {
     const d = data?.details;
@@ -319,6 +435,107 @@ export function TravelPanel({
     } catch (err) {
       notify({ kind: 'error', title: err instanceof Error ? err.message : 'Could not save' });
     }
+  }
+
+  if (usingOfflineFallback && offlineCopy) {
+    const savedRoute = [offlineCopy.origin, ...offlineCopy.destinations].filter(Boolean);
+    return (
+      <Card>
+        <div className="money-head-row">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="ws-role-pill ws-role-admin" role="status">
+                <CloudOff size={13} aria-hidden="true" /> Offline copy · Read-only
+              </span>
+              <span className="money-meta tabular-nums">
+                Saved {new Date(offlineCopy.saved_at).toLocaleString('en-IN')}
+              </span>
+            </div>
+            <CardHeading>{offlineCopy.workspace_name} itinerary</CardHeading>
+            {savedRoute.length > 0 && <p className="kit-caption">{savedRoute.join(' → ')}</p>}
+            {offlineCopy.start_date && (
+              <p className="money-meta tabular-nums">
+                {offlineCopy.start_date}
+                {offlineCopy.end_date ? ` → ${offlineCopy.end_date}` : ''}
+              </p>
+            )}
+          </div>
+          <div className="money-actions">
+            <Button variant="outline" onClick={() => void load()}>
+              Retry connection
+            </Button>
+            <Button variant="ghost" onClick={handleRemoveOffline}>
+              Remove offline copy
+            </Button>
+          </div>
+        </div>
+        <p className="kit-caption">
+          Showing only route, days, and stops saved on this device. Budgets, expenses, chat,
+          personal lists, and IOUs are never stored offline.
+        </p>
+        {offlineCopy.days.length === 0 ? (
+          <Feedback
+            kind="empty"
+            title="No itinerary days saved"
+            description="Reconnect to add stops and refresh your offline copy."
+          />
+        ) : (
+          <div className="travel-stack">
+            {offlineCopy.days.map((day) => {
+              const dayItems = offlineCopy.items.filter((i) => i.day_id === day.id);
+              return (
+                <section key={day.id} className="travel-day-card">
+                  <p className="money-title">
+                    Day {day.day_number}: {day.title}
+                  </p>
+                  <div className="money-meta tabular-nums">
+                    {day.day_date && <span>{day.day_date}</span>}
+                    {day.city && <span className="ws-role-pill">{day.city}</span>}
+                  </div>
+                  {dayItems.length === 0 ? (
+                    <p className="kit-caption">No activities scheduled.</p>
+                  ) : (
+                    <ol className="travel-timeline">
+                      {dayItems.map((it) => (
+                        <li key={it.id} className="travel-timeline-item">
+                          <span
+                            className={`travel-timeline-dot ${
+                              it.status === 'completed'
+                                ? 'is-done'
+                                : it.status === 'skipped'
+                                  ? 'is-skipped'
+                                  : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p
+                              className={`money-title ${it.status === 'skipped' ? 'line-through opacity-70' : ''}`}
+                            >
+                              {it.title}
+                            </p>
+                            <div className="money-meta tabular-nums">
+                              {(it.start_time || it.end_time) && (
+                                <span className="ws-role-pill">
+                                  {it.start_time ?? '—'}
+                                  {it.end_time ? `–${it.end_time}` : ''}
+                                </span>
+                              )}
+                              <span className="ws-role-pill">{it.status}</span>
+                            </div>
+                            {it.note && <p className="kit-caption mt-1">{it.note}</p>}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+    );
   }
 
   if (error) {
@@ -654,77 +871,104 @@ export function TravelPanel({
       {subTab === 'itinerary' && (
         <Card>
           <div className="money-head-row">
-            <CardHeading>Day-by-day itinerary</CardHeading>
-            {!isArchived && (
-              <Dialog open={dayOpen} onOpenChange={setDayOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    onClick={() => setDayNum(String((data.days.at(-1)?.day_number ?? 0) + 1))}
-                  >
-                    <Plus size={16} aria-hidden="true" /> Add day
+            <div>
+              <CardHeading>Day-by-day itinerary</CardHeading>
+              {userId && (
+                <p className="kit-caption">
+                  Optional offline copy saves route, days, and stops read-only on this device. Never
+                  saves budgets, expenses, chat, personal items, or IOUs.
+                </p>
+              )}
+            </div>
+            <div className="money-actions">
+              {userId &&
+                (offlineCopy ? (
+                  <Button variant="outline" onClick={handleRemoveOffline}>
+                    <CloudOff size={15} aria-hidden="true" />
+                    Saved offline · Remove
                   </Button>
-                </DialogTrigger>
-                <DialogContent
-                  title="Add itinerary day"
-                  description="Organize your trip chronologically across one or more cities."
-                >
-                  <form className="ws-form" onSubmit={(e) => void handleAddDay(e)}>
-                    <div className="ws-form-row">
-                      <Field label="Day number">
+                ) : (
+                  <Button variant="outline" onClick={handleSaveOffline}>
+                    <Download size={15} aria-hidden="true" /> Save offline
+                  </Button>
+                ))}
+              {!isArchived && (
+                <Dialog open={dayOpen} onOpenChange={setDayOpen}>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      onClick={() => setDayNum(String((data.days.at(-1)?.day_number ?? 0) + 1))}
+                    >
+                      <Plus size={16} aria-hidden="true" /> Add day
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent
+                    title="Add itinerary day"
+                    description="Organize your trip chronologically across one or more cities."
+                  >
+                    <form className="ws-form" onSubmit={(e) => void handleAddDay(e)}>
+                      <div className="ws-form-row">
+                        <Field label="Day number">
+                          {(attrs) => (
+                            <Input
+                              {...attrs}
+                              type="number"
+                              min={1}
+                              max={90}
+                              value={dayNum}
+                              onChange={(e) => setDayNum(e.target.value)}
+                            />
+                          )}
+                        </Field>
+                        <Field label="Date (optional)">
+                          {(attrs) => (
+                            <Input
+                              {...attrs}
+                              type="date"
+                              value={dayDate}
+                              onChange={(e) => setDayDate(e.target.value)}
+                            />
+                          )}
+                        </Field>
+                      </div>
+                      <Field label="Title">
                         {(attrs) => (
                           <Input
                             {...attrs}
-                            type="number"
-                            min={1}
-                            max={90}
-                            value={dayNum}
-                            onChange={(e) => setDayNum(e.target.value)}
+                            value={dayTitle}
+                            onChange={(e) => setDayTitle(e.target.value)}
+                            placeholder="e.g., Arrival & White Town"
                           />
                         )}
                       </Field>
-                      <Field label="Date (optional)">
+                      <Field label="City (optional)">
                         {(attrs) => (
                           <Input
                             {...attrs}
-                            type="date"
-                            value={dayDate}
-                            onChange={(e) => setDayDate(e.target.value)}
+                            value={dayCity}
+                            onChange={(e) => setDayCity(e.target.value)}
+                            placeholder="Pondicherry"
                           />
                         )}
                       </Field>
-                    </div>
-                    <Field label="Title">
-                      {(attrs) => (
-                        <Input
-                          {...attrs}
-                          value={dayTitle}
-                          onChange={(e) => setDayTitle(e.target.value)}
-                          placeholder="e.g., Arrival & White Town"
-                        />
-                      )}
-                    </Field>
-                    <Field label="City (optional)">
-                      {(attrs) => (
-                        <Input
-                          {...attrs}
-                          value={dayCity}
-                          onChange={(e) => setDayCity(e.target.value)}
-                          placeholder="Pondicherry"
-                        />
-                      )}
-                    </Field>
-                    <div className="ws-dialog-actions">
-                      <Button variant="ghost" onClick={() => setDayOpen(false)}>
-                        Cancel
-                      </Button>
-                      <Button type="submit">Save day</Button>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
-            )}
+                      <div className="ws-dialog-actions">
+                        <Button variant="ghost" onClick={() => setDayOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button type="submit">Save day</Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </div>
           </div>
+          {userId && offlineCopy && (
+            <p className="money-meta tabular-nums mb-2">
+              <CloudOff size={13} className="inline mr-1" aria-hidden="true" />
+              Last saved on this device: {new Date(offlineCopy.saved_at).toLocaleString('en-IN')}
+            </p>
+          )}
 
           {data.days.length === 0 ? (
             <Feedback

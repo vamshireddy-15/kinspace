@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router';
 import { ToastProvider } from './components/ui/toast';
 import { router } from './app/router';
 import { ThemeProvider } from './app/ThemeProvider';
+import { initPwaInstallListener, registerServiceWorker } from './lib/pwa';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles/tailwind.css';
@@ -12,6 +13,9 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/landing.css';
 import './styles/ui-kit.css';
+
+initPwaInstallListener();
+registerServiceWorker();
 
 const loadMotionFeatures = () => import('./lib/motion-features').then((mod) => mod.default);
 

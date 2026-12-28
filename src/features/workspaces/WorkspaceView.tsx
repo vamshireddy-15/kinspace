@@ -670,6 +670,8 @@ export function WorkspaceView() {
               <TravelPanel
                 token={token}
                 workspaceId={ws.id}
+                workspaceName={ws.name}
+                userId={session?.user.id ?? ''}
                 isAdmin={isAdmin}
                 isArchived={isArchived}
                 onOpenExpenses={() => setTab('expenses')}

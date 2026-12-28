@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { Profile } from '../../../shared/schemas/identity';
+import { clearAllOfflineItineraries } from '@/lib/offline-itinerary';
 import { bootstrapProfile, profileRequest, supabase } from './client';
 
 type Result = {
@@ -34,11 +35,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [result, setResult] = useState<Result | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [welcomed, setWelcomed] = useState<string | null>(null);
+  const prevUserIdRef = useRef<string | null>(null);
   useEffect(() => {
     if (!supabase) return;
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, next) => {
+      const nextUserId = next?.user.id ?? null;
+      const prevUserId = prevUserIdRef.current;
+      // Clear user-scoped offline itineraries immediately on sign-out or account switch.
+      if ((!nextUserId && prevUserId) || (nextUserId && prevUserId && nextUserId !== prevUserId)) {
+        clearAllOfflineItineraries();
+      }
+      prevUserIdRef.current = nextUserId;
       setSession(next);
       if (!next) {
         setResult(null);

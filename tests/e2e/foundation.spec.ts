@@ -24,6 +24,29 @@ test('API routes do not fall through to SPA HTML', async ({ request }) => {
   }
 });
 
+test('PWA manifest and hardened service worker are served cleanly', async ({ request }) => {
+  const manifestRes = await request.get('/manifest.webmanifest');
+  expect(manifestRes.status()).toBe(200);
+  const manifest = (await manifestRes.json()) as {
+    start_url: string;
+    display: string;
+    icons: { src: string; sizes: string; purpose?: string }[];
+  };
+  expect(manifest.start_url).toBe('/hub');
+  expect(manifest.display).toBe('standalone');
+  expect(
+    manifest.icons.some((icon) => icon.src === '/kinspace-icon.png' && icon.sizes === '512x512'),
+  ).toBe(true);
+
+  const swRes = await request.get('/sw.js');
+  expect(swRes.status()).toBe(200);
+  const swText = await swRes.text();
+  expect(swText).toContain("url.pathname.startsWith('/api')");
+  expect(swText).toContain("url.pathname.startsWith('/auth/callback')");
+  expect(swText).toContain("req.headers.has('authorization')");
+  expect(swText).toContain('url.origin !== self.location.origin');
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`foundation is usable by keyboard in ${colorScheme} theme`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });

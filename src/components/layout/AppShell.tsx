@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { springSnappy } from '@/lib/motion';
 import { Brand } from './Brand';
+import { NetworkStatusBanner } from './NetworkStatusBanner';
 import { ThemeControl } from './ThemeControl';
 
 export type NavigationItem = {
@@ -81,6 +82,7 @@ export function AppShell({
         </div>
       </header>
       <main id="app-main" className="app-main" tabIndex={-1}>
+        <NetworkStatusBanner />
         {children ?? <Outlet />}
       </main>
       <div className="app-mobile-nav">{navigation('Bottom navigation', 'mobile')}</div>

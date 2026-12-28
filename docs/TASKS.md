@@ -274,3 +274,15 @@ Next: run the README install command in ordinary Windows PowerShell with the por
   - Public, accurate `/privacy` and `/terms` pages linked from landing footer, `/sign-in`, and `/account`.
   - Updated stale closing copy on the landing page and checked deactivated `deleted_at` profiles inside `Protected`.
 - **Honest limitations:** Final erasure of the underlying `auth.users` login row requires owner-side Supabase Admin cleanup (no `service_role` key is stored in the Worker or browser). Live authenticated multi-account checks across Phases 2.3–7 and preview redeploy await owner review.
+
+## Phase 7.2 — Installable PWA & Opt-In Read-Only Offline Itineraries (28 December 2026)
+
+- **Prior Phase 7 verification:** Commit `504708d` passed GitHub Actions run **`52262460911`** (`database` `161619454267`, `verify` `161619454676`, **170 pgTAP assertions**). `20261228000000_privacy_and_account_lifecycle.sql` applied and RPC grants verified (`anon_exec=false`, `auth_exec=true`) strictly on `kinspace-dev` (`shrmhiyvmlifzfldlbnv`); `kinspace-preview` (`uverrrpbkxytibhkyusl`) remains untouched on 9 migrations.
+- **Implemented:**
+  - Installable web app manifest (`public/manifest.webmanifest`, `512x512` `any`/`maskable` PNG icon + SVG favicon, `start_url: "/hub"`, `display: "standalone"`) and mobile meta tags in `index.html`.
+  - Hardened static-shell service worker (`public/sw.js`, registered in production builds only, `no-cache` headers in `public/_headers` for `/sw.js` and `/manifest.webmanifest`): network-first HTML navigation, cache-first immutable assets, deletes outdated `kinspace-shell-*` caches, and refuses `/api/*`, cross-origin/Supabase, `/auth/callback`, non-GET, and `Authorization` requests.
+  - Opt-in, user-scoped, read-only offline trip itinerary storage (`src/lib/offline-itinerary.ts`) with runtime field allowlisting (route, days, stops only — strips budgets, expenses, chat, personal items, IOUs, and tokens).
+  - Save/Remove offline controls and read-only fallback inside `TravelPanel.tsx` (auto-refreshes when online, deletes copy immediately on `401/403/404` server denial, auto-retries when back online).
+  - `NetworkStatusBanner.tsx` inside `AppShell.tsx` for persistent offline notice and transient connection-restored confirmation.
+  - Immediate `clearAllOfflineItineraries()` on logout, account switching (`AuthProvider.tsx`), and account deactivation (`AccountSettingsPage.tsx`); optional `Install Kinspace app` action shown when `beforeinstallprompt` fires.
+- **Honest limitations:** Real mobile home-screen install testing (Android Chrome / iOS Safari) and two-account offline/revocation manual checks remain pending. Do not redeploy `kinspace-preview` until approved.

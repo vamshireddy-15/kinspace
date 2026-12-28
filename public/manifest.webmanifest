@@ -1,0 +1,30 @@
+{
+  "name": "Kinspace — Life, better together.",
+  "short_name": "Kinspace",
+  "description": "Shared living, group travel planning, and private one-to-one IOUs.",
+  "start_url": "/hub",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F7F1",
+  "theme_color": "#18443A",
+  "icons": [
+    {
+      "src": "/kinspace-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/kinspace-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/kinspace-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
