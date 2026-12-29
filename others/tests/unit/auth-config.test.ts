@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   authConfigSchema,
-  googleOnly,
+  availableAuthMethods,
+  unavailableAuthMethods,
   developmentCallback,
   resolveAuthCallback,
 } from '../../shared/schemas/identity';
@@ -19,21 +20,36 @@ describe('Auth configuration', () => {
       authConfigSchema.safeParse({ ...config, url: 'http://synthetic.supabase.co' }).success,
     ).toBe(false);
   });
-  it('requires Google exclusively and signup enabled', () => {
+  it('permits only Google and email and retains existing login when signup is disabled', () => {
     const settings = {
       external: { google: true, email: false, phone: false, anonymous: false },
       disable_signup: false,
     };
-    expect(googleOnly(settings)).toBe(true);
-    expect(googleOnly({ ...settings, external: { ...settings.external, github: true } })).toBe(
-      false,
+    expect(availableAuthMethods(settings)).toEqual({ google: true, email: false, signup: true });
+    expect(
+      availableAuthMethods({ ...settings, external: { ...settings.external, email: true } }),
+    ).toEqual({ google: true, email: true, signup: true });
+    expect(
+      availableAuthMethods({
+        ...settings,
+        external: { ...settings.external, google: false, email: true },
+      }),
+    ).toEqual({ google: false, email: true, signup: true });
+    expect(
+      availableAuthMethods({ ...settings, external: { ...settings.external, github: true } }),
+    ).toEqual(unavailableAuthMethods);
+    expect(
+      availableAuthMethods({ ...settings, external: { ...settings.external, anonymous: true } }),
+    ).toEqual(unavailableAuthMethods);
+    expect(availableAuthMethods({ ...settings, passkeys_enabled: true })).toEqual(
+      unavailableAuthMethods,
     );
-    expect(googleOnly({ ...settings, external: { ...settings.external, email: true } })).toBe(
-      false,
-    );
-    expect(googleOnly({ ...settings, passkeys_enabled: true })).toBe(false);
-    expect(googleOnly({ ...settings, disable_signup: true })).toBe(false);
-    expect(googleOnly({})).toBe(false);
+    expect(availableAuthMethods({ ...settings, disable_signup: true })).toEqual({
+      google: true,
+      email: false,
+      signup: false,
+    });
+    expect(availableAuthMethods({})).toEqual(unavailableAuthMethods);
   });
   it('resolves strict development and HTTPS preview callbacks', () => {
     expect(developmentCallback).toBe('http://127.0.0.1:5173/auth/callback');

@@ -13,7 +13,7 @@ import {
   updateItineraryItemSchema,
   upsertTripDetailsSchema,
 } from '../../others/shared/schemas/travel';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const travel = new Hono<{ Bindings: WorkerBindings }>();
@@ -77,7 +77,7 @@ function normalizeCategoryBudgets(raw: unknown): Record<string, string> {
 // GET /api/workspaces/:id/travel — single parallel snapshot with derived budget vs actual
 // Never mixes personal_trip_expenses into shared_actual_minor or balances.
 travel.get('/:id/travel', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -225,7 +225,7 @@ travel.get('/:id/travel', async (c) => {
 });
 
 travel.put('/:id/travel/details', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -251,7 +251,7 @@ travel.put('/:id/travel/details', async (c) => {
 });
 
 travel.post('/:id/travel/places', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -284,7 +284,7 @@ travel.post('/:id/travel/places', async (c) => {
 });
 
 travel.post('/:id/travel/places/:placeId/vote', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const placeId = uuidParam.safeParse(c.req.param('placeId'));
@@ -302,7 +302,7 @@ travel.post('/:id/travel/places/:placeId/vote', async (c) => {
 });
 
 travel.patch('/:id/travel/places/:placeId/status', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const placeId = uuidParam.safeParse(c.req.param('placeId'));
@@ -323,7 +323,7 @@ travel.patch('/:id/travel/places/:placeId/status', async (c) => {
 });
 
 travel.post('/:id/travel/itinerary/days', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -345,7 +345,7 @@ travel.post('/:id/travel/itinerary/days', async (c) => {
 });
 
 travel.post('/:id/travel/itinerary/items', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -370,7 +370,7 @@ travel.post('/:id/travel/itinerary/items', async (c) => {
 });
 
 travel.patch('/:id/travel/itinerary/items/:itemId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const itemId = uuidParam.safeParse(c.req.param('itemId'));
@@ -395,7 +395,7 @@ travel.patch('/:id/travel/itinerary/items/:itemId', async (c) => {
 });
 
 travel.post('/:id/travel/itinerary/items/:itemId/reorder', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const itemId = uuidParam.safeParse(c.req.param('itemId'));
@@ -416,7 +416,7 @@ travel.post('/:id/travel/itinerary/items/:itemId/reorder', async (c) => {
 });
 
 travel.post('/:id/travel/checklists', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -438,7 +438,7 @@ travel.post('/:id/travel/checklists', async (c) => {
 });
 
 travel.patch('/:id/travel/checklists/:itemId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const itemId = uuidParam.safeParse(c.req.param('itemId'));
@@ -460,7 +460,7 @@ travel.patch('/:id/travel/checklists/:itemId', async (c) => {
 
 // Owner-only personal travel expenses (RLS + RPC enforce auth.uid() strictly)
 travel.post('/:id/travel/personal-expenses', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -484,7 +484,7 @@ travel.post('/:id/travel/personal-expenses', async (c) => {
 });
 
 travel.delete('/:id/travel/personal-expenses/:expenseId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const expId = uuidParam.safeParse(c.req.param('expenseId'));

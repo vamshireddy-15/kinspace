@@ -316,3 +316,9 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 - **`kinspace-dev` & `kinspace-preview` synced:** Both projects now carry all **11/11 migrations** (`20261226000000` → `20261228010000`). Pre-migration backup & rollback SQL saved in ignored `.local/`. Preview data preserved (`profiles=4`, `workspaces=1`, `members=2`, `messages=1`), `34/34` RLS enabled, `0` anon-readable, Auth `google=True, email=False`.
 - **Deployed Worker:** `https://kinspace-preview.vamshireddy1512.workers.dev` (Version ID **`1da0efda-1844-4bfd-9bc4-65c7774623ca`**; rollback `ab12ea06-5694-43ef-9312-5948e0de68cd`). All live HTTPS, API (`401`/`404`/`200`), anon REST (`401`), PWA manifest/SW (`no-cache`), desktop & mobile Playwright checks passed (see `others/docs/DEPLOYMENT.md` Section 8).
 - **Release status:** **Not yet marked production-ready** pending owner-executed multi-account Google OAuth tests and physical Android/iOS PWA install & offline itinerary verification.
+
+## Email/password sign-in (owner-requested extension)
+
+- Local implementation: Google and email provider availability, password sign-in, signup confirmation, PKCE password reset, verified-email middleware, updated account and privacy copy.
+- Local verification: strict typecheck, lint, Prettier, 78 unit/integration tests and production/preview builds passed. Static preview browser smoke with synthetic Auth responses passed at 1440px and 390px in light and dark themes (Google stays enabled, password visibility, rejected email login, registration password minimum and recovery request). Full Playwright suite was not rerun because local Worker startup failed. No live email was sent.
+- Pending: hosted development provider/SMTP configuration, real confirmation/recovery/identity-linking acceptance and public rollout. Keep preview email disabled until the compatible Worker and frontend are deployed and SMTP is configured. Existing release evidence above is historical.

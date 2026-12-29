@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import {
   authConfigSchema,
-  googleOnly,
+  availableAuthMethods,
+  unavailableAuthMethods,
   profileResponseSchema,
   resolveAuthCallback,
 } from '../../../others/shared/schemas/identity';
@@ -50,16 +51,16 @@ export const supabase = authConfig
     })
   : null;
 
-export async function googleAvailable(signal: AbortSignal) {
+export async function fetchAuthMethods(signal: AbortSignal) {
   if (!authConfig || !authCallbackUrl || location.origin !== new URL(authCallbackUrl).origin)
-    return false;
+    return unavailableAuthMethods;
   const r = await fetch(authConfig.url + '/auth/v1/settings', {
     headers: { apikey: authConfig.key },
     signal,
     cache: 'no-store',
   });
-  if (!r.ok) return false;
-  return googleOnly(await r.json());
+  if (!r.ok) return unavailableAuthMethods;
+  return availableAuthMethods(await r.json());
 }
 
 export async function profileRequest(
@@ -97,14 +98,27 @@ export function bootstrapProfile(token: string) {
   return promise;
 }
 
-let exchange: { code: string; promise: Promise<boolean> } | null = null;
-export function exchangeOnce(code: string) {
-  if (!supabase) return Promise.resolve(false);
+type ExchangeResult = { userId: string; recovery: boolean } | null;
+let exchange: { code: string; promise: Promise<ExchangeResult> } | null = null;
+export function exchangeOnce(code: string): Promise<ExchangeResult> {
+  if (!supabase) return Promise.resolve(null);
   if (exchange?.code === code) return exchange.promise;
-  const promise = supabase.auth.exchangeCodeForSession(code).then(
-    ({ data, error }) => !error && !!data.session,
-    () => false,
-  );
+  let recoveryUserId: string | undefined;
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') recoveryUserId = session?.user.id;
+  });
+  const promise = supabase.auth
+    .exchangeCodeForSession(code)
+    .then(
+      ({ data, error }) =>
+        !error && data.session
+          ? { userId: data.session.user.id, recovery: recoveryUserId === data.session.user.id }
+          : null,
+      () => null,
+    )
+    .finally(() => subscription.unsubscribe());
   exchange = { code, promise };
   return promise;
 }

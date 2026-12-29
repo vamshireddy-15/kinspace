@@ -59,9 +59,11 @@ export function PrivacyPolicyPage() {
           2. Authentication & data minimization
         </h2>
         <p>
-          Sign-in uses Google OAuth via Supabase Auth (PKCE). Kinspace never collects or stores
-          account passwords, strips Google provider tokens from browser storage, and does not access
-          Gmail, Contacts, Drive, or other Google APIs.
+          Sign-in uses Google OAuth (PKCE) or email and password through Supabase Auth when enabled.
+          Email addresses and password hashes are managed by Supabase Auth; passwords are not stored
+          in Kinspace profiles or sent to the Kinspace Worker. Kinspace strips Google provider
+          tokens from browser storage and does not access Gmail, Contacts, Drive, or other Google
+          APIs.
         </p>
       </section>
 

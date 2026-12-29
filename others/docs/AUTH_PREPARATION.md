@@ -57,3 +57,17 @@ See TASKS.md for current evidence and pending acceptance. No further migration, 
 - Owner completed and confirmed **all 9 manual Google OAuth checks passing** (cancelled flow recovery, Account A first login, automatic profile bootstrap, onboarding save, refresh persistence, logout redirects, returning login skipping onboarding with 1 profile row, Account B skip with 2 total rows, browser isolation, and `390px` mobile light/dark).
 - Authenticated cross-account read/update RLS isolation is verified in CI by the green `database` pgTAP job (`51966898617` / `160672641322`, 12 assertions in `supabase/tests/database/profiles.test.sql`). Direct live hosted HTTP cross-account JWT probes were not run by the agent because real user session tokens and UUIDs are never requested in chat.
 - Phase 2.2 is ready for owner acceptance gate review; no Phase 2.3 workspace code or production deployment authorized.
+
+## Email and password extension — 29 December 2026
+
+Owner approved adding email/password alongside Google. The previous Google-only settings and test results above are historical. The browser checks enabled providers and exposes email sign-in, account creation (when signup is enabled), confirmation links, and password recovery through Supabase Auth; the shared PKCE callback branches on the SDK recovery result. Passwords are transmitted directly to Supabase Auth, never to the Kinspace Worker, and are not stored in app tables or logged. Existing Google users retain their IDs; do not recreate accounts or manually merge identities.
+
+Before enabling email on either project:
+
+- Confirm that the updated Worker and browser bundle are deployed to that environment (old code rejects email and disables Google when email is enabled). Test in development first.
+- Supabase Auth > Sign In / Providers > Email: enable Email provider, keep **Confirm email** enabled, minimum password length at least 10, secure email change enabled. Keep phone/anonymous/other providers and manual linking disabled. Do not disable email confirmation to work around email delivery.
+- Configure custom SMTP for public addresses. Supabase's built-in SMTP is limited to project team addresses and is not intended for public production delivery. See https://supabase.com/docs/guides/auth/auth-smtp. Use verified sender domain and store SMTP credentials only in Supabase dashboard. No paid service or account configuration is implied.
+- Site URL and exact /auth/callback redirect must match current canonical app origin. With default PKCE confirmation/recovery links users must open the email in the browser that requested it. Do not add wildcard redirects.
+- Test confirmed registration, unconfirmed login denial, wrong password, duplicate signup privacy, recovery link expiry/reuse, new-password login, Google sign-in with email provider enabled, same-email automatic linking, invite continuation and RLS across two verified email/Google accounts. Test account deactivation after fresh sign-in; original database freshness check is based on token age, not proof of a password challenge.
+
+This extension is local only until reviewed; no hosted Auth settings or migrations were changed.

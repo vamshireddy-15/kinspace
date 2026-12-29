@@ -78,7 +78,10 @@ export function resolveAuthCallback(configuredOrigin?: string): string | null {
   }
 }
 
-export function googleOnly(settings: unknown): boolean {
+export type AuthMethods = { google: boolean; email: boolean; signup: boolean };
+export const unavailableAuthMethods: AuthMethods = { google: false, email: false, signup: false };
+
+export function availableAuthMethods(settings: unknown): AuthMethods {
   const parsed = z
     .object({
       external: z.record(z.string(), z.boolean()),
@@ -87,15 +90,21 @@ export function googleOnly(settings: unknown): boolean {
       passkeys_enabled: z.boolean().optional(),
     })
     .safeParse(settings);
-  if (!parsed.success) return false;
+  if (!parsed.success) return unavailableAuthMethods;
   const { external, disable_signup, saml_enabled, passkeys_enabled } = parsed.data;
-  return (
-    external.google === true &&
-    external.email === false &&
-    external.phone === false &&
-    Object.entries(external).every(([provider, enabled]) => provider === 'google' || !enabled) &&
-    !disable_signup &&
-    !saml_enabled &&
-    !passkeys_enabled
-  );
+  if (
+    saml_enabled ||
+    passkeys_enabled ||
+    Object.entries(external).some(
+      ([provider, enabled]) => enabled && provider !== 'google' && provider !== 'email',
+    )
+  )
+    return unavailableAuthMethods;
+  return {
+    google: external.google === true,
+    email: external.email === true,
+    signup: !disable_signup,
+  };
 }
+
+export const newPasswordMinLength = 10;

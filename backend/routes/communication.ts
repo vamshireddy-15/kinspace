@@ -7,7 +7,7 @@ import {
   sendMessageSchema,
   votePollSchema,
 } from '../../others/shared/schemas/communication';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const communication = new Hono<{ Bindings: WorkerBindings }>();
@@ -56,7 +56,7 @@ function mapCommError(error: { code?: string; message?: string }): {
 
 // GET /api/workspaces/:id/chat?before=<ISO timestamp>
 communication.get('/:id/chat', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -187,7 +187,7 @@ communication.get('/:id/chat', async (c) => {
 });
 
 communication.post('/:id/chat/messages', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -208,7 +208,7 @@ communication.post('/:id/chat/messages', async (c) => {
 });
 
 communication.post('/:id/chat/read', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -224,7 +224,7 @@ communication.post('/:id/chat/read', async (c) => {
 });
 
 communication.post('/:id/announcements', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -245,7 +245,7 @@ communication.post('/:id/announcements', async (c) => {
 });
 
 communication.delete('/:id/announcements/:annId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const annId = uuidParam.safeParse(c.req.param('annId'));
@@ -263,7 +263,7 @@ communication.delete('/:id/announcements/:annId', async (c) => {
 });
 
 communication.post('/:id/polls', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -283,7 +283,7 @@ communication.post('/:id/polls', async (c) => {
 });
 
 communication.post('/:id/polls/:pollId/vote', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const pollId = uuidParam.safeParse(c.req.param('pollId'));
@@ -304,7 +304,7 @@ communication.post('/:id/polls/:pollId/vote', async (c) => {
 });
 
 communication.post('/:id/polls/:pollId/close', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const pollId = uuidParam.safeParse(c.req.param('pollId'));

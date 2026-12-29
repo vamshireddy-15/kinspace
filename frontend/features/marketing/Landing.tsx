@@ -41,7 +41,7 @@ const ribbonItems = [
 const faq = [
   [
     'Is Kinspace available to use yet?',
-    'Kinspace is in early access. Google sign-in, shared workspaces, expense splitting, Shared Living tools, Group Travel planning, private workspace chat, Private IOUs, and account export/deactivation are implemented against an isolated preview database. The interactive walkthrough on this page uses sample local data only.',
+    'Kinspace is in early access. Google and email sign-in, shared workspaces, expense splitting, Shared Living tools, Group Travel planning, private workspace chat, Private IOUs, and account export/deactivation are implemented against an isolated preview database. The interactive walkthrough on this page uses sample local data only.',
   ],
   [
     'Can I pay someone through Kinspace?',
@@ -424,9 +424,9 @@ export function Landing() {
               <div>
                 <h2>Ready to see the account flow?</h2>
                 <p>
-                  Early-access preview: Google sign-in, shared workspaces, expenses, household
-                  tools, trip planning, chat, and private IOUs run against an isolated preview
-                  database when configured.
+                  Early-access preview: Google and email sign-in, shared workspaces, expenses,
+                  household tools, trip planning, chat, and private IOUs run against an isolated
+                  preview database when configured.
                 </p>
               </div>
               <div className="closing-cta-actions">

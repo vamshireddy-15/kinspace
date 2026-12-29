@@ -20,7 +20,7 @@ export function apiFail(
   return c.json({ error: { code, message } }, status);
 }
 
-export async function requireGoogleUser(
+export async function requireVerifiedUser(
   c: Context<{ Bindings: WorkerBindings }>,
 ): Promise<VerifiedAuth | Response> {
   const token = /^Bearer ([A-Za-z0-9._-]+)$/i.exec(c.req.header('Authorization') ?? '')?.[1];
@@ -50,8 +50,14 @@ export async function requireGoogleUser(
       ? apiFail(c, 401, 'UNAUTHORIZED', 'Sign in again to continue.')
       : apiFail(c, 503, 'AUTH_UNAVAILABLE', 'Could not verify your session.');
   }
-  if (!user || user.is_anonymous || user.app_metadata.provider !== 'google') {
-    return apiFail(c, 403, 'FORBIDDEN', 'Google sign-in is required.');
+  const provider = user?.app_metadata.provider;
+  if (
+    !user ||
+    user.is_anonymous ||
+    (provider !== 'google' && provider !== 'email') ||
+    (provider === 'email' && !user.email_confirmed_at)
+  ) {
+    return apiFail(c, 403, 'FORBIDDEN', 'A verified Google or email account is required.');
   }
 
   return { client, user, token };

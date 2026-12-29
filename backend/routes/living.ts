@@ -18,7 +18,7 @@ import {
   toggleGrocerySchema,
   updateMaintenanceStatusSchema,
 } from '../../others/shared/schemas/living';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const living = new Hono<{ Bindings: WorkerBindings }>();
@@ -84,7 +84,7 @@ function buildValidatedSplits(
 
 // GET /api/workspaces/:id/living — single parallel read for household dashboard
 living.get('/:id/living', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -151,7 +151,7 @@ living.get('/:id/living', async (c) => {
 });
 
 living.post('/:id/bills', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -175,7 +175,7 @@ living.post('/:id/bills', async (c) => {
 });
 
 living.post('/:id/bills/payments', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -214,7 +214,7 @@ living.post('/:id/bills/payments', async (c) => {
 });
 
 living.post('/:id/chores', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -236,7 +236,7 @@ living.post('/:id/chores', async (c) => {
 });
 
 living.post('/:id/chores/occurrences/:occId/complete', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const occId = uuidParam.safeParse(c.req.param('occId'));
@@ -257,7 +257,7 @@ living.post('/:id/chores/occurrences/:occId/complete', async (c) => {
 });
 
 living.post('/:id/groceries', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -277,7 +277,7 @@ living.post('/:id/groceries', async (c) => {
 });
 
 living.patch('/:id/groceries/:itemId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const itemId = uuidParam.safeParse(c.req.param('itemId'));
@@ -298,7 +298,7 @@ living.patch('/:id/groceries/:itemId', async (c) => {
 });
 
 living.post('/:id/groceries/convert', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -334,7 +334,7 @@ living.post('/:id/groceries/convert', async (c) => {
 });
 
 living.post('/:id/maintenance', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -355,7 +355,7 @@ living.post('/:id/maintenance', async (c) => {
 });
 
 living.patch('/:id/maintenance/:reqId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const reqId = uuidParam.safeParse(c.req.param('reqId'));
@@ -376,7 +376,7 @@ living.patch('/:id/maintenance/:reqId', async (c) => {
 });
 
 living.post('/:id/maintenance/:reqId/convert', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const reqId = uuidParam.safeParse(c.req.param('reqId'));

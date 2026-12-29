@@ -83,7 +83,7 @@ export function JoinInvite() {
       <p className="auth-eyebrow">Workspace invitation</p>
       <h1>You’re invited to join a space.</h1>
       <p>
-        For privacy, workspace details are revealed only after your authenticated Google account
+        For privacy, workspace details are revealed only after your authenticated Kinspace account
         joins.
       </p>
 

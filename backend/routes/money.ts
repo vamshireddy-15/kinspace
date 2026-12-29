@@ -18,7 +18,7 @@ import {
   respondRevisionSchema,
   respondSettlementSchema,
 } from '../../others/shared/schemas/money';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const money = new Hono<{ Bindings: WorkerBindings }>();
@@ -87,7 +87,7 @@ function computeValidatedSplits(input: z.infer<typeof expensePayloadSchema>): {
 
 // GET /api/workspaces/:id/expenses — full revision history & disputes
 money.get('/:id/expenses', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -180,7 +180,7 @@ money.get('/:id/expenses', async (c) => {
 
 // POST /api/workspaces/:id/expenses — exact integer-paise calculation + idempotent DB RPC
 money.post('/:id/expenses', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -225,7 +225,7 @@ money.post('/:id/expenses', async (c) => {
 
 // POST /api/workspaces/:id/expenses/:expenseId/revisions — propose immutable correction
 money.post('/:id/expenses/:expenseId/revisions', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const expId = uuidParam.safeParse(c.req.param('expenseId'));
@@ -266,7 +266,7 @@ money.post('/:id/expenses/:expenseId/revisions', async (c) => {
 
 // POST /api/workspaces/:id/revisions/:revisionId/respond — affected member approve/reject
 money.post('/:id/revisions/:revisionId/respond', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const revId = uuidParam.safeParse(c.req.param('revisionId'));
@@ -289,7 +289,7 @@ money.post('/:id/revisions/:revisionId/respond', async (c) => {
 
 // GET /api/workspaces/:id/balances — strictly derived from effective revisions + CONFIRMED settlements
 money.get('/:id/balances', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -363,7 +363,7 @@ money.get('/:id/balances', async (c) => {
 
 // GET/POST /api/workspaces/:id/settlements
 money.get('/:id/settlements', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -382,7 +382,7 @@ money.get('/:id/settlements', async (c) => {
 });
 
 money.post('/:id/settlements', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -411,7 +411,7 @@ money.post('/:id/settlements', async (c) => {
 
 // POST /api/workspaces/:id/settlements/guest — manually recorded guest repayment (never weakens bilateral)
 money.post('/:id/settlements/guest', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   if (!wsId.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -448,7 +448,7 @@ money.post('/:id/settlements/guest', async (c) => {
 });
 
 money.post('/:id/settlements/:settlementId/respond', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const sId = uuidParam.safeParse(c.req.param('settlementId'));
@@ -473,7 +473,7 @@ money.post('/:id/settlements/:settlementId/respond', async (c) => {
 
 // Disputes
 money.post('/:id/expenses/:expenseId/disputes', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const expId = uuidParam.safeParse(c.req.param('expenseId'));
@@ -495,7 +495,7 @@ money.post('/:id/expenses/:expenseId/disputes', async (c) => {
 });
 
 money.post('/:id/disputes/:disputeId/resolve', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const dId = uuidParam.safeParse(c.req.param('disputeId'));

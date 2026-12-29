@@ -5,7 +5,7 @@ import {
   serializePaise,
   summarizeBillForPeriod,
 } from '../../others/shared/financial/money';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const dashboard = new Hono<{ Bindings: WorkerBindings }>();
@@ -13,7 +13,7 @@ export const dashboard = new Hono<{ Bindings: WorkerBindings }>();
 // GET /api/dashboard — real cross-space overview using caller-scoped RLS only.
 // Strictly preserves workspace boundaries (never collapses net balances across spaces or private IOUs).
 dashboard.get('/', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
 
   const currentPeriod = new Date().toISOString().slice(0, 7);

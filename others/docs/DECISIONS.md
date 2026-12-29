@@ -5,7 +5,7 @@
 | --- | --- |
 | D01 | Name Kinspace; retained original K mark and lowercase wordmark; tagline “Life, better together.” as working copy. |
 | D02 | Initial audience Indian students, roommates, young professionals and friend groups. English and INR initially; architecture allows future expansion. |
-| D03 | One Google-authenticated account, unified workspace hub, many household/trip workspaces, isolated records. |
+| D03 | One Supabase-authenticated account, unified workspace hub, many household/trip workspaces, isolated records. Google OAuth and verified email/password are supported; email confirmation and provider configuration are required before enabling public registration (owner request, 29 December 2026). |
 | D04 | Invitations: expiring links and short join codes; owner/admin/member roles. |
 | D05 | Organizer finalizes group decisions after votes; preserve decision history. |
 | D06 | Shared expenses with multiple payers and equal, exact, percentage or share splits. External payments only, manually recorded; recipient confirms. No UPI deep link or gateway in V1. |

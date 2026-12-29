@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const guestClaims = new Hono<{ Bindings: WorkerBindings }>();
@@ -32,7 +32,7 @@ async function readJson(req: Request): Promise<unknown> {
 
 // Owner/admin generates single-use expiring claim link for an active guest
 guestClaims.post('/:id/guests/:guestId/claim-link', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const wsId = uuidParam.safeParse(c.req.param('id'));
   const guestId = uuidParam.safeParse(c.req.param('guestId'));
@@ -73,7 +73,7 @@ guestClaims.post('/:id/guests/:guestId/claim-link', async (c) => {
 
 // Privacy-safe preview for authenticated claimant ONLY
 guestClaims.post('/claim-guest/preview', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const input = tokenBodySchema.safeParse(await readJson(c.req.raw));
   if (!input.success) return apiFail(c, 400, 'INVALID_CLAIM', 'Invalid claim link.');
@@ -98,7 +98,7 @@ guestClaims.post('/claim-guest/preview', async (c) => {
 
 // Consent-based atomic transition from guest -> registered member
 guestClaims.post('/claim-guest/accept', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const input = tokenBodySchema.safeParse(await readJson(c.req.raw));
   if (!input.success) return apiFail(c, 400, 'INVALID_CLAIM', 'Invalid claim link.');

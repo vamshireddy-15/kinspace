@@ -12,7 +12,9 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { easeEditorial } from '@/lib/motion';
 import { AuthProvider, useAuth } from './AuthProvider';
-import { authCallbackUrl, exchangeOnce, googleAvailable, supabase } from './client';
+import { authCallbackUrl, exchangeOnce, fetchAuthMethods, supabase } from './client';
+import { unavailableAuthMethods, type AuthMethods } from '../../../others/shared/schemas/identity';
+import { EmailAuthForm, ResetPasswordForm } from './EmailAuthForm';
 import './auth.css';
 
 function initialsFor(name: string | null | undefined): string {
@@ -81,7 +83,7 @@ export function WorkspaceAuthLayout() {
   );
 }
 
-function consumePendingJoin(): string | null {
+function consumePendingJoin(userId?: string): string | null {
   try {
     const rawWs = sessionStorage.getItem(PENDING_JOIN_KEY);
     const safeWs = safeJoinPath(rawWs);
@@ -100,10 +102,12 @@ function consumePendingJoin(): string | null {
       sessionStorage.removeItem('kinspace.pendingClaim');
       return rawClaim;
     }
-    if (sessionStorage.getItem('kinspace.reauthForDelete') === 'pending') {
-      sessionStorage.setItem('kinspace.reauthForDelete', 'done');
+    const reauth = sessionStorage.getItem('kinspace.reauthForDelete');
+    if (userId && reauth === `pending:${userId}`) {
+      sessionStorage.setItem('kinspace.reauthForDelete', `done:${userId}`);
       return '/account';
     }
+    if (reauth?.startsWith('pending')) sessionStorage.removeItem('kinspace.reauthForDelete');
     return null;
   } catch {
     // Storage may be unavailable in restricted/private browsing contexts.
@@ -144,7 +148,10 @@ function SessionProblem() {
 export function SignIn() {
   const { session, profile, checking, failed, justCreated } = useAuth();
   const location = useLocation();
-  const [available, setAvailable] = useState<boolean | null>(supabase ? null : false);
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [available, setAvailable] = useState<AuthMethods | null>(
+    supabase ? null : unavailableAuthMethods,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
     typeof location.state?.authError === 'string' ? location.state.authError : '',
@@ -154,12 +161,12 @@ export function SignIn() {
     const controller = new AbortController();
     let active = true;
     const timeout = window.setTimeout(() => controller.abort(), 8000);
-    void googleAvailable(controller.signal)
+    void fetchAuthMethods(controller.signal)
       .then((value) => {
         if (active) setAvailable(value);
       })
       .catch(() => {
-        if (active) setAvailable(false);
+        if (active) setAvailable(unavailableAuthMethods);
       })
       .finally(() => window.clearTimeout(timeout));
     return () => {
@@ -180,11 +187,11 @@ export function SignIn() {
   if (session && failed) return <SessionProblem />;
   if (session && profile) {
     if (justCreated) return <Navigate to="/onboarding" replace />;
-    const pending = consumePendingJoin();
+    const pending = consumePendingJoin(profile?.id);
     return <Navigate to={pending ?? '/hub'} replace />;
   }
   async function signIn() {
-    if (!supabase || !available || !authCallbackUrl || busy) return;
+    if (!supabase || !available?.google || !authCallbackUrl || busy || emailBusy) return;
     setBusy(true);
     setError('');
     try {
@@ -214,10 +221,10 @@ export function SignIn() {
       </p>
       <Button
         size="large"
-        variant={available === true ? 'primary' : 'outline'}
+        variant={available?.google ? 'primary' : 'outline'}
         className="auth-google"
         loading={busy || available === null || checking}
-        disabled={available !== true || busy || checking}
+        disabled={!available?.google || busy || emailBusy || checking}
         onClick={() => {
           void signIn();
         }}
@@ -226,7 +233,7 @@ export function SignIn() {
           ? 'Opening Google…'
           : available === null || checking
             ? 'Checking sign-in…'
-            : available
+            : available?.google
               ? 'Continue with Google'
               : 'Google sign-in unavailable'}
       </Button>
@@ -235,16 +242,19 @@ export function SignIn() {
           {error}
         </p>
       )}
-      {available === false && (
+      {available && !available.google && (
         <p role="status" className="auth-note">
           Google setup or a connection retry is needed. Reload to check again.
         </p>
       )}
+      {available?.email && (
+        <EmailAuthForm signup={available.signup} busy={emailBusy || busy} setBusy={setEmailBusy} />
+      )}
       <div className="auth-privacy">
         <LockKeyhole size={18} aria-hidden="true" />
         <span>
-          Kinspace uses Google only to verify your identity — no passwords stored here, and no
-          unrelated workspace access.{' '}
+          Sign in securely with Google or email. Passwords are managed by Supabase Auth, not stored
+          in Kinspace profiles.{' '}
           <Link className="underline underline-offset-2" to="/privacy">
             Privacy
           </Link>{' '}
@@ -260,6 +270,8 @@ export function SignIn() {
 
 export function AuthCallback() {
   const { search } = useLocation();
+  const { session } = useAuth();
+  const [recoveryUser, setRecoveryUser] = useState<string | null>(null);
   const navigate = useNavigate();
   useEffect(() => {
     const params = new URLSearchParams(search);
@@ -275,9 +287,10 @@ export function AuthCallback() {
       });
       return;
     }
-    void exchangeOnce(code).then((ok) => {
+    void exchangeOnce(code).then((result) => {
       if (!active) return;
-      if (ok) void navigate('/sign-in', { replace: true });
+      if (result?.recovery) setRecoveryUser(result.userId);
+      else if (result) void navigate('/sign-in', { replace: true });
       else
         void navigate('/sign-in', {
           replace: true,
@@ -288,6 +301,8 @@ export function AuthCallback() {
       active = false;
     };
   }, [search, navigate]);
+  if (recoveryUser)
+    return <ResetPasswordForm userId={recoveryUser} activeUserId={session?.user.id} />;
   return (
     <BrandLoader
       variant="full"
@@ -344,7 +359,7 @@ export function Onboarding() {
 
   function finish() {
     finishWelcome();
-    const pending = consumePendingJoin();
+    const pending = consumePendingJoin(profile?.id);
     void navigate(pending ?? '/hub', { replace: true });
   }
   async function submit(event: FormEvent) {

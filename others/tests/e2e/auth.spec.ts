@@ -1,5 +1,64 @@
 import { expect, test } from '@playwright/test';
 
+test('email form supports both providers and recovery using synthetic auth responses', async ({
+  page,
+}) => {
+  let settingsRequested = false;
+  await page.route('https://*.supabase.co/auth/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const headers = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+    };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (path.endsWith('/settings')) {
+      settingsRequested = true;
+      return route.fulfill({
+        headers,
+        json: {
+          external: { google: true, email: true, phone: false, anonymous: false },
+          disable_signup: false,
+        },
+      });
+    }
+    if (path.endsWith('/recover')) return route.fulfill({ headers, json: {} });
+    return route.fulfill({
+      headers,
+      status: 400,
+      json: { code: 'invalid_credentials', message: 'Synthetic rejection' },
+    });
+  });
+  await page.goto('/sign-in');
+  await expect(
+    page.getByRole('button', { name: /Continue with Google|Google sign-in unavailable/ }),
+  ).toBeVisible();
+  test.skip(
+    !settingsRequested,
+    'Requires local or synthetic Vite auth configuration; no live credentials are used.',
+  );
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+  await page.getByLabel('Email address').fill('synthetic@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('synthetic-wrong-password');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Hide password' }).click();
+  await page.getByRole('button', { name: 'Sign in with email' }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not sign in');
+  await page.getByRole('button', { name: 'New to Kinspace? Create an account' }).click();
+  await expect(page.getByLabel('New password')).toHaveAttribute('minlength', '10');
+  await page.getByRole('button', { name: 'Back to email sign-in' }).click();
+  await page.getByRole('button', { name: 'Forgot password?' }).click();
+  await page.getByRole('button', { name: 'Send reset link' }).click();
+  await expect(page.getByRole('status')).toContainText('If eligible');
+  for (const theme of ['Light', 'Dark']) {
+    await page.getByRole('button', { name: theme + ' theme' }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+});
+
 test('protected account and onboarding redirect a signed-out visitor', async ({ page }) => {
   for (const path of ['/account', '/onboarding']) {
     await page.goto(path);

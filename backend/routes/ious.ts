@@ -8,7 +8,7 @@ import {
   recordRepaymentSchema,
   respondRepaymentSchema,
 } from '../../others/shared/schemas/ious';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const ious = new Hono<{ Bindings: WorkerBindings }>();
@@ -85,7 +85,7 @@ function mapIouError(error: { code?: string; message?: string }): {
 
 // GET /api/ious — strictly caller's own 1-to-1 IOUs (never leaks invite_token_hash or others' rows)
 ious.get('/', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const uid = auth.user.id;
 
@@ -144,7 +144,7 @@ ious.get('/', async (c) => {
 
 // POST /api/ious — create private IOU request + return one-time invite link (never stores raw token)
 ious.post('/', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const input = createIouSchema.safeParse(await readJson(c.req.raw));
   if (!input.success) {
@@ -181,7 +181,7 @@ ious.post('/', async (c) => {
 
 // POST /api/ious/claim — authenticated counterparty claims & accepts private IOU invite
 ious.post('/claim', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const input = claimIouSchema.safeParse(await readJson(c.req.raw));
   if (!input.success) return apiFail(c, 400, 'INVALID_INVITE', 'Invalid private IOU invite.');
@@ -198,7 +198,7 @@ ious.post('/claim', async (c) => {
 
 // POST /api/ious/:id/respond — cancel (creator) or reject (participant) pending IOU
 ious.post('/:id/respond', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'IOU not found.');
@@ -218,7 +218,7 @@ ious.post('/:id/respond', async (c) => {
 
 // POST /api/ious/:id/repayments — borrower records external repayment
 ious.post('/:id/repayments', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'IOU not found.');
@@ -243,7 +243,7 @@ ious.post('/:id/repayments', async (c) => {
 
 // POST /api/ious/repayments/:repaymentId/respond — lender confirms/rejects; borrower cancels
 ious.post('/repayments/:repaymentId/respond', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const rId = uuidParam.safeParse(c.req.param('repaymentId'));
   if (!rId.success) return apiFail(c, 404, 'NOT_FOUND', 'Repayment not found.');

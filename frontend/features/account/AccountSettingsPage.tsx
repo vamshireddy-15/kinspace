@@ -65,7 +65,10 @@ export function AccountSettingsPage() {
   const [reauthBusy, setReauthBusy] = useState(false);
   const [reauthJustDone, setReauthJustDone] = useState(() => {
     try {
-      return sessionStorage.getItem(REAUTH_DELETE_KEY) === 'done';
+      return (
+        Boolean(session?.user.id) &&
+        sessionStorage.getItem(REAUTH_DELETE_KEY) === `done:${session?.user.id}`
+      );
     } catch {
       return false;
     }
@@ -151,11 +154,17 @@ export function AccountSettingsPage() {
   }
 
   async function handleReauthenticate() {
-    if (!supabase || !authCallbackUrl || reauthBusy) return;
+    if (!supabase || !authCallbackUrl || !session?.user.id || reauthBusy) return;
     setReauthBusy(true);
     setDeleteError('');
     try {
-      sessionStorage.setItem(REAUTH_DELETE_KEY, 'pending');
+      sessionStorage.setItem(REAUTH_DELETE_KEY, `pending:${session.user.id}`);
+      if (session.user.app_metadata.provider === 'email') {
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+        void navigate('/sign-in', { replace: true });
+        return;
+      }
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -165,11 +174,11 @@ export function AccountSettingsPage() {
       });
       if (error) {
         sessionStorage.removeItem(REAUTH_DELETE_KEY);
-        setDeleteError('Could not start Google reauthentication. Try again.');
+        setDeleteError('Could not start reauthentication. Try again.');
       }
     } catch {
       sessionStorage.removeItem(REAUTH_DELETE_KEY);
-      setDeleteError('Could not start Google reauthentication. Try again.');
+      setDeleteError('Could not start reauthentication. Try again.');
     } finally {
       setReauthBusy(false);
     }
@@ -272,7 +281,7 @@ export function AccountSettingsPage() {
                   <CardHeading>{profile?.display_name ?? 'Kinspace member'}</CardHeading>
                   <p className="money-meta">
                     <span className="ws-role-pill ws-role-owner">
-                      <Check size={12} aria-hidden="true" /> Google verified
+                      <Check size={12} aria-hidden="true" /> Account verified
                     </span>
                     <span>· Protected by RLS</span>
                   </p>
@@ -365,8 +374,9 @@ export function AccountSettingsPage() {
               Privacy & terms
             </CardHeading>
             <p className="kit-caption">
-              Kinspace uses Google OAuth PKCE only, stores zero passwords, strips Google provider
-              tokens from local storage, and enforces row-level security in PostgreSQL.
+              Kinspace uses Supabase Auth for Google and email sign-in, never stores passwords in
+              its profiles, strips Google provider tokens from local storage, and enforces row-level
+              security in PostgreSQL.
             </p>
             <div className="hub-actions mt-2">
               <Button asChild variant="outline">
@@ -481,14 +491,14 @@ export function AccountSettingsPage() {
                 onClick={() => void handleReauthenticate()}
               >
                 <ShieldCheck size={16} aria-hidden="true" />
-                {reauthJustDone ? 'Reauthenticated — refresh again' : 'Reauthenticate with Google'}
+                {reauthJustDone ? 'Reauthenticated — refresh again' : 'Sign in again'}
               </Button>
             </div>
 
             <form className="ws-form mt-3" onSubmit={(e) => void handleDeleteAccount(e)}>
               <Field
                 label="Type DELETE MY ACCOUNT to confirm"
-                hint="Required alongside a fresh Google sign-in (within 15 minutes)."
+                hint="Required alongside a fresh sign-in (within 15 minutes)."
               >
                 {(attrs) => (
                   <Input

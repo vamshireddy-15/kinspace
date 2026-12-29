@@ -69,8 +69,8 @@ export function JoinIouInvite() {
       <p className="auth-eyebrow">Private 1-to-1 IOU</p>
       <h1>Accept a private IOU request.</h1>
       <p>
-        Details are revealed only after you accept with your verified Google account. No group admin
-        or other account can ever see this record.
+        Details are revealed only after you accept with your verified account. No group admin or
+        other account can ever see this record.
       </p>
       <div className="join-card">
         {error && (

@@ -17,7 +17,7 @@ import {
   workspaceSchema,
   workspaceSummarySchema,
 } from '../../others/shared/schemas/workspaces';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const workspaces = new Hono<{ Bindings: WorkerBindings }>();
@@ -117,7 +117,7 @@ async function readJson(req: Request): Promise<unknown> {
 
 // GET /api/workspaces — list caller's active & archived workspaces with role + member count
 workspaces.get('/', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const { client, user } = auth;
 
@@ -175,7 +175,7 @@ workspaces.get('/', async (c) => {
 
 // POST /api/workspaces — create workspace atomically (caller becomes owner)
 workspaces.post('/', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const input = createWorkspaceSchema.safeParse(await readJson(c.req.raw));
   if (!input.success) {
@@ -201,7 +201,7 @@ workspaces.post('/', async (c) => {
 
 // POST /api/workspaces/join — redeem shareable link token OR 8-char join code (must precede /:id)
 workspaces.post('/join', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const input = joinWorkspaceSchema.safeParse(await readJson(c.req.raw));
   if (!input.success) {
@@ -242,7 +242,7 @@ workspaces.post('/join', async (c) => {
 
 // GET /api/workspaces/:id — safe 404 for non-members (no enumeration)
 workspaces.get('/:id', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -291,7 +291,7 @@ workspaces.get('/:id', async (c) => {
 
 // PATCH /api/workspaces/:id — owner/admin update name, description, timezone
 workspaces.patch('/:id', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -316,7 +316,7 @@ workspaces.patch('/:id', async (c) => {
 // POST /api/workspaces/:id/archive & /restore — owner only
 for (const action of ['archive', 'restore'] as const) {
   workspaces.post(`/:id/${action}`, async (c) => {
-    const auth = await requireGoogleUser(c);
+    const auth = await requireVerifiedUser(c);
     if (auth instanceof Response) return auth;
     const id = uuidParam.safeParse(c.req.param('id'));
     if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -335,7 +335,7 @@ for (const action of ['archive', 'restore'] as const) {
 
 // GET /api/workspaces/:id/invitations — owner/admin only (never exposes hashes)
 workspaces.get('/:id/invitations', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -357,7 +357,7 @@ workspaces.get('/:id/invitations', async (c) => {
 
 // POST /api/workspaces/:id/invitations — generates raw token & code once; stores SHA-256 digests only
 workspaces.post('/:id/invitations', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -404,7 +404,7 @@ workspaces.post('/:id/invitations', async (c) => {
 
 // DELETE /api/workspaces/:id/invitations/:inviteId — owner/admin revoke
 workspaces.delete('/:id/invitations/:inviteId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const inviteId = uuidParam.safeParse(c.req.param('inviteId'));
   if (!inviteId.success) return apiFail(c, 404, 'NOT_FOUND', 'Invitation not found.');
@@ -421,7 +421,7 @@ workspaces.delete('/:id/invitations/:inviteId', async (c) => {
 
 // PATCH /api/workspaces/:id/members/:memberId — owner changes member/admin role
 workspaces.patch('/:id/members/:memberId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   const memberId = uuidParam.safeParse(c.req.param('memberId'));
@@ -445,7 +445,7 @@ workspaces.patch('/:id/members/:memberId', async (c) => {
 
 // POST /api/workspaces/:id/transfer-ownership — owner transfers atomically
 workspaces.post('/:id/transfer-ownership', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -467,7 +467,7 @@ workspaces.post('/:id/transfer-ownership', async (c) => {
 
 // DELETE /api/workspaces/:id/members/:memberId — owner/admin remove member
 workspaces.delete('/:id/members/:memberId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   const memberId = uuidParam.safeParse(c.req.param('memberId'));
@@ -486,7 +486,7 @@ workspaces.delete('/:id/members/:memberId', async (c) => {
 
 // POST /api/workspaces/:id/guests — authorized member adds guest participant (no email/login)
 workspaces.post('/:id/guests', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');
@@ -516,7 +516,7 @@ workspaces.post('/:id/guests', async (c) => {
 
 // PATCH /api/workspaces/:id/guests/:guestId — rename guest without changing ID or history
 workspaces.patch('/:id/guests/:guestId', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   const guestId = uuidParam.safeParse(c.req.param('guestId'));
@@ -549,7 +549,7 @@ workspaces.patch('/:id/guests/:guestId', async (c) => {
 // POST /api/workspaces/:id/guests/:guestId/archive & /restore — admin/owner preserves history
 for (const action of ['archive', 'restore'] as const) {
   workspaces.post(`/:id/guests/:guestId/${action}`, async (c) => {
-    const auth = await requireGoogleUser(c);
+    const auth = await requireVerifiedUser(c);
     if (auth instanceof Response) return auth;
     const id = uuidParam.safeParse(c.req.param('id'));
     const guestId = uuidParam.safeParse(c.req.param('guestId'));
@@ -578,7 +578,7 @@ for (const action of ['archive', 'restore'] as const) {
 
 // POST /api/workspaces/:id/leave — non-owner active member leaves workspace
 workspaces.post('/:id/leave', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const id = uuidParam.safeParse(c.req.param('id'));
   if (!id.success) return apiFail(c, 404, 'NOT_FOUND', 'Workspace not found.');

@@ -133,7 +133,7 @@ export function ClaimGuest() {
         Link “{preview.guest_display_name}” in {preview.workspace_name}?
       </h1>
       <p>
-        Accepting links your Google account to this existing guest profile while preserving all
+        Accepting links your Kinspace account to this existing guest profile while preserving all
         historical records with zero duplicate balances:
       </p>
       <ul className="ws-roadmap-list tabular-nums">

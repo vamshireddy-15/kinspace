@@ -5,7 +5,7 @@ import {
   displayNameSchema,
   profileSchema,
 } from '../../others/shared/schemas/identity';
-import { apiFail, requireGoogleUser } from '../middleware/auth';
+import { apiFail, requireVerifiedUser } from '../middleware/auth';
 import type { WorkerBindings } from '../utils/env';
 
 export const identity = new Hono<{ Bindings: WorkerBindings }>();
@@ -26,7 +26,7 @@ function formatInrPlain(minor: unknown): string {
 }
 
 identity.on(['GET', 'POST', 'PATCH'], '/', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const { client, user } = auth;
 
@@ -85,7 +85,7 @@ identity.on(['GET', 'POST', 'PATCH'], '/', async (c) => {
 
 // GET /api/me/export?format=json|csv — strictly caller-scoped personal data export
 identity.get('/export', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   const { client, user } = auth;
   const format = c.req.query('format') === 'csv' ? 'csv' : 'json';
@@ -225,7 +225,7 @@ identity.get('/export', async (c) => {
 
 // GET /api/me/deletion-check — live ownership & financial obligation blockers
 identity.get('/deletion-check', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
 
   const res = await auth.client.rpc('get_account_deletion_check');
@@ -246,7 +246,7 @@ identity.get('/deletion-check', async (c) => {
 
 // POST /api/me/delete — safe anonymization & deactivation with obligation checks
 identity.post('/delete', async (c) => {
-  const auth = await requireGoogleUser(c);
+  const auth = await requireVerifiedUser(c);
   if (auth instanceof Response) return auth;
   if (!c.req.header('Content-Type')?.startsWith('application/json')) {
     return apiFail(c, 400, 'CONFIRMATION_REQUIRED', 'Type DELETE MY ACCOUNT to confirm.');

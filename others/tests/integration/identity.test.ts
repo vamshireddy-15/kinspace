@@ -26,7 +26,14 @@ const user = {
 
 afterEach(() => vi.restoreAllMocks());
 
-function upstream(options: { authStatus?: number; provider?: string; anonymous?: boolean } = {}) {
+function upstream(
+  options: {
+    authStatus?: number;
+    provider?: string;
+    anonymous?: boolean;
+    confirmed?: boolean;
+  } = {},
+) {
   let saved = false;
   let label: string | null = null;
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -43,6 +50,7 @@ function upstream(options: { authStatus?: number; provider?: string; anonymous?:
         ...user,
         app_metadata: { provider: options.provider ?? 'google' },
         is_anonymous: options.anonymous ?? false,
+        ...(options.confirmed ? { email_confirmed_at: profile.created_at } : {}),
       });
     }
     expect(url.pathname).toBe('/rest/v1/profiles');
@@ -77,15 +85,25 @@ describe('Identity API (synthetic upstream, no real auth)', () => {
     expect(r.status).toBe(503);
   });
 
-  it.each([{ authStatus: 401 }, { authStatus: 503 }, { provider: 'email' }, { anonymous: true }])(
-    'rejects unauthorized or invalid upstream state %j',
-    async (options) => {
-      const f = upstream(options);
-      const r = await app.request('/api/me', { method: 'POST', headers }, env);
-      expect(r.status).toBe(options.authStatus === 503 ? 503 : options.authStatus ? 401 : 403);
-      expect(f).toHaveBeenCalledTimes(1);
-    },
-  );
+  it.each([
+    { authStatus: 401 },
+    { authStatus: 503 },
+    { provider: 'email' },
+    { provider: 'github', confirmed: true },
+    { anonymous: true },
+  ])('rejects unauthorized or invalid upstream state %j', async (options) => {
+    const f = upstream(options);
+    const r = await app.request('/api/me', { method: 'POST', headers }, env);
+    expect(r.status).toBe(options.authStatus === 503 ? 503 : options.authStatus ? 401 : 403);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts verified email accounts through the same profile bootstrap', async () => {
+    upstream({ provider: 'email', confirmed: true });
+    const response = await app.request('/api/me', { method: 'POST', headers }, env);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ data: profile, created: true });
+  });
 
   it('GET does not create a profile; repeated POST creates once and ignores caller IDs', async () => {
     upstream();
