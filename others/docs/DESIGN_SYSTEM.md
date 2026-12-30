@@ -45,3 +45,10 @@ Final review (26 December 2026): preserve existing editorial brand; simplify dup
 ## Accepted visual baseline — 26 December 2026
 
 The user explicitly accepted the implementation and final quality audit. See [approved master](../design-system/kinspace/MASTER.md). Existing semantic tokens, fonts, visual direction, imagery and themes are now the baseline. No design changes made during acceptance.
+
+## Interaction refinement (30 December 2026)
+
+- Owner-requested native pear/forest cursors on fine-pointer devices, with browser fallbacks, standard text-editing and disabled cursors, and no cursor replacement in forced-colors mode. No pointer-following overlays or external assets.
+- Landing feature links open the matching illustrative walkthrough; the sticky navigation indicates the currently viewed section; a footer link returns to the top.
+- AppShell provides a searchable, focus-managed Quick navigation dialog using its existing permitted navigation items. Ctrl/Cmd+K is optional; touch and keyboard users can open it through the visible control. It searches page labels only, not user data.
+- Existing visual baseline, compact authentication layout, reduced-motion policy and data boundaries are unchanged.

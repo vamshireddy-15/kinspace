@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { springSnappy } from '@/lib/motion';
 import { Brand } from './Brand';
 import { NetworkStatusBanner } from './NetworkStatusBanner';
+import { QuickJump } from './QuickJump';
 import { ThemeControl } from './ThemeControl';
 
 export type NavigationItem = {
@@ -78,6 +79,7 @@ export function AppShell({
         </div>
         <span className="app-topbar-context">{context}</span>
         <div className="app-topbar-actions">
+          {items.length > 0 && <QuickJump items={items} />}
           <ThemeControl id="app-theme-pill" />
         </div>
       </header>

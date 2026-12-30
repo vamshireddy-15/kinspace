@@ -21,7 +21,7 @@ const tabs = [
   { key: 'iou', label: 'Private IOUs', icon: LockKeyhole },
 ] as const;
 
-type SpaceKey = (typeof tabs)[number]['key'];
+export type SpaceKey = (typeof tabs)[number]['key'];
 
 const roommates = [
   { name: 'Anika', weight: 3 },
@@ -519,8 +519,13 @@ function IouDemo() {
   );
 }
 
-export function ProductShowcase() {
-  const [selected, setSelected] = useState<SpaceKey>('living');
+export function ProductShowcase({
+  selected,
+  onSelect,
+}: {
+  selected: SpaceKey;
+  onSelect: (space: SpaceKey) => void;
+}) {
   const reduced = useReducedMotion();
 
   return (
@@ -542,7 +547,7 @@ export function ProductShowcase() {
                 key={key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelected(key)}
+                onClick={() => onSelect(key)}
                 className={active ? 'preview-tab is-active' : 'preview-tab'}
               >
                 {active && (

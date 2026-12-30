@@ -13,6 +13,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/landing.css';
 import './styles/ui-kit.css';
+import './styles/interactions.css';
 
 initPwaInstallListener();
 registerServiceWorker();

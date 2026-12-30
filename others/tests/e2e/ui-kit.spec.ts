@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test';
 
+test('quick navigation searches pages, restores focus, and navigates', async ({ page }) => {
+  await page.goto('/foundation/ui');
+  const trigger = page.getByRole('button', { name: 'Quick navigation' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Jump to a page' });
+  const search = dialog.getByRole('searchbox', { name: 'Search pages' });
+  await expect(search).toBeFocused();
+  await search.fill('nonexistent');
+  await expect(dialog.getByRole('status')).toContainText('No matching pages');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await search.fill('forms');
+  await expect(dialog.getByRole('link', { name: 'Forms' })).toBeVisible();
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/foundation\/ui\/forms$/);
+  await expect(dialog).not.toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('component dialog and feedback navigation work', async ({ page }, testInfo) => {
   await page.goto('/foundation/ui');
   await expect(page.getByRole('heading', { name: 'Components', exact: true })).toBeVisible();

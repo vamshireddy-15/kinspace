@@ -2,6 +2,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -21,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { easeEditorial } from '@/lib/motion';
 import { BrandSpark, ChevronDiamond, HeroUnderline, RouteBridge } from './EditorialMarks';
 import { HeroCollage } from './HeroCollage';
-import { ProductShowcase } from './ProductShowcase';
+import { ProductShowcase, type SpaceKey } from './ProductShowcase';
 
 const headerLinks = [
   { label: 'Spaces', href: '#spaces' },
@@ -77,10 +78,11 @@ const trustPoints = [
 
 export function Landing() {
   const [openFaq, setOpenFaq] = useState<string | null>(null);
+  const [selectedSpace, setSelectedSpace] = useState<SpaceKey>('living');
   const reduced = useReducedMotion();
 
   return (
-    <div className="marketing-shell">
+    <div id="top" className="marketing-shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -261,6 +263,13 @@ export function Landing() {
                         <Check size={16} aria-hidden="true" /> Owner-only personal expenses
                       </li>
                     </ul>
+                    <a
+                      href="#preview"
+                      className="feature-demo-link"
+                      onClick={() => setSelectedSpace('travel')}
+                    >
+                      Try travel demo <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
                   </div>
                 </ScrollReveal>
 
@@ -284,6 +293,13 @@ export function Landing() {
                       Recurring rent, electricity, chore rotations, and shared grocery runs in one
                       calm home base.
                     </p>
+                    <a
+                      href="#preview"
+                      className="feature-demo-link"
+                      onClick={() => setSelectedSpace('living')}
+                    >
+                      Try living demo <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
                   </div>
                 </ScrollReveal>
 
@@ -316,6 +332,13 @@ export function Landing() {
                       Confirm opening balances and repayments bilaterally. Never visible to
                       household or trip admins.
                     </p>
+                    <a
+                      href="#preview"
+                      className="feature-demo-link"
+                      onClick={() => setSelectedSpace('iou')}
+                    >
+                      Try private IOU demo <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
                   </div>
                 </ScrollReveal>
               </div>
@@ -324,7 +347,12 @@ export function Landing() {
             <RouteBridge />
 
             {/* PLAYABLE PREVIEW */}
-            <section id="preview" className="product-showcase" aria-labelledby="preview-title">
+            <section
+              id="preview"
+              className="product-showcase"
+              aria-labelledby="preview-title"
+              tabIndex={-1}
+            >
               <ScrollReveal className="showcase-head">
                 <div>
                   <p className="section-eyebrow">Interactive walkthrough</p>
@@ -336,7 +364,7 @@ export function Landing() {
                 </p>
               </ScrollReveal>
               <ScrollReveal delay={0.08}>
-                <ProductShowcase />
+                <ProductShowcase selected={selectedSpace} onSelect={setSelectedSpace} />
               </ScrollReveal>
             </section>
 
@@ -452,6 +480,9 @@ export function Landing() {
       <footer className="marketing-footer layout-container">
         <Brand />
         <div className="footer-links">
+          <a className="footer-top-link" href="#top">
+            Back to top <ArrowUp size={15} aria-hidden="true" />
+          </a>
           <a href="#spaces">Spaces</a>
           <a href="#preview">Preview</a>
           <Link to="/privacy">Privacy</Link>

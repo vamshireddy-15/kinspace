@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { m, useReducedMotion, useScroll, useSpring } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { easeEditorial } from '@/lib/motion';
@@ -21,6 +21,8 @@ export function SiteHeader({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 });
@@ -32,15 +34,47 @@ export function SiteHeader({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const sections = links.filter((item) => item.href.startsWith('#'));
+    if (!sections.length) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const threshold = (headerRef.current?.offsetHeight ?? 76) + 32;
+      let active: string | null = null;
+      for (const { href } of sections) {
+        const section = document.getElementById(href.slice(1));
+        if (section && section.getBoundingClientRect().top <= threshold) active = href;
+      }
+      setCurrentSection(active);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [links]);
+
   return (
-    <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+    <header ref={headerRef} className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="layout-container site-header-inner">
         <Brand />
         {links.length > 0 && (
           <nav aria-label="Main navigation" className="site-nav">
             {links.map((item) =>
               item.href.startsWith('#') ? (
-                <a key={item.href} href={item.href} className="site-nav-link">
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="site-nav-link"
+                  aria-current={currentSection === item.href ? 'location' : undefined}
+                >
                   {item.label}
                 </a>
               ) : (
@@ -109,6 +143,7 @@ export function SiteHeader({
                         <a
                           href={item.href}
                           className="drawer-link"
+                          aria-current={currentSection === item.href ? 'location' : undefined}
                           onClick={() => setMenuOpen(false)}
                         >
                           {item.label}

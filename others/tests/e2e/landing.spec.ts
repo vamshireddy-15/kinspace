@@ -1,5 +1,43 @@
 import { expect, test } from '@playwright/test';
 
+test('feature cards open their matching walkthrough and section navigation tracks scroll', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const [link, tab] of [
+    ['Try travel demo', 'Travel'],
+    ['Try living demo', 'Living'],
+    ['Try private IOU demo', 'Private IOUs'],
+  ] as const) {
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect(
+      page
+        .getByRole('group', { name: 'Explore workspace types' })
+        .getByRole('button', { name: tab, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/#preview$/);
+  }
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  if (await nav.isVisible()) {
+    await expect(nav.getByRole('link', { name: 'Live preview' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+  } else {
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Mobile navigation' })
+        .getByRole('link', { name: 'Live preview' }),
+    ).toHaveAttribute('aria-current', 'location');
+    await page.getByRole('button', { name: 'Close navigation menu' }).click();
+  }
+  await page.getByRole('link', { name: 'Back to top' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('landing preview and FAQ are honest, interactive and responsive', async ({
   page,
 }, testInfo) => {
