@@ -11,16 +11,30 @@ function PasswordField({
   onChange,
   disabled,
   isNew,
+  onForgot,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled: boolean;
   isNew: boolean;
+  onForgot?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="auth-field">
-      <label htmlFor="auth-password">{isNew ? 'New password' : 'Password'}</label>
+      <div className="auth-field-heading">
+        <label htmlFor="auth-password">{isNew ? 'New password' : 'Password'}</label>
+        {onForgot && (
+          <button
+            type="button"
+            className="auth-text-action auth-forgot"
+            disabled={disabled}
+            onClick={onForgot}
+          >
+            Forgot password?
+          </button>
+        )}
+      </div>
       <div className="auth-password-field">
         <input
           id="auth-password"
@@ -128,6 +142,37 @@ export function EmailAuthForm({
       <div className="auth-divider">
         <span>or use email</span>
       </div>
+      {mode === 'recovery' ? (
+        <button
+          type="button"
+          className="auth-text-action auth-recovery-back"
+          disabled={busy}
+          onClick={() => changeMode('login')}
+        >
+          Back to email sign-in
+        </button>
+      ) : (
+        signup && (
+          <div className="auth-mode-switch" role="group" aria-label="Email account options">
+            <button
+              type="button"
+              aria-pressed={mode === 'login'}
+              disabled={busy}
+              onClick={() => changeMode('login')}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === 'register'}
+              disabled={busy}
+              onClick={() => changeMode('register')}
+            >
+              Create an account
+            </button>
+          </div>
+        )
+      )}
       <form className="auth-form" onSubmit={(event) => void submit(event)}>
         <div className="auth-field">
           <label htmlFor="auth-email">Email address</label>
@@ -149,17 +194,8 @@ export function EmailAuthForm({
             onChange={setPassword}
             disabled={busy}
             isNew={mode === 'register'}
+            {...(mode === 'login' ? { onForgot: () => changeMode('recovery') } : {})}
           />
-        )}
-        {mode === 'login' && (
-          <button
-            type="button"
-            className="auth-text-action auth-forgot"
-            disabled={busy}
-            onClick={() => changeMode('recovery')}
-          >
-            Forgot password?
-          </button>
         )}
         {error && (
           <p role="alert" className="auth-error">
@@ -178,27 +214,6 @@ export function EmailAuthForm({
               ? 'Create account'
               : 'Send reset link'}
         </Button>
-        {mode === 'login' ? (
-          signup && (
-            <button
-              type="button"
-              className="auth-text-action"
-              disabled={busy}
-              onClick={() => changeMode('register')}
-            >
-              New to Kinspace? Create an account
-            </button>
-          )
-        ) : (
-          <button
-            type="button"
-            className="auth-text-action"
-            disabled={busy}
-            onClick={() => changeMode('login')}
-          >
-            Back to email sign-in
-          </button>
-        )}
       </form>
     </section>
   );

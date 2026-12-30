@@ -30,8 +30,9 @@ function initialsFor(name: string | null | undefined): string {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
+  const { pathname } = useLocation();
   return (
-    <div className="auth-shell">
+    <div className={pathname === '/sign-in' ? 'auth-shell auth-shell--sign-in' : 'auth-shell'}>
       <a className="skip-link" href="#auth-main">
         Skip to content
       </a>
@@ -210,15 +211,8 @@ export function SignIn() {
       <Link className="auth-back" to="/">
         <ArrowLeft size={18} aria-hidden="true" /> Back to Kinspace
       </Link>
-      <p className="auth-eyebrow">Welcome in</p>
-      <h1>
-        Make room for
-        <br />
-        your people.
-      </h1>
-      <p>
-        A little less admin, a little more time together. Create or return to your Kinspace account.
-      </p>
+      <h1>Make room for your people.</h1>
+      <p className="auth-intro">Sign in or create your Kinspace account.</p>
       <Button
         size="large"
         variant={available?.google ? 'primary' : 'outline'}
@@ -253,8 +247,7 @@ export function SignIn() {
       <div className="auth-privacy">
         <LockKeyhole size={18} aria-hidden="true" />
         <span>
-          Sign in securely with Google or email. Passwords are managed by Supabase Auth, not stored
-          in Kinspace profiles.{' '}
+          Secure sign-in.{' '}
           <Link className="underline underline-offset-2" to="/privacy">
             Privacy
           </Link>{' '}

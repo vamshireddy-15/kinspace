@@ -38,6 +38,19 @@ test('email form supports both providers and recovery using synthetic auth respo
     'Requires local or synthetic Vite auth configuration; no live credentials are used.',
   );
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+  const accountMode = page.getByRole('group', { name: 'Email account options' });
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(accountMode.getByRole('button', { name: 'Create an account' })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(page.getByRole('button', { name: 'Sign in with email' })).toBeInViewport({
+      ratio: 1,
+    });
+  }
   await page.getByLabel('Email address').fill('synthetic@example.com');
   await page.getByLabel('Password', { exact: true }).fill('synthetic-wrong-password');
   await page.getByRole('button', { name: 'Show password' }).click();
@@ -45,9 +58,13 @@ test('email form supports both providers and recovery using synthetic auth respo
   await page.getByRole('button', { name: 'Hide password' }).click();
   await page.getByRole('button', { name: 'Sign in with email' }).click();
   await expect(page.getByRole('alert')).toContainText('Could not sign in');
-  await page.getByRole('button', { name: 'New to Kinspace? Create an account' }).click();
+  await accountMode.getByRole('button', { name: 'Create an account' }).click();
   await expect(page.getByLabel('New password')).toHaveAttribute('minlength', '10');
-  await page.getByRole('button', { name: 'Back to email sign-in' }).click();
+  await expect(accountMode.getByRole('button', { name: 'Create an account' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await accountMode.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByRole('button', { name: 'Forgot password?' }).click();
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByRole('status')).toContainText('If eligible');

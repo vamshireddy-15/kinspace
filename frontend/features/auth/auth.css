@@ -329,3 +329,86 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Keep account choices and the primary action within reach on shorter screens. */
+.auth-shell--sign-in .auth-header {
+  min-height: 64px;
+}
+.auth-shell--sign-in .auth-layout {
+  padding-block: 0.75rem 1.25rem;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.auth-shell--sign-in .auth-content {
+  padding-block: 0.25rem;
+}
+.auth-shell--sign-in .auth-content h1 {
+  font-size: clamp(1.85rem, 3vw, 2.65rem);
+  margin: 0.25rem 0 0.5rem;
+  line-height: 1.12;
+}
+.auth-intro {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  color: var(--color-muted-foreground);
+}
+.auth-shell--sign-in .auth-google {
+  min-height: 46px;
+  margin-top: 0;
+}
+.auth-shell--sign-in .auth-email {
+  margin-top: 0.75rem;
+}
+.auth-shell--sign-in .auth-divider {
+  margin-bottom: 0.6rem;
+}
+.auth-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface-subtle);
+}
+.auth-mode-switch button {
+  min-height: 45px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-mode-switch button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.auth-mode-switch button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.auth-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.auth-recovery-back {
+  margin-bottom: 0.5rem;
+}
+.auth-shell--sign-in .auth-form {
+  gap: 0.65rem;
+}
+.auth-shell--sign-in .auth-form input {
+  min-height: 45px;
+}
+.auth-shell--sign-in .auth-form > button[type='submit'] {
+  min-height: 46px;
+}
+.auth-shell--sign-in .auth-privacy {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.8rem;
+}
