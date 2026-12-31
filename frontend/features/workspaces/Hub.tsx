@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { formatPaiseToInr, parsePaiseString } from '../../../others/shared/financial/money';
 import type { DashboardSnapshot } from '../../../others/shared/schemas/dashboard';
 import {
   commonTimezones,
@@ -32,6 +31,7 @@ import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { getDashboard } from '@/features/dashboard/api';
+import { HubOverview, HubQuickActions } from '@/features/dashboard/HubOverview';
 import { springSnappy } from '@/lib/motion';
 import {
   WorkspaceApiError,
@@ -71,6 +71,7 @@ export function Hub() {
 
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[] | null>(null);
   const [pulse, setPulse] = useState<DashboardSnapshot | null>(null);
+  const [refreshing, setRefreshing] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'active' | 'archived'>('active');
   const [searchQuery, setSearchQuery] = useState('');
@@ -93,6 +94,7 @@ export function Hub() {
   const load = useCallback(async () => {
     if (!token) return;
     setError(null);
+    setRefreshing(true);
     try {
       const [data, dash] = await Promise.all([
         listWorkspaces(token),
@@ -106,6 +108,8 @@ export function Hub() {
           ? err.message
           : 'Could not load your workspaces. Check your connection and retry.',
       );
+    } finally {
+      setRefreshing(false);
     }
   }, [token]);
 
@@ -188,11 +192,11 @@ export function Hub() {
             <p className="hub-eyebrow">Your Kinspace hub</p>
             <h1>{greetingForNow(profile?.display_name)}</h1>
             <p className="hub-subtitle">
-              Switch between shared flats and group trips, invite friends securely, and manage roles
-              in one place.
+              Manage your shared homes, upcoming trips and everyday plans.
             </p>
           </div>
           <div className="hub-actions">
+            {workspaces !== null && !error && <HubQuickActions spaces={activeList} />}
             <Dialog open={joinOpen} onOpenChange={setJoinOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline">
@@ -359,58 +363,13 @@ export function Hub() {
           </div>
         </div>
 
-        {!error && pulse && activeList.length > 0 && (
-          <section className="hub-pulse-strip" aria-label="Upcoming items and balances">
-            <div className="hub-pulse-pills tabular-nums">
-              <Link className="hub-pulse-pill" to="/activity">
-                <Bell size={14} aria-hidden="true" />
-                <span>
-                  {pulse.pending_approvals.length + pulse.pending_settlements.length} awaiting
-                  action
-                </span>
-              </Link>
-              <Link className="hub-pulse-pill" to="/activity">
-                <span>{pulse.upcoming_bills.length} due bills</span>
-              </Link>
-              <Link className="hub-pulse-pill" to="/activity">
-                <span>{pulse.open_chores.length} open chores</span>
-              </Link>
-              <Link className="hub-pulse-pill" to="/activity">
-                <span>{pulse.unread_messages_count} unread chats</span>
-              </Link>
-              <Link className="hub-pulse-pill" to="/activity">
-                <span>{pulse.open_polls_count} open polls</span>
-              </Link>
-              <Link className="hub-pulse-pill" to="/activity">
-                <span>{pulse.upcoming_trips.length} active trips</span>
-              </Link>
-              <Link className="hub-pulse-pill" to="/ious">
-                <LockKeyhole size={14} aria-hidden="true" />
-                <span>{pulse.iou_counts.pending + pulse.iou_counts.active} private IOUs</span>
-              </Link>
-            </div>
-            {pulse.workspace_balances.some((b) => parsePaiseString(b.net_minor) !== 0n) && (
-              <div className="hub-balance-row tabular-nums" aria-label="Per-workspace balances">
-                {pulse.workspace_balances
-                  .filter((b) => parsePaiseString(b.net_minor) !== 0n)
-                  .map((b) => {
-                    const net = parsePaiseString(b.net_minor);
-                    return (
-                      <Link
-                        key={b.workspace_id}
-                        to={`/workspaces/${b.workspace_id}?tab=balances`}
-                        className={`ws-role-pill ${net > 0n ? 'ws-role-owner' : 'ws-role-admin'}`}
-                      >
-                        {b.workspace_name}: {net > 0n ? '+' : ''}
-                        {formatPaiseToInr(net)}
-                      </Link>
-                    );
-                  })}
-              </div>
-            )}
-          </section>
-        )}
+        {!error && <HubOverview data={pulse} loading={refreshing} onRefresh={() => void load()} />}
 
+        <div className="hub-section-heading hub-spaces-heading">
+          <h2 id="your-spaces" tabIndex={-1}>
+            Your spaces
+          </h2>
+        </div>
         <div className="hub-toolbar">
           <div className="ws-segmented" role="group" aria-label="Filter workspaces by status">
             {(
@@ -542,7 +501,7 @@ export function Hub() {
                         {labelForRole(ws.role)}
                       </span>
                     </div>
-                    <p className="ws-card-desc">{ws.description ?? 'No description added yet.'}</p>
+                    {ws.description && <p className="ws-card-desc">{ws.description}</p>}
                     <div className="ws-card-meta">
                       <span className="inline-flex items-center gap-1.5 tabular-nums">
                         {ws.status === 'archived' ? (

@@ -87,6 +87,8 @@ export function ExpensesPanel({
   token,
   workspaceId,
   workspaceType = 'household',
+  initialAdd = false,
+  onInitialAddClose,
   members,
   callerMemberId,
   isAdmin,
@@ -95,6 +97,8 @@ export function ExpensesPanel({
   token: string;
   workspaceId: string;
   workspaceType?: 'household' | 'trip';
+  initialAdd?: boolean;
+  onInitialAddClose?: () => void;
   members: readonly WorkspaceMember[];
   callerMemberId: string;
   isAdmin: boolean;
@@ -108,7 +112,7 @@ export function ExpensesPanel({
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // Create / Revision modal
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(initialAdd && !isArchived);
   const [revisingExpId, setRevisingExpId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -143,6 +147,11 @@ export function ExpensesPanel({
   useEffect(() => {
     void load();
   }, [load]);
+
+  function closeExpenseDialog() {
+    setModalOpen(false);
+    onInitialAddClose?.();
+  }
 
   function openNewExpense() {
     setRevisingExpId(null);
@@ -224,7 +233,7 @@ export function ExpensesPanel({
         await createExpense(token, workspaceId, { ...base, idempotency_key: idemKey });
         notify({ kind: 'success', title: 'Expense recorded' });
       }
-      setModalOpen(false);
+      closeExpenseDialog();
       await load();
     } catch (err) {
       setFormError(err instanceof WorkspaceApiError ? err.message : 'Could not save expense.');
@@ -289,7 +298,13 @@ export function ExpensesPanel({
         <div className="money-head-row">
           <CardHeading>Shared expenses</CardHeading>
           {!isArchived && (
-            <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+            <Dialog
+              open={modalOpen}
+              onOpenChange={(open) => {
+                if (open) setModalOpen(true);
+                else closeExpenseDialog();
+              }}
+            >
               <DialogTrigger asChild>
                 <Button onClick={openNewExpense}>
                   <Plus size={17} aria-hidden="true" /> Add expense
@@ -397,7 +412,7 @@ export function ExpensesPanel({
                     </p>
                   )}
                   <div className="ws-dialog-actions">
-                    <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={busy}>
+                    <Button variant="ghost" onClick={closeExpenseDialog} disabled={busy}>
                       Cancel
                     </Button>
                     <Button type="submit" loading={busy}>

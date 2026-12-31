@@ -52,3 +52,10 @@ The user explicitly accepted the implementation and final quality audit. See [ap
 - Landing feature links open the matching illustrative walkthrough; the sticky navigation indicates the currently viewed section; a footer link returns to the top.
 - AppShell provides a searchable, focus-managed Quick navigation dialog using its existing permitted navigation items. Ctrl/Cmd+K is optional; touch and keyboard users can open it through the visible control. It searches page labels only, not user data.
 - Existing visual baseline, compact authentication layout, reduced-motion policy and data boundaries are unchanged.
+
+## Authenticated hub refinement
+
+- Replace the small summary-pill strip with an accessible responsive bento overview: caller action queue, per-workspace balances, current-period recurring bill progress, separate private IOU count, trip plans and group updates. Use forest, pear, lavender and travel semantic colors; no new brand assets.
+- Data comes exclusively from the existing authenticated dashboard and workspace APIs. No combined balance across spaces, no inferred personal bill liability, no private trip expenses or private IOU balances in shared cards. Unavailable snapshots display a retry state rather than fabricated zeroes.
+- Quick actions use an active-workspace selector and existing routes. Add expense opens the original expense form after workspace authorization and cannot open it in archived workspaces. Closing the form clears the action parameter. No mutation is performed by navigation alone.
+- Compact mobile layout, centered bottom-navigation labels, direct jump to workspace cards, reduced-motion support, visible text labels, payment-progress accessible names and keyboard-focusable controls.

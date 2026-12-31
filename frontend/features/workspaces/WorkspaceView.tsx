@@ -133,7 +133,8 @@ export function WorkspaceView() {
     (next: TabKey | ((cur: TabKey) => TabKey)) => {
       setTabState((cur) => {
         const resolved = typeof next === 'function' ? next(cur) : next;
-        setSearchParams(resolved === 'overview' ? {} : { tab: resolved }, { replace: true });
+        if (resolved !== cur)
+          setSearchParams(resolved === 'overview' ? {} : { tab: resolved }, { replace: true });
         return resolved;
       });
     },
@@ -684,6 +685,11 @@ export function WorkspaceView() {
                 token={token}
                 workspaceId={ws.id}
                 workspaceType={ws.type}
+                initialAdd={searchParams.get('action') === 'add'}
+                onInitialAddClose={() => {
+                  if (searchParams.has('action'))
+                    setSearchParams({ tab: 'expenses' }, { replace: true });
+                }}
                 members={detail.members}
                 callerMemberId={detail.caller_member_id}
                 isAdmin={isAdmin}

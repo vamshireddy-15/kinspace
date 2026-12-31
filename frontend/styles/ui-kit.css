@@ -692,6 +692,11 @@
     font-size: 0.72rem;
     padding: 0.5rem 0.25rem;
   }
+  .app-mobile-nav .app-nav-link > span:not(.app-nav-indicator) {
+    text-align: center;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
   .kit-grid,
   .kit-workspace-grid {
     grid-template-columns: 1fr;
