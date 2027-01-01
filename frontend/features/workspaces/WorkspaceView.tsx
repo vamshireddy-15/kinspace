@@ -41,6 +41,7 @@ import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { springSnappy } from '@/lib/motion';
+import { defaultWorkspaceCover } from '@/lib/workspace-cover';
 import {
   WorkspaceApiError,
   addGuest,
@@ -536,16 +537,7 @@ export function WorkspaceView() {
           <>
             <div className="ws-hero">
               <div className="ws-hero-media">
-                <img
-                  src={
-                    ws.type === 'household'
-                      ? '/images/features/shared-living.webp'
-                      : '/images/features/group-travel.webp'
-                  }
-                  alt=""
-                  width={1248}
-                  height={832}
-                />
+                <img src={defaultWorkspaceCover(ws.type)} alt="" width={1440} height={960} />
                 <div className="ws-hero-scrim" aria-hidden="true" />
               </div>
               <div className="ws-hero-content">

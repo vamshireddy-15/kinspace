@@ -63,7 +63,6 @@ function Components() {
             <WorkspaceCover
               type="travel"
               title="Pondicherry weekend"
-              image="/images/hero/cafe.webp"
               members={['Riya Sen', 'Aarav Rao', 'Nila Shah', 'Dev Shah']}
             >
               <StatusLabel kind="empty">Planning stage</StatusLabel>

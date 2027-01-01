@@ -1,21 +1,23 @@
 # Photography & Visual Asset Registry
 
-All landing page photographs are stored locally under `frontend/public/images/` as optimized WebP files (zero runtime external image requests, zero third-party tracking).
+The current default photographs are real stock photographs sourced from Pexels. Kinspace serves optimized WebP copies locally, with no external image requests or image-provider tracking at runtime. Photos illustrate everyday situations and destinations; the people shown are not Kinspace users, endorsers, or testimonials, and a default cover does not depict a user's actual home or trip.
 
-## Provenance & Licensing
+## Provenance and license
 
-> **Transparency note:** Direct unauthenticated downloads from Unsplash/Pexels APIs were unavailable in this environment, and the Wikimedia Commons search returned no matching high-resolution Puducherry street bitmaps with suitable orientation. In accordance with the approved photography fallback, the assets below are **original, custom-generated photorealistic documentary-style editorial images** created specifically for Kinspace's development preview and portfolio showcase (not photographs of real Kinspace users or testimonials). Replace with commissioned or licensed editorial photography prior to commercial launch if desired.
+All source photographs below are listed as free to use under the [Pexels License](https://www.pexels.com/license/). The downloaded photos were cropped, resized, and encoded as WebP, with no generated additions. Photographer credits and links are retained here. Do not redistribute the stock originals as a standalone photo library or imply personal endorsement. Previous generated illustrations and their original credits were preserved in a Git-ignored local backup for this refresh.
 
-| Path relative to frontend/public/images | Resolution | Landing / App Usage | Source & Notes |
-| --- | --- | --- | --- |
-| `hero/hero-flat.webp` | 1248×832 | Landing hero environmental backdrop (desktop) | Original generated documentary interior — modest lived-in Indian apartment living room in overcast daylight |
-| `hero/hero-flat-sm.webp` | 768×512 | Landing hero environmental backdrop (mobile responsive `srcSet`) | Resized responsive variant of `hero-flat.webp` |
-| `covers/living.webp` | 1440×960 | Landing hero primary layered photo; UI kit sample card | Original generated editorial scene — friends preparing a meal together (Phase 1.2) |
-| `hero/cafe.webp` | 1248×832 | Landing hero overlapping polaroid; UI kit travel card | Original generated editorial scene — courtyard café trip planning (Phase 2.2 redesign) |
-| `features/group-travel.webp` | 1248×832 | Landing Group Travel feature card | Original generated 35mm documentary scene — three friends walking in White Town, Pondicherry |
-| `features/shared-living.webp` | 1248×832 | Landing Shared Living card | Original generated 35mm documentary scene — two roommates unpacking groceries with dabbas and milk packet |
-| `features/private-iou.webp` | 1248×832 | Landing Private IOUs card | Original generated 35mm documentary scene — two friends reviewing a café bill together |
-| `auth/balcony.webp` | 1248×832 | Landing Privacy & Trust section; Sign-in / Auth panel | Original generated editorial scene — two friends over cutting chai on a sunlit balcony |
-| `covers/travel.webp` | 1440x960 | Default travel workspace cover | Original generated travel scene |
+| Local path                    | Resolution | Use                           | Photographer and original photograph                                                                                                                           |
+| ----------------------------- | ---------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hero/hero-flat.webp`         | 1248x832   | Landing backdrop              | Lydia Griva — [Sunlit living room with indoor plants](https://www.pexels.com/photo/cozy-sunlit-living-room-with-indoor-plants-35633289/)                       |
+| `hero/hero-flat-sm.webp`      | 768x512    | Responsive backdrop           | Same photograph, mobile variant                                                                                                                                |
+| `hero/flatmates.webp`         | 1440x960   | Landing hero                  | Yaroslav Shuraev — [Friends preparing vegetables](https://www.pexels.com/photo/a-group-of-friends-having-conversation-while-holding-mixed-vegetables-5084509/) |
+| `hero/cafe.webp`              | 1248x832   | Landing photo collage         | William Fortunato — [Friends having coffee outdoors](https://www.pexels.com/photo/young-diverse-students-having-coffee-break-in-street-cafe-6140366/)          |
+| `covers/living.webp`          | 1440x960   | Default household cover       | cottonbro studio — [Apartment with a sofa and plants](https://www.pexels.com/photo/sofa-with-beige-throw-in-a-modern-apartment-with-white-walls-5853834/)      |
+| `covers/travel.webp`          | 1440x960   | Default travel cover          | Prasang Yadav — [Puducherry coastline](https://www.pexels.com/photo/colorful-aerial-view-of-puducherry-coastline-37266540/)                                    |
+| `features/group-travel.webp`  | 1248x832   | Group Travel feature          | Arto Suraj — [Friends on the Goa coast at sunset](https://www.pexels.com/photo/group-of-friends-enjoying-goa-beach-sunset-33793098/)                           |
+| `features/shared-living.webp` | 1248x832   | Shared Living feature         | Anna Shvets — [Two people cooking together](https://www.pexels.com/photo/kitchen-kitchen-table-chief-food-blog-12673635/)                                      |
+| `features/private-iou.webp`   | 1248x832   | Private IOUs feature          | Tim Douglas — [Friends looking at a phone over coffee](https://www.pexels.com/photo/women-scrolling-smartphone-while-having-coffee-in-cafe-6567435/)           |
+| `auth/balcony.webp`           | 1248x832   | Privacy section               | George Pak — [Two people talking on a veranda](https://www.pexels.com/photo/diverse-couple-on-terrace-of-cafe-7968563/)                                        |
+| `auth/coffee.webp`            | 960x1440   | Portrait-format sign-in panel | RDNE Stock project — [Friends chatting over coffee](https://www.pexels.com/photo/cheerful-diverse-male-friends-having-coffee-break-in-outdoor-cafe-4921081/)   |
 
-All files are original project assets with no third-party watermarks, brand logos, or copyrighted stock license restrictions.
+User-uploaded photos are not implemented by this refresh. Account avatars remain initials until users can choose their own image.

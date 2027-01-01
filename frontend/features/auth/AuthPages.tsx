@@ -50,10 +50,10 @@ function AuthFrame({ children }: { children: ReactNode }) {
           transition={{ duration: reduced ? 0 : 0.5, ease: easeEditorial }}
         >
           <img
-            src="/images/auth/balcony.webp"
-            alt="Two friends smiling over chai on a sunny balcony filled with plants"
-            width={1248}
-            height={832}
+            src="/images/auth/coffee.webp"
+            alt="Two people chatting over coffee at an outdoor café"
+            width={960}
+            height={1440}
             fetchPriority="high"
           />
           <div className="auth-editorial-copy">

@@ -48,12 +48,25 @@ test('landing preview and FAQ are honest, interactive and responsive', async ({
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   const heroPhoto = page.getByRole('img', {
-    name: 'Friends preparing a meal together in a sunlit apartment',
+    name: 'Three people preparing vegetables together in a bright kitchen',
   });
   await expect(heroPhoto).toBeVisible();
   await expect
     .poll(() => heroPhoto.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
     .toBe(true);
+  for (const asset of [
+    '/images/hero/cafe.webp',
+    '/images/features/group-travel.webp',
+    '/images/features/shared-living.webp',
+    '/images/features/private-iou.webp',
+    '/images/auth/balcony.webp',
+  ]) {
+    const photo = page.locator(`img[src="${asset}"]`);
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+  }
   await expect(page.getByText('Illustrative preview · no live data')).toBeVisible();
   const preview = page.getByRole('group', { name: 'Explore workspace types' });
   await preview.getByRole('button', { name: 'Travel' }).click();

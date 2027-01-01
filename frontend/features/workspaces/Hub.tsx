@@ -33,6 +33,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { getDashboard } from '@/features/dashboard/api';
 import { HubOverview, HubQuickActions } from '@/features/dashboard/HubOverview';
 import { springSnappy } from '@/lib/motion';
+import { defaultWorkspaceCover } from '@/lib/workspace-cover';
 import {
   WorkspaceApiError,
   createWorkspace,
@@ -54,12 +55,6 @@ function greetingForNow(name: string | null | undefined): string {
   const base = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const clean = name?.trim();
   return clean ? `${base}, ${clean}` : base;
-}
-
-function coverForType(type: WorkspaceType): string {
-  return type === 'household'
-    ? '/images/features/shared-living.webp'
-    : '/images/features/group-travel.webp';
 }
 
 export function Hub() {
@@ -483,10 +478,10 @@ export function Hub() {
                 <Link key={ws.id} to={`/workspaces/${ws.id}`} className="ws-card">
                   <div className="ws-card-media">
                     <img
-                      src={coverForType(ws.type)}
+                      src={defaultWorkspaceCover(ws.type)}
                       alt=""
-                      width={1248}
-                      height={832}
+                      width={1440}
+                      height={960}
                       loading="lazy"
                     />
                     <span className="ws-card-badge">

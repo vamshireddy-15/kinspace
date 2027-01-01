@@ -236,7 +236,7 @@ export function Landing() {
                   <ParallaxMedia className="editorial-media" offset={16}>
                     <img
                       src="/images/features/group-travel.webp"
-                      alt="Three college friends walking down a sunlit heritage street in White Town, Pondicherry"
+                      alt="A group of people gathered on the rocky coast of Goa at sunset"
                       width={1248}
                       height={832}
                       loading="lazy"
@@ -277,7 +277,7 @@ export function Landing() {
                   <div className="editorial-tile-photo">
                     <img
                       src="/images/features/shared-living.webp"
-                      alt="Two roommates unpacking vegetables and groceries onto a kitchen counter"
+                      alt="Two people preparing fresh vegetables together in a kitchen"
                       width={1248}
                       height={832}
                       loading="lazy"
@@ -307,11 +307,11 @@ export function Landing() {
                   <div className="editorial-iou-media">
                     <img
                       src="/images/features/private-iou.webp"
-                      alt="Two friends casually reviewing a paper café bill together at a wooden table"
+                      alt="Two people looking at a smartphone over coffee"
                       width={1248}
                       height={832}
                       loading="lazy"
-                      style={{ objectPosition: 'center 24%' }}
+                      style={{ objectPosition: 'center 55%' }}
                     />
                     <div className="iou-privacy-bar" aria-hidden="true">
                       <span className="iou-lock-chip">
@@ -374,7 +374,7 @@ export function Landing() {
                 <ParallaxMedia className="trust-photo-frame" offset={18}>
                   <img
                     src="/images/auth/balcony.webp"
-                    alt="Two friends smiling over chai on a sunny balcony filled with plants"
+                    alt="Two people talking over drinks on a veranda"
                     width={1248}
                     height={832}
                     loading="lazy"

@@ -38,7 +38,7 @@ Skill workflow: after installation use UI/UX Pro Max design-system query "collab
 
 ### Editorial refinement draft
 
-Use photo-led workspace covers and asymmetrical editorial sections on marketing pages; keep practical app screens task-first. Original generated illustrative covers are self-hosted as optimized WebP in `frontend/public/images` and are not testimonials or representations of actual users. WorkspaceCover, AvatarStack, ProgressMeter and Checklist are reusable local UI primitives; the component lab is synthetic and not persisted. Preserve forest, pear, cream, lavender and travel semantic tokens. No third-party image tracking or remote requests.
+Use photo-led workspace covers and asymmetrical editorial sections on marketing pages; keep practical app screens task-first. Licensed stock photographs are self-hosted as optimized WebP in `frontend/public/images`, with neutral home and destination defaults separate from marketing photography. They are not testimonials or representations of actual users; see `frontend/public/images/CREDITS.md`. WorkspaceCover, AvatarStack, ProgressMeter and Checklist are reusable local UI primitives; the component lab is synthetic and not persisted. Preserve forest, pear, cream, lavender and travel semantic tokens. No third-party image tracking or remote requests.
 
 Final review (26 December 2026): preserve existing editorial brand; simplify duplicate visual messaging and preview decoration; skip-link and mobile focus spacing corrected; native touch targets and labels retained; explicit image dimensions and illustrative/no-live-data labels. See TASKS.md for 16 E2E passes, 24-case responsive audit and limits. Awaiting user acceptance; master not persisted.
 

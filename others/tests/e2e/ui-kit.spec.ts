@@ -26,6 +26,13 @@ test('quick navigation searches pages, restores focus, and navigates', async ({ 
 test('component dialog and feedback navigation work', async ({ page }, testInfo) => {
   await page.goto('/foundation/ui');
   await expect(page.getByRole('heading', { name: 'Components', exact: true })).toBeVisible();
+  for (const type of ['living', 'travel']) {
+    const cover = page.locator(`.workspace-cover-photo img[src="/images/covers/${type}.webp"]`);
+    await cover.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+  }
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');

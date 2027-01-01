@@ -2,6 +2,7 @@ import { m, useReducedMotion } from 'motion/react';
 import { Check, House, MapPin } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { springSnappy } from '@/lib/motion';
+import { defaultWorkspaceCover } from '@/lib/workspace-cover';
 
 export function AvatarStack({ names }: { names: readonly string[] }) {
   return (
@@ -44,7 +45,7 @@ export function WorkspaceCover({
     <article className={`workspace-cover workspace-${type}`}>
       <div className="workspace-cover-photo">
         <img
-          src={image ?? `/images/covers/${type}.webp`}
+          src={image ?? defaultWorkspaceCover(type === 'living' ? 'household' : 'trip')}
           alt=""
           loading="lazy"
           width={1440}

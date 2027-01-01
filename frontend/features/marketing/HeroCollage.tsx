@@ -95,14 +95,14 @@ export function HeroCollage() {
         <div className="collage-primary-frame">
           <img
             className="hero-photo"
-            src="/images/covers/living.webp"
-            alt="Friends preparing a meal together in a sunlit apartment"
+            src="/images/hero/flatmates.webp"
+            alt="Three people preparing vegetables together in a bright kitchen"
             width={1440}
             height={960}
             fetchPriority="high"
           />
         </div>
-        <figcaption className="collage-tape-label">Flat 4B · Sunday lunch</figcaption>
+        <figcaption className="collage-tape-label">Sunday lunch · at home</figcaption>
       </m.figure>
 
       {/* Element 3: Overlapping travel planning polaroid */}
@@ -128,7 +128,7 @@ export function HeroCollage() {
             style={{ objectPosition: 'center 25%' }}
           />
         </div>
-        <figcaption>Pondicherry · trip planning</figcaption>
+        <figcaption>Weekend plans · coffee break</figcaption>
       </m.figure>
 
       {/* Element 4: Animated dashed travel route linking the flat to the trip */}

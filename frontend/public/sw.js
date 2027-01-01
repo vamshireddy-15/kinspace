@@ -1,7 +1,7 @@
 // Kinspace Service Worker — hardened static-shell caching only.
 // SECURITY RULE: Never cache /api/*, Supabase traffic, auth callbacks,
 // tokens, private IOUs, personal expenses, or chat messages.
-const CACHE_NAME = 'kinspace-shell-v1';
+const CACHE_NAME = 'kinspace-shell-v2';
 const SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
