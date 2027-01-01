@@ -12,6 +12,8 @@ const profile = {
   id,
   display_name: null,
   preferred_timezone: 'Asia/Kolkata',
+  bio: '',
+  avatar_color: 'forest',
   deleted_at: null,
   created_at: '2026-12-26T00:00:00Z',
 };

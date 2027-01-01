@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { avatar } from './routes/avatar';
 import { communication } from './routes/communication';
 import { dashboard } from './routes/dashboard';
 import { guestClaims } from './routes/guest-claims';
@@ -20,6 +21,7 @@ app.use('*', async (c, next) => {
   c.header('Referrer-Policy', 'no-referrer');
 });
 app.route('/api/health', health);
+app.route('/api/me/avatar', avatar);
 app.route('/api/me', identity);
 app.route('/api/dashboard', dashboard);
 app.route('/api/workspaces', guestClaims);

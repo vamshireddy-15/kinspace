@@ -351,3 +351,21 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 - Centralized default workspace cover selection, adjusted accessible image descriptions and collage captions, refreshed README landing screenshots, and advanced the static shell cache version so old generated photos do not persist after update. No auth, database, financial logic, or user-provided content changed.
 - Targeted formatting/lint, strict typecheck and preview build passed. Isolated Chromium smoke verified the actual built frontend at 1440x900 and 390x844, with light/dark landing, sign-in photo, UI-kit covers, hub cards and both workspace banners using synthetic API fixtures. All photos decoded; no horizontal overflow, external photo requests or page errors were observed. Full Worker-backed E2E and deployment remain pending.
 - Proposed next feature (requires approval): profile photo and profile customization, role-authorized custom workspace covers, and a members-only trip photo gallery with validated uploads, private object storage, deletion, quota limits and access revocation tests. Defaults remain available as fallbacks.
+
+### Profile customization (local review, not deployed)
+
+- Account settings supports an optional private photo, a 160-character private bio,
+  and five fallback avatar colors. Photos are centre-cropped to a 512px square
+  and compressed to WebP in the browser; only one image is stored per user.
+- `GET /api/me/avatar`, `PUT /api/me/avatar`, and `DELETE /api/me/avatar` require
+  a verified active profile. PUT accepts binary WebP, maximum 350,000 bytes;
+  GET returns an image or 404. The browser never uses public or signed URLs.
+- `profile-avatars` is a private Supabase Storage bucket. RLS restricts operations
+  to the active caller's exact `<user-id>/avatar.webp` path. No service-role key.
+- JSON export includes bio and color; download the image from Account settings.
+  Account deactivation requires removing the image first and clears bio/color.
+- Manual checks: save, reload, replace, download and remove; verify two users
+  cannot see or change each other's images; verify deactivation with photo present.
+- Local verification: formatting, lint, strict TypeScript, 88 Vitest tests, and preview build passed. Build target and preview/dev database isolation verified.
+- Pending: migration replay/pgTAP CI and real Storage API/browser tests on
+  development before preview rollout. No shared member photos or travel gallery yet.

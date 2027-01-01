@@ -5,6 +5,7 @@ import {
   unavailableAuthMethods,
   profileResponseSchema,
   resolveAuthCallback,
+  type ProfilePreferences,
 } from '../../../others/shared/schemas/identity';
 
 const parsed = authConfigSchema.safeParse({
@@ -66,7 +67,7 @@ export async function fetchAuthMethods(signal: AbortSignal) {
 export async function profileRequest(
   token: string,
   method: 'POST' | 'PATCH',
-  patch?: string | { display_name?: string; preferred_timezone?: string },
+  patch?: string | ProfilePreferences,
 ) {
   const payload = typeof patch === 'string' ? { display_name: patch } : patch;
   const response = await fetch('/api/me', {

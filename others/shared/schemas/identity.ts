@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { avatarColors } from './avatar';
 
 export const authConfigSchema = z.object({
   url: z.string().regex(/^https:\/\/[a-z0-9]+\.supabase\.co$/),
@@ -9,6 +10,8 @@ export const profileSchema = z.object({
   id: z.uuid(),
   display_name: z.string().nullable(),
   preferred_timezone: z.string().default('Asia/Kolkata'),
+  bio: z.string().default(''),
+  avatar_color: z.enum(avatarColors).default('forest'),
   deleted_at: z.string().nullable().default(null),
   created_at: z.string(),
 });
@@ -22,10 +25,12 @@ export const displayNameSchema = z
   .object({
     display_name: z.string().trim().min(1).max(60).optional(),
     preferred_timezone: z.string().trim().min(1).max(60).optional(),
+    bio: z.string().trim().max(160).optional(),
+    avatar_color: z.enum(avatarColors).optional(),
   })
   .strict()
   .refine(
-    (v) => v.display_name !== undefined || v.preferred_timezone !== undefined,
+    (v) => Object.values(v).some((value) => value !== undefined),
     'Provide at least one field to update.',
   );
 
@@ -50,6 +55,7 @@ export const deleteAccountSchema = z
   })
   .strict();
 
+export type ProfilePreferences = z.infer<typeof displayNameSchema>;
 export type DeletionCheck = z.infer<typeof deletionCheckSchema>;
 
 export type Profile = z.infer<typeof profileSchema>;

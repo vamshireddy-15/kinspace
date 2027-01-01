@@ -86,3 +86,12 @@ Not implemented as a shortcut in Phase 3.5 to avoid unsafe `user_id` overwrites 
 - `public.get_account_deletion_check()`: reports exact live counts of owned active workspaces, pending/active private IOUs, pending settlements, and pending expense revision approvals.
 - `public.delete_my_account(p_confirm_phrase, p_reason)`: requires `'DELETE MY ACCOUNT'` AND fresh JWT (`iat <= 900s` when present); blocks deletion when any ownership or financial obligation remains open; deletes caller-only `personal_trip_expenses`, personal `trip_checklist_items`, and `workspace_read_state`; removes active memberships (triggering `realtime_version` rotation); anonymizes `display_name_snapshot`, `sender_name_snapshot`, `author_name_snapshot`, `created_by_name`, and `profiles.display_name` to preserve shared financial history intact.
 - Database verification: `supabase/tests/database/privacy_lifecycle.test.sql` (12 pgTAP assertions; CI total rises to **170 pgTAP assertions**).
+
+### Private profile photos
+
+The private `profile-avatars` bucket stores a single WebP per active account at
+`<user-id>/avatar.webp`. RLS permits only the caller's own fixed path; uploads,
+replacement and removal use the Storage API with the caller's JWT. The bucket
+limits file size to 350,000 bytes and MIME to image/webp. A deactivation trigger
+requires removal through Storage before deactivation and clears the new profile
+fields. Do not delete Storage metadata directly to remove a real image.

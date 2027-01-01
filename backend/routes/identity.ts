@@ -30,7 +30,7 @@ identity.on(['GET', 'POST', 'PATCH'], '/', async (c) => {
   if (auth instanceof Response) return auth;
   const { client, user } = auth;
 
-  const columns = 'id,display_name,preferred_timezone,deleted_at,created_at';
+  const columns = 'id,display_name,preferred_timezone,bio,avatar_color,deleted_at,created_at';
   let created = false;
   if (c.req.method === 'POST') {
     const result = await client
@@ -58,6 +58,8 @@ identity.on(['GET', 'POST', 'PATCH'], '/', async (c) => {
     if (input.data.preferred_timezone !== undefined) {
       updatePayload.preferred_timezone = input.data.preferred_timezone;
     }
+    if (input.data.bio !== undefined) updatePayload.bio = input.data.bio;
+    if (input.data.avatar_color !== undefined) updatePayload.avatar_color = input.data.avatar_color;
     const result = await client
       .from('profiles')
       .update(updatePayload)
@@ -102,7 +104,7 @@ identity.get('/export', async (c) => {
   ] = await Promise.all([
     client
       .from('profiles')
-      .select('id,display_name,preferred_timezone,deleted_at,created_at')
+      .select('id,display_name,preferred_timezone,bio,avatar_color,deleted_at,created_at')
       .eq('id', user.id)
       .maybeSingle(),
     client
@@ -268,6 +270,14 @@ identity.post('/delete', async (c) => {
         401,
         'REAUTH_REQUIRED',
         'Please sign in with Google again before deleting your account.',
+      );
+    }
+    if (res.error.message?.includes('PROFILE_AVATAR_REMOVE_REQUIRED')) {
+      return apiFail(
+        c,
+        409,
+        'PROFILE_AVATAR_REMOVE_REQUIRED',
+        'Remove your profile photo before deactivating your account.',
       );
     }
     if (res.error.message?.includes('OWNERSHIP_TRANSFER_REQUIRED')) {

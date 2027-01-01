@@ -71,7 +71,8 @@ export function PrivacyPolicyPage() {
         <h2 className="font-[var(--font-heading)] text-xl font-bold">3. Information stored</h2>
         <ul className="list-disc pl-5 grid gap-1.5">
           <li>
-            Profile display name, preferred timezone, and account creation/deactivation timestamps.
+            Profile display name, preferred timezone, private bio, avatar color, optional private
+            profile photo, and account creation/deactivation timestamps.
           </li>
           <li>
             Workspace memberships, roles, hashed invitation tokens/codes, and guest participant
@@ -137,11 +138,12 @@ export function PrivacyPolicyPage() {
           From <strong>Account &amp; privacy</strong> you can download your own data as JSON or
           formula-safe CSV at any time. You may also deactivate and anonymize your account after
           transferring or archiving workspaces you own and resolving open IOUs, pending settlements,
-          and pending revision approvals. Deactivation immediately deletes your personal travel
-          expenses, personal checklist items, and read timestamps, removes you from active
-          workspaces, and replaces your display name snapshots with “Former Member” / “Deleted User”
-          so shared financial ledgers remain mathematically intact. Full removal of the underlying
-          Supabase Auth login row currently requires owner-side administrator cleanup.
+          and pending revision approvals, and removing your profile photo. Deactivation clears your
+          private bio and avatar color, deletes your personal travel expenses, personal checklist
+          items, and read timestamps, removes you from active workspaces, and replaces your display
+          name snapshots with “Former Member” / “Deleted User” so shared financial ledgers remain
+          mathematically intact. Full removal of the underlying Supabase Auth login row currently
+          requires owner-side administrator cleanup.
         </p>
       </section>
     </LegalShell>

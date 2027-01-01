@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { Profile } from '../../../others/shared/schemas/identity';
+import type { Profile, ProfilePreferences } from '../../../others/shared/schemas/identity';
 import { clearAllOfflineItineraries } from '@/lib/offline-itinerary';
 import { bootstrapProfile, profileRequest, supabase } from './client';
 
@@ -20,7 +20,7 @@ type AuthState = {
   finishWelcome: () => void;
   retry: () => void;
   saveName: (name: string) => Promise<void>;
-  savePreferences: (patch: { display_name?: string; preferred_timezone?: string }) => Promise<void>;
+  savePreferences: (patch: ProfilePreferences) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);

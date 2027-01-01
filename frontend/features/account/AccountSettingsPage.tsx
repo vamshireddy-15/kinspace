@@ -13,6 +13,8 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { deletionCheckSchema, type DeletionCheck } from '../../../others/shared/schemas/identity';
+import { avatarColors, type AvatarColor } from '../../../others/shared/schemas/avatar';
+import { AvatarEditor } from './AvatarEditor';
 import { commonTimezones } from '../../../others/shared/schemas/workspaces';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageEnter } from '@/components/motion/primitives';
@@ -29,17 +31,6 @@ import { canInstallPwa, promptPwaInstall, subscribePwaInstall } from '@/lib/pwa'
 import '@/features/money/money.css';
 import '@/features/workspaces/workspaces.css';
 
-function initialsFor(name: string | null | undefined): string {
-  const clean = name?.trim();
-  if (!clean) return 'K';
-  return clean
-    .split(/\s+/)
-    .map((part) => part[0] ?? '')
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
-
 export const REAUTH_DELETE_KEY = 'kinspace.reauthForDelete';
 
 export function AccountSettingsPage() {
@@ -51,6 +42,8 @@ export function AccountSettingsPage() {
   // Profile preferences
   const [name, setName] = useState(profile?.display_name ?? '');
   const [timezone, setTimezone] = useState(profile?.preferred_timezone ?? 'Asia/Kolkata');
+  const [bio, setBio] = useState(profile?.bio ?? '');
+  const [color, setColor] = useState<AvatarColor>(profile?.avatar_color ?? 'forest');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -116,7 +109,12 @@ export function AccountSettingsPage() {
     setSaving(true);
     setSaveError('');
     try {
-      await savePreferences({ display_name: cleanName, preferred_timezone: timezone });
+      await savePreferences({
+        display_name: cleanName,
+        preferred_timezone: timezone,
+        bio: bio.trim(),
+        avatar_color: color,
+      });
       notify({ kind: 'success', title: 'Account preferences saved' });
     } catch {
       setSaveError('Could not save your preferences. Please retry.');
@@ -274,21 +272,23 @@ export function AccountSettingsPage() {
           <Card>
             <div className="money-head-row">
               <div className="flex items-center gap-3">
-                <span className="account-avatar" aria-hidden="true">
-                  {initialsFor(name || profile?.display_name)}
-                </span>
                 <div>
                   <CardHeading>{profile?.display_name ?? 'Kinspace member'}</CardHeading>
                   <p className="money-meta">
                     <span className="ws-role-pill ws-role-owner">
                       <Check size={12} aria-hidden="true" /> Account verified
                     </span>
-                    <span>· Protected by RLS</span>
                   </p>
                 </div>
               </div>
             </div>
 
+            <AvatarEditor
+              key={profile?.id ?? session?.user.id}
+              token={token}
+              name={name}
+              color={color}
+            />
             <form className="ws-form mt-2" onSubmit={(e) => void handleSavePreferences(e)}>
               <div className="ws-form-row">
                 <Field
@@ -319,6 +319,37 @@ export function AccountSettingsPage() {
                       {commonTimezones.map((tz) => (
                         <option key={tz} value={tz}>
                           {tz}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              </div>
+              <div className="ws-form-row">
+                <Field label="About me" hint="A private note about you (up to 160 characters).">
+                  {(attrs) => (
+                    <Textarea
+                      {...attrs}
+                      value={bio}
+                      maxLength={160}
+                      rows={3}
+                      onChange={(e) => setBio(e.target.value)}
+                      disabled={saving}
+                      placeholder="A little about yourself..."
+                    />
+                  )}
+                </Field>
+                <Field label="Avatar color" hint="Used when you don't have a photo.">
+                  {(attrs) => (
+                    <Select
+                      {...attrs}
+                      value={color}
+                      onChange={(e) => setColor(e.target.value as AvatarColor)}
+                      disabled={saving}
+                    >
+                      {avatarColors.map((option) => (
+                        <option key={option} value={option}>
+                          {option[0]?.toUpperCase() + option.slice(1)}
                         </option>
                       ))}
                     </Select>
