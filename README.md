@@ -1,105 +1,188 @@
-# Kinspace
+<div align="center">
 
-**Life, better together.** Kinspace is a full-stack web application and installable PWA that helps roommates run a shared flat, friends plan group trips, and two people track a private one-to-one IOU — without spreadsheets, awkward group texts, or mixed balances.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="frontend/public/kinspace-logo-dark.svg">
+  <img alt="Kinspace" src="frontend/public/kinspace-logo.svg" width="240">
+</picture>
 
-**Live early-access preview:** [https://kinspace-preview.vamshireddy1512.workers.dev](https://kinspace-preview.vamshireddy1512.workers.dev)
+# Life, better together.
 
-> **Status:** Early-access preview (Phases 1–7 + pre-release security hardening deployed, 11/11 Supabase migrations, 34/34 RLS-enabled tables, 178 pgTAP assertions passing in CI). Not yet marked production-ready pending manual multi-account Google OAuth and physical-device PWA checks.
+**Shared homes. Better trips. Fairer expenses.**
 
----
+One space for roommates and friend groups to manage money, share everyday responsibilities, and plan trips together.
 
-## Major Features
+[**Explore Kinspace**](https://kinspace.vamshireddy.tech) · [Try the interactive demo](https://kinspace.vamshireddy.tech/#preview) · [Developer guide](others/docs/CODEBASE_GUIDE.md)
 
-- **Google OAuth PKCE & account privacy:** No stored passwords, provider tokens stripped from local storage, JSON/CSV self-service data export (formula-safe CSV), obligation-checked account deactivation/anonymization, `/privacy` and `/terms`.
-- **Unified Hub & Activity center:** Active/archived workspaces with instant search, upcoming bills, chores, trips, pending approvals/settlements, unread chats, and user-initiated Copy/WhatsApp reminders.
-- **Shared Expenses & Settlements:** Exact integer-paise (`bigint`) arithmetic, equal/exact/percentage/weighted splits, multiple payers, immutable revision approvals, disputes, guest participants, consent-based guest claiming, and bilateral settlement confirmation.
-- **Shared Living (`household` spaces):** Recurring bills with per-month paid/outstanding tracking, chore rotations, collaborative grocery lists, and atomic conversions into split expenses.
-- **Group Travel (`trip` spaces):** Multi-city trip details, destination voting board, day-by-day reorderable itinerary, group vs. personal checklists, budget vs. actual spending, owner-only personal travel expenses, and **opt-in read-only offline itineraries**.
-- **Workspace Communication:** Private versioned Realtime group chat (`workspace:<id>:v<ver>`), replies, unread counts, admin-only announcements, and interactive polls with closing decisions.
-- **Private 1-to-1 IOUs:** Standalone module strictly restricted to two authenticated participants by PostgreSQL RLS — never visible to workspace owners or admins.
-- **Installable PWA:** Web manifest, `no-cache` hardened static-shell service worker (never caches `/api/*`, Supabase, auth callbacks, tokens, chat, IOUs, or personal expenses), and live offline/reconnect banner.
+[![Build and tests](https://github.com/vamshireddy-15/kinspace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vamshireddy-15/kinspace/actions/workflows/ci.yml)
 
----
+**React · TypeScript · Hono · Supabase · Cloudflare Workers**
 
-## Tech Stack (and why)
+<a href="https://kinspace.vamshireddy.tech">
+  <img src="others/docs/screenshots/landing-desktop.jpg" alt="Kinspace homepage" width="100%">
+</a>
 
-| Layer | Technology | Why it is used |
-| --- | --- | --- |
-| **Frontend** | React 19, TypeScript (strict), Vite 8, React Router 7 | Fast SPA bundling, strict type safety, lazy-loaded route chunks |
-| **UI & Motion** | Tailwind CSS 4, Radix UI, Lucide icons, Motion 15 (`LazyMotion`) | Accessible primitives, light/dark semantic tokens, reduced-motion-safe animations |
-| **Backend API** | Hono on Cloudflare Workers Static Assets | Same-origin edge API (`/api/*`) + SPA static hosting on the free tier |
-| **Database & Auth** | Supabase PostgreSQL 17, Auth (Google PKCE), Private Realtime | Row-Level Security (RLS), transactional RPCs, private invalidation-only channels |
-| **Shared Logic** | TypeScript + Zod 4 | Runtime-neutral validation schemas and exact `bigint` paise math shared by client & server |
-| **Testing** | Vitest, pgTAP (Supabase CLI), Playwright (Desktop + Pixel 7) | Unit, Worker integration, PostgreSQL RLS, and real browser end-to-end checks |
+</div>
 
-No Redis, microservices, paid messaging APIs, payment gateways, or `service_role` keys in browser/Worker code.
+> **Early access.** Explore the public walkthrough without signing in. The latest source includes the dashboard shown below; the deployed version may lag behind. Real multi-account and physical-device PWA acceptance tests are still pending.
 
----
+## Why Kinspace?
+
+Bills in spreadsheets, chores in group chats, trip plans in notes, and repayments in your head. Kinspace brings them together without mixing private financial records with shared group activity.
+
+## A look inside
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="others/docs/screenshots/dashboard-desktop-dark.jpg">
+  <img src="others/docs/screenshots/dashboard-desktop-light.jpg" alt="Kinspace dashboard with pending actions, workspace balances, bill progress and trip plans" width="100%">
+</picture>
+
+_Dashboard from the built application, using synthetic workspace and account data._
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="others/docs/screenshots/interactive-preview.jpg" alt="Shared living interactive demo" width="100%">
+      <h3>Shared living</h3>
+      Track bills by month, rotate chores, share grocery lists and record repair costs.
+    </td>
+    <td width="50%" valign="top">
+      <img src="others/docs/screenshots/travel-preview.jpg" alt="Group travel interactive demo" width="100%">
+      <h3>Group travel</h3>
+      Vote on destinations, plan itineraries, pack together and track budgets.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="others/docs/screenshots/iou-preview.jpg" alt="Private IOU interactive demo" width="100%">
+      <h3>Private IOUs</h3>
+      Manage one-to-one obligations and repayments that are hidden from workspace administrators.
+    </td>
+    <td valign="top" align="center">
+      <img src="others/docs/screenshots/dashboard-mobile-dark.jpg" alt="Kinspace mobile dashboard in dark mode" width="180">
+      <h3>Made for mobile</h3>
+      Responsive layouts, light and dark modes, and installable PWA support.
+    </td>
+  </tr>
+</table>
+
+_The public walkthroughs also use illustrative sample data. [More screenshots](others/docs/screenshots/)._
+
+## Features
+
+| Area          | What you can do                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Workspaces    | Invite friends by link or code, manage roles, add guests without requiring an account and claim guest records securely.            |
+| Shared money  | Split equally, exactly, by percentage or weighted shares; manage due dates, revisions, disputes, approvals and settlements.        |
+| Household     | Track recurring bills and partial payments by billing month, chores, groceries and maintenance costs.                              |
+| Travel        | Plan places and itineraries, run destination votes, manage checklists and keep personal expenses separate from shared budgets.     |
+| Communication | Use private workspace chat, announcements, polls, activity and user-initiated reminders.                                           |
+| Account       | Sign in with Google or verified email/password where configured, manage account preferences, export data and request deactivation. |
+
+Kinspace records external payments such as UPI, cash or bank transfers. It does not process or hold money.
+
+## Engineering highlights
+
+- **Exact money arithmetic:** Integer paise and deterministic remainder allocation avoid floating-point rounding errors. Financial revisions preserve history, and registered-member settlements require recipient confirmation.
+- **Privacy boundaries:** PostgreSQL row-level security keeps unrelated workspaces, two-person IOUs and personal travel spending separate.
+- **Consistent writes:** Database transactions, constraints and idempotency keys protect against duplicate financial operations.
+- **Private Realtime:** Versioned channels broadcast invalidation signals rather than message text or financial data.
+- **Accessible PWA:** Responsive layouts, keyboard controls, reduced motion and opt-in read-only offline itineraries. Private financial data and authenticated API responses are not cached.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    UI["React PWA"]
+    API["Cloudflare Worker · Hono"]
+    Auth["Supabase Auth"]
+    DB["PostgreSQL · RLS and RPCs"]
+    UI -->|Same-origin API| API
+    UI <-->|Google PKCE / email| Auth
+    API -->|Verify identity| Auth
+    API -->|User-scoped access| DB
+```
+
+| Layer           | Technologies                                   |
+| --------------- | ---------------------------------------------- |
+| Frontend        | React, TypeScript, Vite, React Router          |
+| UI              | Tailwind CSS, Radix UI, Motion, Lucide         |
+| Backend         | Hono, Cloudflare Workers                       |
+| Data & identity | Supabase PostgreSQL, Auth, private Realtime    |
+| Quality         | Zod, Vitest, Playwright, pgTAP, GitHub Actions |
+
+[Architecture](others/docs/ARCHITECTURE.md) · [API contracts](others/docs/API.md) · [Database](others/docs/DATABASE.md) · [Security design](others/docs/SECURITY.md)
 
 ## Where to find things
 
-Open the repository in Antigravity or VS Code. The Explorer intentionally shows three main folders and this README, so you can start with the code instead of build settings.
-
-| Folder | What is inside |
-| --- | --- |
-| [frontend/](frontend/README.md) | Pages, components, UI styles, browser logic, and [website assets](frontend/public/README.md). |
-| [backend/](backend/README.md) | API routes, authentication, validation, and links to the database. |
-| [others/](others/README.md) | Shared logic, tests, design files, documentation, agent guides, and a map of configuration files. |
-
-**New to the project?** Start with the [codebase guide](others/docs/CODEBASE_GUIDE.md). It walks through a real electricity bill from the screen to the API and database.
-
-Required root files (npm, Vite, GitHub Actions, Supabase CLI, environment files, and editor settings) remain in their standard locations and are hidden only in the IDE Explorer. GitHub and the terminal still show them; use the [configuration and database index](others/README.md#required-root-files) to find them.
-
----
-
-## Local Setup
-
-Install Node.js **24.24.0** and npm 11. From a terminal opened at the repository root, run:
-
-```powershell
-npm.cmd ci --ignore-scripts
-npm.cmd run dev
+```text
+kinspace/
+├── frontend/      React components, features, styles, public assets
+├── backend/       Hono API routes, authentication, Worker utilities
+├── others/
+│   ├── config/    Testing, formatting and environment templates
+│   ├── shared/    Validation schemas and financial calculations
+│   ├── tests/     Unit, integration and browser tests
+│   ├── docs/      Developer guides and product documentation
+│   └── design-system/
+├── supabase/      SQL migrations, RLS policies and database tests
+└── .github/       CI workflows and contribution guidance
 ```
 
-On macOS or Linux, use `npm` instead of `npm.cmd`. On Vamshi's Windows machine, the existing portable Node runtime can be added to PATH using the [local setup notes](others/docs/LOCAL_SETUP.md).
+| Start here                                      | Purpose                                             |
+| ----------------------------------------------- | --------------------------------------------------- |
+| [Frontend](frontend/README.md)                  | UI and feature modules                              |
+| [Backend](backend/README.md)                    | API entry points and route handlers                 |
+| [Supabase](supabase/README.md)                  | Database migrations and security policies           |
+| [Codebase guide](others/docs/CODEBASE_GUIDE.md) | Trace an electricity bill from the UI to PostgreSQL |
+| [Documentation index](others/docs/README.md)    | Architecture, setup, decisions and project history  |
 
-Open `http://127.0.0.1:5173`. Both the React frontend and Hono Worker API (`/api/health`) run on the same origin. Local Supabase environment variables live in ignored `.env.local` and `.dev.vars` (see `.env.example` for names only).
+Only core npm, Git and project guidance files remain at the repository root. [Configuration index](others/README.md#required-root-files).
 
----
+## Getting started
 
-## Testing & Verification
+**Requirements:** Node.js 24.24.0 (24.x) and npm 11. Repository access is required.
 
-```powershell
-npm.cmd run format:check
-npm.cmd run lint
-npm.cmd run typecheck
-npm.cmd run test          # Vitest unit + Worker integration tests (17 files, 76 tests)
-npm.cmd run build         # Typecheck + production Worker & client bundles
+```bash
+git clone https://github.com/vamshireddy-15/kinspace.git
+cd kinspace
+npm ci --ignore-scripts
+npm run dev
 ```
 
-**Playwright E2E (Windows-reliable two-terminal setup):**
-- Terminal A: `npm.cmd run dev`
-- Terminal B:
-  ```powershell
-  $env:PLAYWRIGHT_BROWSERS_PATH = '0'
-  npm.cmd run test:e2e:local   # 40 desktop + mobile tests
-  ```
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Public screens and the product walkthrough work without credentials. For authenticated features, configure an isolated development Supabase project and the ignored environment files described in the [local setup guide](others/docs/LOCAL_SETUP.md). Never use production credentials or real user data in development.
 
-*(Why two terminals on Windows? Playwright's `webServer` teardown can hang waiting on Vite's `@cloudflare/vite-plugin` `workerd` child process on Windows. Linux CI runs `npm run test:e2e` directly.)*
+## Tests and CI
 
-**Database tests (pgTAP):** Run automatically on a disposable PostgreSQL container in GitHub Actions (`supabase test db supabase/tests/database`, 178 assertions).
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npx --no-install playwright install chromium
+npm run test:e2e
+```
+
+GitHub Actions runs these checks and replays database migrations against a disposable PostgreSQL instance with pgTAP. See the [latest CI results](https://github.com/vamshireddy-15/kinspace/actions) and [testing guide](others/tests/README.md).
+
+For Windows, use `npm.cmd` if PowerShell blocks npm scripts. Run the dev server and `npm.cmd run test:e2e:local` in separate terminals if Worker teardown causes problems.
+
+## Deployment and project status
+
+- Live early-access app: [kinspace.vamshireddy.tech](https://kinspace.vamshireddy.tech).
+- Development and public-preview databases are isolated. Deployment and migration changes require owner approval.
+- Real multi-account flows, confirmation/recovery email delivery and physical Android/iOS PWA checks are still pending verification.
+- Account deactivation preserves shared ledger history. Erasure of the underlying Auth login row currently requires owner-side administration.
+- Live maps, receipt uploads and automatic reminders are outside the current release.
+
+[Deployment and rollback](others/docs/DEPLOYMENT.md) · [Roadmap and verification record](others/docs/TASKS.md) · [Contributing](.github/CONTRIBUTING.md) · [Reporting security issues](.github/SECURITY.md)
 
 ---
 
-## Deployment
+<div align="center">
 
-See [`others/docs/DEPLOYMENT.md`](others/docs/DEPLOYMENT.md) for full environment separation (`kinspace-dev` vs. `kinspace-preview`), preview backup/rollback steps, and Cloudflare Worker deployment commands. **Always unset `CLOUDFLARE_ENV` before running `wrangler deploy --config dist/kinspace/wrangler.json`.**
+**Built by [Vamshi Reddy](https://github.com/vamshireddy-15)** · CSE student and full-stack developer
 
----
+[Visit Kinspace](https://kinspace.vamshireddy.tech) · [LinkedIn](https://www.linkedin.com/in/vamshi15/) · [Documentation](others/docs/README.md)
 
-## Current Limitations
-
-- Kinspace **records** real external payments (UPI/cash/bank) — it does **not** move or hold money.
-- Live multi-account Google OAuth acceptance checks and physical Android/iOS PWA install tests remain open before declaring full public production readiness.
-- Erasing an underlying `auth.users` row after account deactivation requires owner-side Supabase Admin cleanup (because no `service_role` key is exposed to the app or Worker).
-- Deferred outside V1: live interactive maps (Geoapify/MapLibre), receipt/booking file uploads, push/email notifications, typing/presence indicators, and multi-currency.
+</div>

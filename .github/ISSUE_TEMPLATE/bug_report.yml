@@ -1,0 +1,32 @@
+name: Bug report
+description: Report something that does not work as expected in Kinspace.
+title: '[Bug]: '
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe the problem and the expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Use synthetic data. Do not include credentials, tokens or personal records.
+      placeholder: |
+        1. Open...
+        2. Click...
+        3. Observe...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and environment
+      placeholder: Chrome on Windows, public preview
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or relevant errors
+      description: Remove private data before sharing. Report security issues privately.
