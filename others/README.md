@@ -1,29 +1,40 @@
 # Other project files
 
-Start with the [project README](../README.md). This folder collects everything that supports the frontend and backend without mixing it into their feature code.
+Everything that supports the frontend and backend without mixing it into feature code.
 
 | Folder | Purpose |
 | --- | --- |
-| [shared/](shared/README.md) | Validation schemas and exact financial calculations used by both frontend and backend. |
-| [tests/](tests/README.md) | Unit, API integration, and browser tests. |
-| [docs/](docs/README.md) | Codebase guide, architecture, API, database, security, deployment, planning and agent instructions. |
-| [design-system/](design-system/kinspace/MASTER.md) | Design specifications and original brand artwork. |
+| [config/](config/) | Testing, linting, formatting, environment template and skill lockfile |
+| [shared/](shared/README.md) | Validation schemas and exact financial calculations |
+| [tests/](tests/README.md) | Unit, API integration and browser tests |
+| [docs/](docs/README.md) | Engineering guides, project history and screenshots |
+| [design-system/](design-system/kinspace/MASTER.md) | Design specifications and original brand artwork |
 
 ## Required root files
 
-These live at the repository root because tools discover them there. They are hidden in Antigravity / VS Code Explorer to reduce clutter, not deleted or moved. Follow these links or use Ctrl+O with the file path. To reveal the hidden files, open workspace settings (JSON) and adjust files.exclude.
+Six tracked files remain at the root for straightforward setup, dependency management and Git/agent discovery.
 
-| File or folder | Purpose |
+| File | Purpose |
 | --- | --- |
-| [supabase/](../supabase/README.md) | Database migrations, RLS policies, pgTAP tests and Supabase CLI settings. |
-| [.github/workflows/ci.yml](../.github/workflows/ci.yml) | Automated CI verification. |
-| [.vscode/settings.json](../.vscode/settings.json) | Explorer and search visibility. |
-| [package.json](../package.json), [package-lock.json](../package-lock.json), [.npmrc](../.npmrc) | Dependencies, scripts and npm settings. |
-| [vite.config.ts](../vite.config.ts), [index.html](../index.html), [wrangler.jsonc](../wrangler.jsonc) | App build, HTML entry, API and hosting. |
-| [tsconfig.json](../tsconfig.json), [app](../tsconfig.app.json), [worker](../tsconfig.worker.json), [tools](../tsconfig.tools.json) | TypeScript settings. |
-| [vitest.config.ts](../vitest.config.ts), [playwright.config.ts](../playwright.config.ts), [playwright.local.config.ts](../playwright.local.config.ts) | Test runner settings. |
-| [eslint.config.js](../eslint.config.js), [.prettierrc.json](../.prettierrc.json), [.prettierignore](../.prettierignore) | Lint and formatting settings. |
-| [.gitignore](../.gitignore), [.env.example](../.env.example) | Git exclusions and safe configuration template. |
-| [AGENTS.md](../AGENTS.md), [skills-lock.json](../skills-lock.json), [agent guides](docs/agents/README.md) | Agent instructions and reviewed skill versions. |
+| [README.md](../README.md) | Project introduction |
+| [package.json](../package.json) | npm scripts and dependencies |
+| [package-lock.json](../package-lock.json) | Exact dependency versions |
+| [.npmrc](../.npmrc) | Strict engines and exact version preferences |
+| [.gitignore](../.gitignore) | Exclude private and generated files |
+| [AGENTS.md](../AGENTS.md) | Project-specific coding-agent rules |
 
-Local-only environment files, installed dependencies, generated builds, screenshots, backups, and local skill copies also remain in their existing locations. Do not publish them or move secret configuration into public assets. To show everything in Explorer, temporarily change the workspace-level files.exclude settings.
+## Where configuration lives
+
+| Area | Location |
+| --- | --- |
+| Vite and HTML entry | [frontend/vite.config.ts](../frontend/vite.config.ts), [frontend/index.html](../frontend/index.html) |
+| Cloudflare Worker | [backend/wrangler.jsonc](../backend/wrangler.jsonc) |
+| TypeScript | [frontend/tsconfig.json](../frontend/tsconfig.json), [backend/tsconfig.json](../backend/tsconfig.json), [others/tsconfig.json](tsconfig.json), [solution config](config/tsconfig.json) |
+| Vitest and Playwright | [config/vitest.config.ts](config/vitest.config.ts), [config/playwright.config.ts](config/playwright.config.ts), [local browser configuration](config/playwright.local.config.ts) |
+| ESLint and Prettier | [config/eslint.config.js](config/eslint.config.js), [config/.prettierrc.json](config/.prettierrc.json), [config/.prettierignore](config/.prettierignore) |
+| Environment template | [config/.env.example](config/.env.example) |
+| CI and editor settings | [.github/](../.github/), [.vscode/settings.json](../.vscode/settings.json) |
+| Database | [supabase/](../supabase/README.md) remains at root for CLI compatibility and to preserve the linked development environment |
+| Agent resources | [config/skills-lock.json](config/skills-lock.json), [agent guides](docs/agents/README.md) |
+
+Run the root npm scripts rather than invoking tools without a config path. Browser environment files stay at the repository root (ignored), and Worker local bindings live at `backend/.dev.vars` (ignored). Never publish local credentials, generated builds, backups or real user records.

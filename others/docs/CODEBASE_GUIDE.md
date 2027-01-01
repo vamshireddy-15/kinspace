@@ -6,7 +6,7 @@ A plain-English walkthrough of how Kinspace actually works — written so you ca
 
 ## 1. Where the application starts
 
-1. **`index.html`** — The single HTML shell served by Vite / Cloudflare Static Assets. It mounts `<div id="root">`, renders a zero-JS animated K-mark boot splash, links `manifest.webmanifest`, and loads `/frontend/main.tsx`.
+1. **`frontend/index.html`** — The single HTML shell served by Vite / Cloudflare Static Assets. It mounts `<div id="root">`, renders a zero-JS animated K-mark boot splash, links `manifest.webmanifest`, and loads `/main.tsx`.
 2. **`frontend/main.tsx`** — Initializes global PWA listeners (`initPwaInstallListener()`, `registerServiceWorker()`), loads fonts and CSS (`tokens.css` → `global.css` → `landing.css` → `ui-kit.css`), wraps the app in `LazyMotion` (`strict` mode so motion features load asynchronously), `MotionConfig` (`reducedMotion="user"`), `ThemeProvider` (Light default / Dark toggle), `ToastProvider`, and `RouterProvider`.
 3. **`frontend/app/router.tsx`** — Defines every route using `createBrowserRouter`. Almost every page is `lazy`-loaded so visitors only download the code they actually open.
 
@@ -25,9 +25,9 @@ Routes are grouped under three shells:
 
 ## 3. How frontend requests reach the backend
 
-Both local dev (`vite.config.ts`) and production (`wrangler.jsonc`) run on the **same origin** — no CORS headaches!
+Both local dev (`frontend/vite.config.ts`) and production (`backend/wrangler.jsonc`) run on the **same origin** — no CORS headaches!
 
-- **`wrangler.jsonc`** configures `"run_worker_first": ["/api", "/api/*"]` and `"not_found_handling": "single-page-application"`.
+- **`backend/wrangler.jsonc`** configures `"run_worker_first": ["/api", "/api/*"]` and `"not_found_handling": "single-page-application"`.
 - Any `/api/*` request goes straight to the Hono app in [`backend/index.ts`](../../backend/index.ts), which mounts feature routers (`/api/me`, `/api/dashboard`, `/api/workspaces`, `/api/ious`, `/api/health`) and attaches `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`.
 - Unknown `/api/*` routes return JSON `404`, **never** HTML.
 
@@ -117,5 +117,5 @@ Follow one real user action from button click to PostgreSQL commit:
 
 On Windows 11, Vite runs the Cloudflare Worker runtime (`workerd`) as a nested child process via `@cloudflare/vite-plugin`. When Playwright runs `webServer: { command: 'npm run dev' }` and finishes all tests, Playwright kills the parent `npm` process, which can leave `workerd` holding stdout/stderr handles open so the test runner hangs at teardown.
 
-- **Windows workaround:** [`playwright.local.config.ts`](../../playwright.local.config.ts) sets `webServer: []`, letting you run `npm.cmd run dev` in Terminal A and `npm.cmd run test:e2e:local` in Terminal B (exact same 40 tests, desktop + mobile projects).
+- **Windows workaround:** [`playwright.local.config.ts`](../config/playwright.local.config.ts) sets `webServer: []`, letting you run `npm.cmd run dev` in Terminal A and `npm.cmd run test:e2e:local` in Terminal B (same test suite, desktop + mobile projects).
 - **Linux CI:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `npm run test:e2e` cleanly with automatic server lifecycle.

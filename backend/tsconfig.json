@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["backend", "others/shared"]
+  "include": [".", "../others/shared"]
 }

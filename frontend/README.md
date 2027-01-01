@@ -2,6 +2,7 @@
 
 React 19 + TypeScript (strict) single-page application bundled with Vite 8 and Tailwind CSS 4.
 
+- **`index.html`**, **`vite.config.ts`**, **`tsconfig.json`** - HTML shell, build and TypeScript configuration.
 - **`main.tsx`** — Entry point (fonts, CSS, `LazyMotion`, theme, toast, router, PWA registration).
 - **`app/`** — Router (`router.tsx`), theme provider (`ThemeProvider.tsx`), foundation shell (`App.tsx`).
 - **`components/`** — Reusable layout (`AppShell`, `SiteHeader`, `Brand`, `ThemeControl`, `NetworkStatusBanner`), UI primitives (`button`, `card`, `dialog`, `field`, `feedback`, `toast`, `brand-loader`), and motion helpers.

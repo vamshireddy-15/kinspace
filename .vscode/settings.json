@@ -16,29 +16,17 @@
     ".vscode": true,
     ".git": true,
     "supabase": true,
-    ".dev.vars": true,
-    ".env.example": true,
     ".env.local": true,
     ".env.preview.local": true,
     ".gitignore": true,
     ".npmrc": true,
-    ".prettierrc.json": true,
-    ".prettierignore": true,
     "AGENTS.md": true,
-    "eslint.config.js": true,
-    "index.html": true,
     "package-lock.json": true,
     "package.json": true,
-    "playwright.config.ts": true,
-    "playwright.local.config.ts": true,
-    "skills-lock.json": true,
-    "tsconfig.app.json": true,
-    "tsconfig.json": true,
-    "tsconfig.tools.json": true,
-    "tsconfig.worker.json": true,
-    "vite.config.ts": true,
-    "vitest.config.ts": true,
-    "wrangler.jsonc": true
+    "**/.dev.vars*": true,
+    "**/.wrangler": true,
+    "**/.env.local": true,
+    "**/.env.preview.local": true
   },
   "search.exclude": {
     "**/node_modules": true,
@@ -49,5 +37,10 @@
     ".local": true,
     ".agents": true,
     "others/docs/planning": true
+  },
+  "prettier.configPath": "others/config/.prettierrc.json",
+  "prettier.ignorePath": "others/config/.prettierignore",
+  "eslint.options": {
+    "overrideConfigFile": "others/config/eslint.config.js"
   }
 }

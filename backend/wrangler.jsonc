@@ -1,7 +1,7 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
+  "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "kinspace",
-  "main": "backend/index.ts",
+  "main": "index.ts",
   "compatibility_date": "2026-12-25",
   "assets": {
     "not_found_handling": "single-page-application",

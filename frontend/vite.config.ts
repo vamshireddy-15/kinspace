@@ -5,10 +5,14 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare()],
-  publicDir: 'frontend/public',
-  resolve: { alias: { '@': fileURLToPath(new URL('./frontend', import.meta.url)) } },
+  root: fileURLToPath(new URL('./', import.meta.url)),
+  envDir: fileURLToPath(new URL('../', import.meta.url)),
+  plugins: [react(), tailwindcss(), cloudflare({ configPath: '../backend/wrangler.jsonc' })],
+  publicDir: 'public',
+  resolve: { alias: { '@': fileURLToPath(new URL('./', import.meta.url)) } },
   build: {
+    outDir: fileURLToPath(new URL('../dist', import.meta.url)),
+    emptyOutDir: true,
     rolldownOptions: {
       output: {
         codeSplitting: {

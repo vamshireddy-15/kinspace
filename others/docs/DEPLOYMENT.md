@@ -11,11 +11,11 @@ This guide documents how to deploy the **current verified** Kinspace application
 | Layer | Local Development | Public Early-Access Preview |
 | --- | --- | --- |
 | **Worker name** | `kinspace` (`workers_dev: false`) | `kinspace-preview` (`workers_dev: true`) |
-| **Worker config** | `wrangler.jsonc` top-level | `wrangler.jsonc` → `env.preview` (`CLOUDFLARE_ENV=preview`) |
+| **Worker config** | `backend/wrangler.jsonc` top-level | `backend/wrangler.jsonc` → `env.preview` (`CLOUDFLARE_ENV=preview`) |
 | **URL** | `http://127.0.0.1:5173` | `https://kinspace-preview.<your-subdomain>.workers.dev` |
 | **Supabase project** | `kinspace-dev` | `kinspace-preview` (separate free project, Mumbai `ap-south-1` if available) |
 | **Browser env file** | `.env.local` (ignored by Git) | `.env.preview.local` (ignored by Git; loaded by `vite build --mode preview`) |
-| **Worker runtime secrets** | `.dev.vars` (ignored by Git) | Cloudflare Worker secrets (`wrangler secret put ... --env preview`) |
+| **Worker runtime secrets** | `backend/.dev.vars` (ignored by Git) | Cloudflare Worker secrets (`wrangler secret put ... --env preview`) |
 | **Google OAuth** | Separate dev OAuth client (Testing) | Separate preview OAuth client (or explicit preview callback) |
 | **Allowed callback** | `http://127.0.0.1:5173/auth/callback` | `https://kinspace-preview.<your-subdomain>.workers.dev/auth/callback` |
 
@@ -69,10 +69,10 @@ Verify your Cloudflare `workers.dev` subdomain in the Cloudflare Dashboard (Work
    ```
    > Why `VITE_APP_ORIGIN`? `frontend/features/auth/client.ts` refuses to enable Google sign-in unless `window.location.origin` exactly matches the configured HTTPS preview origin, preventing spoofed-origin redirects.
 
-2. Upload the Worker's runtime bindings as encrypted secrets on the `kinspace-preview` Worker (do **not** paste secrets into `wrangler.jsonc` or chat):
+2. Upload the Worker's runtime bindings as encrypted secrets on the `kinspace-preview` Worker (do **not** paste secrets into `backend/wrangler.jsonc` or chat):
    ```powershell
-   npx.cmd wrangler secret put SUPABASE_URL --env preview
-   npx.cmd wrangler secret put SUPABASE_PUBLISHABLE_KEY --env preview
+   npx.cmd wrangler secret put SUPABASE_URL --config backend/wrangler.jsonc --env preview
+   npx.cmd wrangler secret put SUPABASE_PUBLISHABLE_KEY --config backend/wrangler.jsonc --env preview
    ```
    Note: Neither is a `service_role` key; storing them as Worker secrets keeps environment configuration out of Git and prevents accidental overwrites during deploys.
 
@@ -93,7 +93,7 @@ Every subsequent release must follow these exact steps:
 3. **Build specifically for `preview`:**
    ```powershell
    $env:CLOUDFLARE_ENV = 'preview'
-   npx.cmd vite build --mode preview
+   npm.cmd run build -- --mode preview
    ```
    Confirm `dist/kinspace/wrangler.json` targets `"name": "kinspace-preview"` and `"workers_dev": true`, and verify the built `dist/client/assets/` bundle references your `kinspace-preview` Supabase ref and `workers.dev` origin — **never** `kinspace-dev` (`shrmhiyvmlifzfldlbnv`).
 4. **Dry-run package check:**
@@ -109,7 +109,7 @@ Every subsequent release must follow these exact steps:
    Remove-Item Env:CLOUDFLARE_ENV -ErrorAction SilentlyContinue
    ```
 
-> **Note:** `vite build --mode preview` copies any `.dev.vars` present in the project root into `dist/kinspace/.dev.vars` for local preview convenience, **but `wrangler deploy` never uploads `.dev.vars`**. Production runtime values always come from `wrangler secret put --env preview`.
+> **Note:** `vite build --mode preview` copies local Worker bindings from `backend/.dev.vars` into `dist/kinspace/.dev.vars` for local preview convenience, **but `wrangler deploy` never uploads `.dev.vars`**. Production runtime values always come from `wrangler secret put --env preview`.
 
 ---
 
@@ -139,9 +139,9 @@ Run against `https://kinspace-preview.<your-subdomain>.workers.dev` (replace `<U
 
 ## 5. Rollback & Observability
 
-- **View live logs:** `npx.cmd wrangler tail --env preview` (Ctrl+C to stop). Query strings are redacted automatically.
-- **Rollback Worker code:** `npx.cmd wrangler rollback --env preview` (rolls back Worker code and static assets; database migrations are **not** rolled back automatically).
-- **Secrets check:** `npx.cmd wrangler secret list --env preview` lists secret **names** only (never values).
+- **View live logs:** `npx.cmd wrangler tail --config backend/wrangler.jsonc --env preview` (Ctrl+C to stop). Query strings are redacted automatically.
+- **Rollback Worker code:** `npx.cmd wrangler rollback --config backend/wrangler.jsonc --env preview` (rolls back Worker code and static assets; database migrations are **not** rolled back automatically).
+- **Secrets check:** `npx.cmd wrangler secret list --config backend/wrangler.jsonc --env preview` lists secret **names** only (never values).
 
 ---
 

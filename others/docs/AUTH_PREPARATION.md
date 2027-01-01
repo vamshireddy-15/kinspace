@@ -1,6 +1,6 @@
 # Phase 2.1 - hosted Supabase and authentication preparation
 
-Hosted development approved on 26 December 2026. The database connection is pending. Sign-in stays unavailable.
+> **Historical record (26 December 2026).** This page preserves the original Google-only preparation plan. The current source implements Google and verified email/password sign-in. For current local configuration, see the [local setup guide](LOCAL_SETUP.md), [security design](SECURITY.md) and [deployment notes](DEPLOYMENT.md).
 
 ## Development setup
 
@@ -32,7 +32,7 @@ SDK metadata check: current registry reports `@supabase/supabase-js@2.121.0` req
 
 ## Environment contract (no values populated)
 
-`.env.example` lists names only, no real credentials. Future `.env.local` contains browser-safe URL and publishable key only; `.dev.vars` contains Worker URL and publishable key (Wrangler local bindings); no `VITE_*` secrets ever. Validate required pair and local/production origin at startup, fail closed on missing config in auth routes while health remains available. Google client ID/secret configured only in hosted Supabase Auth after approval. Never commit service role/secret key, OAuth secret, signing keys, local CLI state, or token dumps. `.env`, `.env.local`, `.dev.vars`, signing_keys.json and supabase .temp ignored. No cloud login, linked project, provider credentials, paid infrastructure, deployment.
+`others/config/.env.example` lists names only, no real credentials. Future `.env.local` contains browser-safe URL and publishable key only; `backend/.dev.vars` contains Worker URL and publishable key (Wrangler local bindings); no `VITE_*` secrets ever. Validate required pair and local/production origin at startup, fail closed on missing config in auth routes while health remains available. Google client ID/secret configured only in hosted Supabase Auth after approval. Never commit service role/secret key, OAuth secret, signing keys, local CLI state, or token dumps. `.env`, `.env.local`, `.dev.vars`, signing_keys.json and supabase .temp ignored. No cloud login, linked project, provider credentials, paid infrastructure, deployment.
 
 ## Acceptance gate
 
