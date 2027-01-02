@@ -369,3 +369,37 @@ Next: run the README install command in ordinary Windows PowerShell with the por
 - Local verification: formatting, lint, strict TypeScript, 88 Vitest tests, and preview build passed. Build target and preview/dev database isolation verified.
 - Pending: migration replay/pgTAP CI and real Storage API/browser tests on
   development before preview rollout. No shared member photos or travel gallery yet.
+
+### Workspace appearance (local implementation, not deployed)
+
+- Workspace Settings adds a custom cover preview, upload, replace, removal and five
+  accent colors. Existing name and description controls and default photos remain.
+  Covers are center-cropped to 1440 x 960 WebP in the browser (750,000-byte maximum).
+- Active owners/admins of active spaces can make changes; current registered members
+  can read covers, including in archived spaces. Guest labels have no access.
+  The hub cards and workspace banner fall back to the default photo without a cover.
+- The forward migration and 16 pgTAP assertions are prepared. Real Storage operations,
+  cross-account permissions and revocation, and migration replay must pass before
+  deployment. Other members refresh their page to see new covers; no photo gallery yet.
+
+### Private trip photo gallery (locally implemented, not deployed)
+
+- A `Photos` tab within Travel contains a private album, upload preview, full-image viewer,
+  date labels, removal confirmation and refresh. Uploads preserve aspect ratio and are
+  browser-compressed WebP, maximum 1600px on the longer side and 500,000 bytes.
+- Up to 12 photos per trip (at most 6 MB of current photo objects). Fixed slots enforce
+  capacity at the Storage path level; uploads never upsert. Current registered members
+  can view and upload; only the uploader or an owner/admin can delete. Archived albums
+  are read-only. Other members refresh to see changes.
+- Local formatting, lint, strict TypeScript, preview build and all 100 Vitest tests (22 files)
+  passed, including the workspace appearance and new gallery integration tests. Added
+  19 pgTAP assertions. Isolated Chromium smoke of the built app using synthetic responses
+  passed at 1440px light and 390px dark: upload, thumbnail and full-image preview, cancel
+  removal, remove, archived read-only, no page errors or horizontal overflow. Hosted
+  migration replay, direct Storage
+  access/permission tests (including removal and signed-URL denial), real multi-account
+  and responsive browser acceptance remain deployment prerequisites. Browser re-encoding
+  strips image metadata; the Worker checks the bounded WebP container, not a full decoder.
+  No caption/location fields, sharing links, external services or offline gallery storage.
+- Added signed-out gallery endpoint assertions to Playwright; the targeted Worker-backed
+  E2E run could not start because the Cloudflare dev server terminated with `ECONNRESET`.

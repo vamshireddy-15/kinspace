@@ -33,7 +33,8 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { getDashboard } from '@/features/dashboard/api';
 import { HubOverview, HubQuickActions } from '@/features/dashboard/HubOverview';
 import { springSnappy } from '@/lib/motion';
-import { defaultWorkspaceCover } from '@/lib/workspace-cover';
+import { WorkspaceCoverImage } from './WorkspaceCover';
+import './appearance.css';
 import {
   WorkspaceApiError,
   createWorkspace,
@@ -475,15 +476,14 @@ export function Hub() {
             {visible.map((ws) => {
               const Icon = ws.type === 'household' ? House : MapPin;
               return (
-                <Link key={ws.id} to={`/workspaces/${ws.id}`} className="ws-card">
+                <Link
+                  key={ws.id}
+                  to={`/workspaces/${ws.id}`}
+                  className="ws-card"
+                  data-accent={ws.accent_color ?? 'forest'}
+                >
                   <div className="ws-card-media">
-                    <img
-                      src={defaultWorkspaceCover(ws.type)}
-                      alt=""
-                      width={1440}
-                      height={960}
-                      loading="lazy"
-                    />
+                    <WorkspaceCoverImage token={token} id={ws.id} type={ws.type} />
                     <span className="ws-card-badge">
                       <Icon size={14} aria-hidden="true" />
                       {labelForWorkspaceType(ws.type)}

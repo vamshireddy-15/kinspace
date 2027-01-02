@@ -1,0 +1,84 @@
+[data-accent='forest'] {
+  --workspace-accent: #42755c;
+}
+[data-accent='clay'] {
+  --workspace-accent: #b56a52;
+}
+[data-accent='plum'] {
+  --workspace-accent: #8d6ba1;
+}
+[data-accent='ocean'] {
+  --workspace-accent: #4981a9;
+}
+[data-accent='gold'] {
+  --workspace-accent: #b49148;
+}
+.ws-hero[data-accent],
+.ws-card[data-accent] {
+  border-top: 4px solid var(--workspace-accent);
+}
+.ws-appearance-preview {
+  border-radius: 14px;
+  overflow: hidden;
+  margin-block: 1rem 0.75rem;
+  border-bottom: 5px solid var(--workspace-accent);
+}
+.ws-appearance-preview img {
+  width: 100%;
+  max-height: 245px;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  display: block;
+}
+.ws-appearance-actions,
+.ws-accent-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ws-accent-picker {
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ws-accent-picker legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.ws-accent-option {
+  position: relative;
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+}
+.ws-accent-option:has(input:checked) {
+  outline: 2px solid var(--workspace-accent);
+  outline-offset: 1px;
+}
+.ws-accent-option:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.ws-accent-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ws-accent-swatch {
+  background: var(--workspace-accent);
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+}
+.ws-accent-picker:disabled .ws-accent-option {
+  opacity: 0.6;
+  cursor: default;
+}

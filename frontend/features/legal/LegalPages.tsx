@@ -76,7 +76,8 @@ export function PrivacyPolicyPage() {
           </li>
           <li>
             Workspace memberships, roles, hashed invitation tokens/codes, and guest participant
-            labels (no guest emails or phone numbers).
+            labels (no guest emails or phone numbers), workspace accent colors and optional shared
+            cover photos, and optional trip gallery photos.
           </li>
           <li>
             Shared expenses (integer INR paise), immutable revisions, approvals, disputes, and
@@ -114,6 +115,12 @@ export function PrivacyPolicyPage() {
           personal checklists, or private 1-to-1 IOUs. Workspace Realtime channels are private,
           versioned, and broadcast invalidation pings only — never message text, personal expenses,
           or IOU data. Removing or departing a member rotates the workspace channel version.
+          Workspace cover photos are available to current members only; owners and administrators
+          can replace or remove them. Covers belong to the workspace and are not automatically
+          removed when the uploader deactivates their account. Trip gallery photos are also shared
+          with current trip members; their uploader and workspace administrators can remove them
+          while the workspace is active. Shared photos may remain after a member leaves or
+          deactivates. Copies already downloaded by other members cannot be recalled.
         </p>
       </section>
 

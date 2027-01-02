@@ -1,0 +1,105 @@
+.trip-gallery-header,
+.trip-gallery-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.trip-gallery-header .kit-caption {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+.trip-gallery-actions {
+  margin-block: 0.85rem;
+}
+.trip-photo-count {
+  font-weight: 700;
+  color: var(--color-muted-foreground);
+  font-size: 0.88rem;
+}
+.trip-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr));
+  gap: 0.9rem;
+}
+.trip-photo-tile {
+  min-width: 0;
+  margin: 0;
+}
+.trip-photo-thumb {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.trip-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trip-photo-tile figcaption {
+  padding: 0.35rem 0.15rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.8rem;
+}
+.trip-photo-placeholder,
+.trip-gallery-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+  color: var(--color-muted-foreground);
+  padding: 1rem;
+}
+.trip-gallery-empty {
+  min-height: 200px;
+  border: 1px dashed var(--color-border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+.trip-gallery-empty strong {
+  color: var(--color-foreground);
+  font-size: 1.15rem;
+}
+.trip-gallery-empty p {
+  margin: 0;
+  max-width: 30ch;
+}
+.trip-photo-full {
+  max-height: 55vh;
+  max-width: 100%;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 0.7rem;
+}
+.trip-upload-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  margin-block: 0.85rem;
+}
+.trip-upload-preview img {
+  max-height: 240px;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 0.65rem;
+}
+@media (max-width: 540px) {
+  .trip-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .trip-upload-preview {
+    grid-template-columns: 1fr;
+  }
+}

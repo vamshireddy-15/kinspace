@@ -95,3 +95,31 @@ replacement and removal use the Storage API with the caller's JWT. The bucket
 limits file size to 350,000 bytes and MIME to image/webp. A deactivation trigger
 requires removal through Storage before deactivation and clears the new profile
 fields. Do not delete Storage metadata directly to remove a real image.
+
+### Workspace appearance (pending hosted verification)
+
+`20270101160352_workspace_appearance.sql` adds an allowlisted `workspaces.accent_color`
+and private `workspace-covers` bucket (one WebP per workspace at `<workspace-id>/cover.webp`,
+750,000 bytes maximum). The operation-aware Storage RLS permits current registered
+members to read and active owners/admins to upload or delete in active workspaces.
+Signed URLs, copy/move and anonymous access are not granted. Archived spaces retain
+member-readable covers. `set_workspace_accent` rechecks ownership or admin status
+under a workspace lock; no direct table UPDATE is granted. Covers are workspace-owned
+and uploaded images are not automatically deleted when a member leaves or deactivates.
+Verify Storage behavior and two-account revocation in the hosted development environment
+before rollout; downloaded copies cannot be revoked retroactively.
+
+### Private trip photo gallery (pending hosted verification)
+
+`20270102062855_trip_photo_gallery.sql` adds a private `trip-photos` Storage bucket
+with a 500,000-byte WebP limit and operation-aware policies. Allowed object names are
+`<trip-id>/01.webp` through `12.webp`; the existing Storage object-path uniqueness
+enforces a hard 12-photo quota without a counter or privileged upload client.
+`private.trip_photo_allowed` checks active registered membership, an active profile,
+trip type, archive state for mutations and uploader ownership for deletion unless
+the caller is an owner/admin. `public.list_trip_photos` returns only authorized
+metadata and permissions, not uploader identifiers or signed URLs. No UPDATE policy.
+Content changes use Storage API only. Shared photos remain workspace-owned content
+after account deactivation. The Worker checks the current object ID before reading or
+deleting a slot; the separate Storage operation is not an atomic compare-and-delete,
+so concurrent reuse of an emptied slot is a remaining edge case to verify before rollout.

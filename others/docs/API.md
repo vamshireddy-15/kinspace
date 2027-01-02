@@ -104,6 +104,23 @@ All endpoints require Google auth (`requireGoogleUser`), serialize integer paise
 - Realtime broadcasts are invalidation-only (`{ event: 'refresh', kind }`); zero message bodies, personal expenses, or IOU data ever enter channels.
 
 ## Implemented Phase 7 Privacy, Export & Account Deletion API
+
+### Workspace appearance (pending hosted verification)
+
+- `GET /api/workspaces/:id/cover`: current members only; returns private WebP or 404, no-store.
+- `PUT /api/workspaces/:id/cover`: active owner/admin only; binary `image/webp`, maximum 750,000 bytes; replaces the fixed cover, returns 204.
+- `DELETE /api/workspaces/:id/cover`: active owner/admin only, returns 204; the default photo is restored.
+- `PATCH /api/workspaces/:id/appearance`: active owner/admin only; accepts `{ accent_color }` from the supported palette. Archived workspaces are read-only.
+
+### Trip photo gallery (pending hosted verification)
+
+- `GET /api/workspaces/:id/travel/photos`: current registered trip members only;
+  metadata (`id`, `slot`, `created_at`, `can_delete`) and `can_upload`, no owner IDs.
+- `POST /api/workspaces/:id/travel/photos`: binary `image/webp`, max 500,000 bytes;
+  allocates one of 12 fixed slots, no overwrite; 201 on upload, 409 if full or conflicting.
+- `GET /api/workspaces/:id/travel/photos/:slot/:photoId`: authenticated photo bytes; no-store.
+- `DELETE /api/workspaces/:id/travel/photos/:slot/:photoId`: uploader/admin only, active
+  trip, 204 on removal; current object ID protects against stale listings before removal.
 - `PATCH /api/me`: updates caller's `display_name` and/or `preferred_timezone`.
 - `GET /api/me/export?format=json|csv`: caller-scoped personal export (`no-store`, `nosniff`, attachment download). CSV neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) and formats exact integer INR paise.
 - `GET /api/me/deletion-check`: returns live ownership and financial obligation blocker counts.

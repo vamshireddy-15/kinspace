@@ -6,43 +6,8 @@ import {
   type AvatarColor,
 } from '../../../others/shared/schemas/avatar';
 import { Button } from '@/components/ui/button';
+import { prepareWebpPhoto } from '@/lib/prepare-photo';
 import './profile.css';
-
-async function preparePhoto(file: File): Promise<Blob> {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10_000_000) {
-    throw new Error('Choose a JPEG, PNG or WebP image under 10 MB.');
-  }
-  const image = await createImageBitmap(file);
-  try {
-    if (image.width * image.height > 20_000_000)
-      throw new Error('Choose an image under 20 megapixels.');
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = avatarSize;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Image processing is unavailable.');
-    const side = Math.min(image.width, image.height);
-    ctx.drawImage(
-      image,
-      (image.width - side) / 2,
-      (image.height - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      avatarSize,
-      avatarSize,
-    );
-    for (const quality of [0.88, 0.72, 0.55]) {
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/webp', quality),
-      );
-      if (blob?.type === 'image/webp' && blob.size <= avatarMaxBytes) return blob;
-    }
-    throw new Error('Could not compress the photo. Try a smaller image.');
-  } finally {
-    image.close();
-  }
-}
 
 export function AvatarEditor({
   token,
@@ -101,7 +66,7 @@ export function AvatarEditor({
     setError('');
     setMessage('');
     try {
-      setDraft(await preparePhoto(file));
+      setDraft(await prepareWebpPhoto(file, avatarSize, avatarSize, avatarMaxBytes));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not read this image.');
     } finally {

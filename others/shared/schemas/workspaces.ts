@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { workspaceAccentSchema } from './workspace-appearance';
 
 export const workspaceTypeSchema = z.enum(['household', 'trip']);
 export const workspaceStatusSchema = z.enum(['active', 'archived']);
@@ -94,6 +95,7 @@ export const workspaceSchema = z.object({
   currency: z.literal('INR'),
   timezone: z.string(),
   status: workspaceStatusSchema,
+  accent_color: workspaceAccentSchema.optional(),
   created_by: z.uuid(),
   created_at: z.string(),
   updated_at: z.string(),

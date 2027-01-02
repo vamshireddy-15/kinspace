@@ -139,7 +139,9 @@ workspaces.get('/', async (c) => {
   const [wsResult, countResult] = await Promise.all([
     client
       .from('workspaces')
-      .select('id,name,type,description,currency,timezone,status,created_by,created_at,updated_at')
+      .select(
+        'id,name,type,description,currency,timezone,status,created_by,created_at,updated_at,accent_color',
+      )
       .in('id', ids)
       .order('updated_at', { ascending: false }),
     client
@@ -250,7 +252,9 @@ workspaces.get('/:id', async (c) => {
   const [wsResult, membersResult] = await Promise.all([
     auth.client
       .from('workspaces')
-      .select('id,name,type,description,currency,timezone,status,created_by,created_at,updated_at')
+      .select(
+        'id,name,type,description,currency,timezone,status,created_by,created_at,updated_at,accent_color',
+      )
       .eq('id', id.data)
       .maybeSingle(),
     auth.client

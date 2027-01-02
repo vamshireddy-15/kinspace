@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   CheckSquare,
+  Camera,
   CloudOff,
   Download,
   ExternalLink,
@@ -59,8 +60,9 @@ import {
   updateItineraryItem,
 } from './api';
 import './travel.css';
+import { TripGallery } from './TripGallery';
 
-type TravelSubTab = 'board' | 'itinerary' | 'checklists' | 'budget';
+type TravelSubTab = 'board' | 'itinerary' | 'checklists' | 'budget' | 'photos';
 
 const lifecycleLabels: Record<string, string> = {
   planning: 'Planning',
@@ -574,6 +576,7 @@ export function TravelPanel({
     { key: 'itinerary', label: 'Itinerary', icon: CalendarDays },
     { key: 'checklists', label: 'Checklists', icon: CheckSquare },
     { key: 'budget', label: 'Budget & private', icon: Wallet },
+    { key: 'photos', label: 'Photos', icon: Camera },
   ];
 
   return (
@@ -669,6 +672,10 @@ export function TravelPanel({
           );
         })}
       </div>
+
+      {subTab === 'photos' && (
+        <TripGallery key={`${workspaceId}:${token}`} token={token} workspaceId={workspaceId} />
+      )}
 
       {/* PLACES & VOTING BOARD */}
       {subTab === 'board' && (

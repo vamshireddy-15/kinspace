@@ -41,7 +41,8 @@ import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { springSnappy } from '@/lib/motion';
-import { defaultWorkspaceCover } from '@/lib/workspace-cover';
+import { useWorkspaceCover } from './WorkspaceCover';
+import { WorkspaceAppearanceEditor } from './WorkspaceAppearanceEditor';
 import {
   WorkspaceApiError,
   addGuest,
@@ -217,6 +218,7 @@ export function WorkspaceView() {
   }, [loadWorkspace]);
 
   const ws = detail?.workspace;
+  const cover = useWorkspaceCover(token, ws?.id === id ? id : '', ws?.type ?? 'household');
   const role = ws?.role;
   const isOwner = role === 'owner';
   const isAdmin = role === 'owner' || role === 'admin';
@@ -535,9 +537,9 @@ export function WorkspaceView() {
 
         {!loading && !error && detail && ws && (
           <>
-            <div className="ws-hero">
+            <div className="ws-hero" data-accent={ws.accent_color ?? 'forest'}>
               <div className="ws-hero-media">
-                <img src={defaultWorkspaceCover(ws.type)} alt="" width={1440} height={960} />
+                <img src={cover.src} alt="" width={1440} height={960} />
                 <div className="ws-hero-scrim" aria-hidden="true" />
               </div>
               <div className="ws-hero-content">
@@ -1016,6 +1018,21 @@ export function WorkspaceView() {
 
             {tab === 'settings' && isAdmin && (
               <div className="grid gap-4">
+                <WorkspaceAppearanceEditor
+                  key={session?.user.id + ':' + ws.id}
+                  token={token}
+                  id={ws.id}
+                  accent={ws.accent_color ?? 'forest'}
+                  cover={cover}
+                  archived={isArchived}
+                  onAccentSaved={(accent_color) =>
+                    setDetail((current) =>
+                      current?.workspace.id === ws.id
+                        ? { ...current, workspace: { ...current.workspace, accent_color } }
+                        : current,
+                    )
+                  }
+                />
                 <Card>
                   <CardHeading>Workspace details</CardHeading>
                   <form

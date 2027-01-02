@@ -4,8 +4,8 @@ export const avatarColors = ['forest', 'clay', 'plum', 'ocean', 'gold'] as const
 export type AvatarColor = (typeof avatarColors)[number];
 
 /** Check the bounded RIFF container, not a substitute for an image decoder. */
-export function isWebp(bytes: ArrayBuffer): boolean {
-  if (bytes.byteLength < 20 || bytes.byteLength > avatarMaxBytes) return false;
+export function isWebp(bytes: ArrayBuffer, maxBytes = avatarMaxBytes): boolean {
+  if (bytes.byteLength < 20 || bytes.byteLength > maxBytes) return false;
   const view = new DataView(bytes);
   const tag = (offset: number) => String.fromCharCode(...new Uint8Array(bytes, offset, 4));
   return (

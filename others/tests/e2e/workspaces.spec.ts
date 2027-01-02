@@ -20,6 +20,16 @@ test('signed-out workspace routes redirect to sign-in and API denies access', as
   expect(travelRes.headers()['cache-control']).toBe('no-store');
   expect(travelRes.headers()['content-type']).toContain('application/json');
 
+  for (const path of [
+    '/api/workspaces/20000000-0000-4000-8000-000000000010/travel/photos',
+    '/api/workspaces/20000000-0000-4000-8000-000000000010/travel/photos/01.webp/30000000-0000-4000-8000-000000000010',
+  ]) {
+    const galleryRes = await page.request.get(path);
+    expect(galleryRes.status()).toBe(401);
+    expect(galleryRes.headers()['cache-control']).toBe('no-store');
+    expect(galleryRes.headers()['content-type']).toContain('application/json');
+  }
+
   await page.goto('/activity');
   await expect(page).toHaveURL(/\/sign-in$/);
   const dashRes = await page.request.get('/api/dashboard');
